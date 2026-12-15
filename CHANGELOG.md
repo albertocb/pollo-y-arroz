@@ -2,7 +2,20 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar
+## Sin publicar (v0.2)
+
+- Escanear el código de barras de un envase (o escribirlo) y traer sus
+  valores de Open Food Facts, revisables antes de guardar; si no está, se crea
+  con su etiqueta y queda guardado con ese código. Lo ya escaneado funciona
+  sin internet.
+- Recetas: cantidades habituales en crudo, foto del plato guardada solo en el
+  móvil, "congela bien / regular / mal" y notas.
+- Cocinar una tanda desde una receta: escalar ×0,5–×2, cambiar cantidades o
+  ingredientes sin tocar la receta (u opcionalmente guardarlas en ella), y ver
+  los cambios de cada tanda respecto a la receta.
+- Convertir un lote ya cocinado en receta.
+
+## v0.1 (pendiente de publicar)
 
 - Andamiaje: Expo SDK 58, Expo Router, SQLite con Drizzle, tema cálido provisional y cinco pestañas.
 - Lógica de peso en tendencia y de raciones de lotes, con tests.

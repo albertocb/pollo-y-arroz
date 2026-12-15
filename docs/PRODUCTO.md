@@ -100,9 +100,27 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
 
 - **v0.1**: perfil, fase, registro manual + recientes, base de alimentos
   genéricos, lotes, peso diario con tendencia.
-- **v0.2**: código de barras (Open Food Facts), gasto adaptativo, progreso.
+- **v0.2**: código de barras (Open Food Facts); **recetas** reutilizables
+  (ingredientes escaneados o genéricos, cantidades habituales en crudo, foto
+  guardada en el móvil, marca "congela bien / regular / mal"); cada tanda
+  parte de una receta, puede escalarse (×0,5–×2) y cambiar cantidades sin
+  tocar la receta, y muestra sus cambios respecto a ella.
+- **v0.2.x**: gasto adaptativo, progreso.
 - **v0.3**: alérgenos, exportar/importar, fibra.
 - **v0.4+**: OCR de etiqueta, texto libre, enlace con EarnBurn.
+
+### Recetas: qué entra y qué no (decidido con Alberto el 2026-12-15)
+
+- **Sí**: recetas propias reutilizables con variaciones por tanda, foto local
+  y marca de congelación. Es el núcleo del caso de uso (cocina por lotes).
+- **Sal/sodio: no se mide.** Para la población general importan kcal y
+  proteína; la sal de una olla compartida no se puede repartir con precisión.
+  Como mucho, ingrediente opcional sin seguimiento.
+- **Compartir recetas con otros usuarios: más adelante.** Exige cuentas,
+  servidor, moderación y privacidad, y la app funciona sin conexión. Antes,
+  exportar una receta como archivo.
+- **Menú semanal: sencillo y más adelante.** Sugerencias a partir de las
+  recetas propias y los objetivos, no un generador automático completo.
 
 ## Datos de alimentos y licencias
 
