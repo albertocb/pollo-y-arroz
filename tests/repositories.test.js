@@ -144,3 +144,17 @@ test('a batch is refused without ingredients, weight or a whole number of contai
   assert.throws(() => createBatch(db, { ...ok, ingredients: [{ foodId: 9999, rawGrams: 10 }] }));
   assert.equal(listActiveBatches(db).length, 0, 'a refused batch leaves nothing behind');
 });
+
+test('targets wait for a complete profile and a weigh-in, then use the trend weight', async () => {
+  const { currentTargets } = require('../.tmp-test/repositories/targets');
+  const db = await freshDb();
+  assert.equal(currentTargets(db, '2026-12-15'), null);
+  saveProfile(db, { sex: 'male', birthDate: '1996-06-15', heightCm: 178, activity: 'moderate', phase: 'maintain', ratePctPerWeek: 0 });
+  assert.equal(currentTargets(db, '2026-12-15'), null);
+  saveWeighIn(db, '2026-12-14', 80);
+  saveWeighIn(db, '2026-12-15', 82);
+  saveWeighIn(db, '2026-12-16', 90); // a future weigh-in does not count today
+  const current = currentTargets(db, '2026-12-15');
+  assert.ok(Math.abs(current.trendKg - 80.2) < 1e-9);
+  assert.equal(current.targets.protein, Math.round(1.8 * 80.2));
+});

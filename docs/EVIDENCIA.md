@@ -39,11 +39,20 @@ preparación de competición. La app no es consejo médico.
 | Mantenimiento/volumen | ≥1,6 g/kg/día (meseta media 1,62; usar hasta ~2,2 como margen) | Morton et al. 2018 |
 | Definición | 2,3–3,1 g/kg de **masa magra**/día | Helms, Aragon y Fitschen 2014 |
 | Reparto | 3–6 comidas; ~0,4–0,5 g/kg por comida | Helms 2014 |
+| **Por defecto en la app** | Volumen/mantenimiento: **1,8 g/kg** de peso (en la meseta de Morton, con margen). Definición: **2,5 g/kg de masa magra** si hay % de grasa; si no, **2,2 g/kg de peso** (≈2,6 g/kg de masa magra con un 15 % de grasa) | Morton 2018; Helms 2014; la aproximación sin % de grasa es juicio práctico |
+| Grasa | **25 % de las kcal** (rango 15–30 %), nunca por debajo de **0,5 g/kg** | Helms 2014 (15–30 % en definición); Iraki 2019 (0,5–1,5 g/kg en volumen) |
+| Carbohidratos | Lo que queda tras proteína y grasa | Iraki 2019; Helms 2014 |
 | Aminoácidos esenciales | En una dieta omnívora con proteína suficiente quedan cubiertos. **No se registran uno a uno**; como mucho, aviso de calidad en comidas solo vegetales | Juicio práctico |
 
 ## 4. Gasto energético (mantenimiento)
 
 - Las fórmulas (Mifflin-St Jeor, Katch-McArdle) solo sirven para **arrancar**.
+  Mifflin-St Jeor acierta dentro de ±10 % en ~70–80 % de los adultos no
+  obesos (Frankenfield 2005), así que la app muestra el objetivo con un
+  **rango de ±10 %**. Con % de grasa se usa Katch-McArdle (370 + 21,6 × masa magra).
+- Factores de actividad sobre el gasto en reposo: 1,2 / 1,375 / 1,55 / 1,725 / 1,9
+  (sedentaria → muy alta). Es una **convención práctica con poca validación**;
+  por eso se pide elegir el más bajo si hay duda y el gasto se re-estima.
 - Tras 2–3 semanas, el gasto se estima con los datos del propio usuario:
   ingesta registrada + **tendencia** del peso (media móvil exponencial, no
   pesadas sueltas). Es la forma de detectar a quien cree estar en volumen y
@@ -72,10 +81,20 @@ moluscos. La alergia al pescado existe y suele ser persistente en adultos.
 ## 7. Seguridad
 
 - No proponer ritmos por encima de los de §1–§2 sin aviso explícito.
-- Suelo de ingesta y aviso si el usuario fija objetivos extremos.
+- Suelo de ingesta y aviso si el usuario fija objetivos extremos. En la app:
+  el objetivo **nunca baja del gasto en reposo estimado** (juicio práctico,
+  más conservador que los suelos fijos de 1200/1500 kcal) y se avisa si el
+  ritmo elegido sale de los rangos de §1–§2.
 - Los deportes estéticos tienen más riesgo de trastornos de la conducta
   alimentaria y de la imagen corporal (Helms 2014): la app permite ocultar
   números y no premia la restricción.
+
+## 8. Datos de alimentos
+
+- Alimentos genéricos incluidos en la app: **USDA FoodData Central, SR Legacy**
+  (dominio público), redondeados, con estado crudo/cocinado/listo para comer
+  (`src/sources/genericFoods.ts`). Un test comprueba que proteína, grasa,
+  carbohidratos y fibra explican las kcal de cada uno.
 
 ## Fuentes
 
@@ -86,4 +105,7 @@ moluscos. La alergia al pescado existe y suele ser persistente en adultos.
 - Morton RW et al. *A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength.* Br J Sports Med 2018. https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/
 - Peos JJ et al. *A 1-week diet break improves muscle endurance during an intermittent dieting regime in adult athletes (ICECAP).* PLOS ONE 2021. https://pmc.ncbi.nlm.nih.gov/articles/PMC7906362
 - Comisión Europea. *Guidance document on tolerances for nutrition labelling.* https://food.ec.europa.eu/food-safety/labelling-and-nutrition/food-information-consumers-legislation/guidance-documents_en
+- Mifflin MD, St Jeor ST et al. *A new predictive equation for resting energy expenditure in healthy individuals.* Am J Clin Nutr 1990. https://pubmed.ncbi.nlm.nih.gov/2305711/
+- Frankenfield D, Roth-Yousey L, Compher C. *Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review.* J Am Diet Assoc 2005. https://pubmed.ncbi.nlm.nih.gov/15883556/
+- USDA FoodData Central (SR Legacy). https://fdc.nal.usda.gov/
 - Reglamento (UE) 1169/2011. https://eur-lex.europa.eu/eli/reg/2011/1169/2011-12-12/eng

@@ -1,5 +1,67 @@
-import { Placeholder } from '../../components/Placeholder';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { AppText } from '../../components/AppText';
+import { Button } from '../../components/Button';
+import { Card } from '../../components/Card';
+import { Field } from '../../components/Field';
+import { FoodList } from '../../components/FoodList';
+import { Divider, ListRow } from '../../components/ListRow';
+import { Screen } from '../../components/Screen';
+import { leftLabel } from '../../components/batchLabels';
+import { useDbQuery } from '../../db/useDbQuery';
+import { t } from '../../i18n';
+import { listActiveBatches } from '../../repositories/batches';
+import { recentFoods, searchFoods } from '../../repositories/foods';
 
-export default function Screen() {
-    return <Placeholder title="tab.add" subtitle="add.subtitle" />;
+export default function Add() {
+    const [query, setQuery] = useState('');
+    const searching = query.trim().length > 0;
+    const results = useDbQuery((d) => (searching ? searchFoods(d, query) : []));
+    const recent = useDbQuery((d) => (searching ? [] : recentFoods(d)));
+    const batches = useDbQuery((d) => (searching ? [] : listActiveBatches(d).filter((b) => b.leftGrams > 0)));
+
+    return (
+        <Screen>
+            <AppText variant="title">{t('add.title')}</AppText>
+            <View style={{ flexDirection: 'row' }}>
+                <Field label={t('add.search')} placeholder={t('add.searchPlaceholder')} value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
+            </View>
+
+            {searching ? (
+                <>
+                    <FoodList foods={results} onPick={(f) => router.push({ pathname: '/registrar', params: { foodId: f.id } })} />
+                    {results.length === 0 ? <AppText secondary>{t('add.noResults')}</AppText> : null}
+                </>
+            ) : (
+                <>
+                    {batches.length > 0 ? (
+                        <>
+                            <AppText variant="heading">{t('add.batches')}</AppText>
+                            <Card style={{ paddingVertical: 4 }}>
+                                {batches.map((b, i) => (
+                                    <View key={b.id}>
+                                        {i > 0 ? <Divider /> : null}
+                                        <ListRow
+                                            title={b.name}
+                                            detail={leftLabel(b)}
+                                            onPress={() => router.push({ pathname: '/registrar', params: { batchId: b.id } })}
+                                        />
+                                    </View>
+                                ))}
+                            </Card>
+                        </>
+                    ) : null}
+                    {recent.length > 0 ? (
+                        <>
+                            <AppText variant="heading">{t('add.recent')}</AppText>
+                            <FoodList foods={recent} onPick={(f) => router.push({ pathname: '/registrar', params: { foodId: f.id } })} />
+                        </>
+                    ) : null}
+                    {batches.length === 0 && recent.length === 0 ? <AppText secondary>{t('add.hint')}</AppText> : null}
+                </>
+            )}
+            <Button label={t('add.newFood')} kind="quiet" onPress={() => router.push({ pathname: '/alimento-nuevo', params: { name: query.trim() } })} />
+        </Screen>
+    );
 }
