@@ -38,3 +38,10 @@ test('impossible weights are refused', () => {
   assert.throws(() => portionByWeight(total, 0, 100), RangeError);
   assert.throws(() => portionByWeight(total, 1000, -1), RangeError);
 });
+
+test('what is left of a batch, in grams and containers', () => {
+  const { remainingGrams, remainingPortions } = require('../.tmp-test/domain/nutrition/batch');
+  assert.equal(remainingGrams(2000, 2100), 0);
+  assert.equal(remainingPortions(2000, 5, 800), 3);
+  assert.equal(remainingPortions(2000, 5, 500), 3.8);
+});

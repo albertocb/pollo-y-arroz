@@ -13,5 +13,5 @@
     "esModuleInterop": true,
     "types": []
   },
-  "include": ["src/domain/**/*.ts", "src/db/schema.ts", "src/i18n/*.ts"]
+  "include": ["src/domain/**/*.ts", "src/db/schema.ts", "src/i18n/*.ts", "src/repositories/*.ts", "src/sources/*.ts"]
 }

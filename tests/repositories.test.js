@@ -1,0 +1,146 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { installAppMocks, migrate, openDatabaseSync } = require('./helpers/sqlite');
+
+installAppMocks();
+const { drizzle } = require('drizzle-orm/expo-sqlite');
+const schema = require('../.tmp-test/db/schema');
+const { getProfile, saveProfile } = require('../.tmp-test/repositories/profile');
+const { saveWeighIn, listWeighIns, deleteWeighIn } = require('../.tmp-test/repositories/weighIns');
+const { seedGenericFoods, createFood, searchFoods, recentFoods } = require('../.tmp-test/repositories/foods');
+const { createBatch, listActiveBatches, getBatch, finishBatch } = require('../.tmp-test/repositories/batches');
+const { logFood, logBatchPortion, entriesForDate, deleteEntry, totalOf } = require('../.tmp-test/repositories/log');
+const { GENERIC_FOODS } = require('../.tmp-test/sources/genericFoods');
+
+async function freshDb() {
+  const client = openDatabaseSync();
+  client.execSync('PRAGMA foreign_keys = ON;');
+  const db = drizzle(client, { schema });
+  await migrate(db);
+  return db;
+}
+
+const byKey = (db, key) => db.select().from(schema.foods).all().find((f) => f.genericKey === key);
+
+test('the profile is one row that saving updates', async () => {
+  const db = await freshDb();
+  assert.equal(getProfile(db), undefined);
+  saveProfile(db, { sex: 'female', birthDate: '1995-03-02', heightCm: 165, activity: 'moderate', phase: 'cut', ratePctPerWeek: -0.5 });
+  saveProfile(db, { sex: 'female', birthDate: '1995-03-02', heightCm: 166, activity: 'moderate', phase: 'bulk', ratePctPerWeek: 0.25 });
+  const p = getProfile(db);
+  assert.equal(p.heightCm, 166);
+  assert.equal(p.phase, 'bulk');
+  assert.equal(db.select().from(schema.profile).all().length, 1);
+});
+
+test('one weigh-in per day, sorted by date', async () => {
+  const db = await freshDb();
+  saveWeighIn(db, '2026-12-02', 80.4);
+  saveWeighIn(db, '2026-12-01', 80.9);
+  saveWeighIn(db, '2026-12-02', 80.1);
+  assert.deepEqual(listWeighIns(db), [
+    { date: '2026-12-01', kg: 80.9 },
+    { date: '2026-12-02', kg: 80.1 },
+  ]);
+  assert.throws(() => saveWeighIn(db, '2026-12-03', 0));
+  deleteWeighIn(db, '2026-12-01');
+  assert.equal(listWeighIns(db).length, 1);
+});
+
+test('generic foods are seeded once and refreshed in the phone language', async () => {
+  const db = await freshDb();
+  seedGenericFoods(db, 'es');
+  seedGenericFoods(db, 'en');
+  const all = db.select().from(schema.foods).all();
+  assert.equal(all.length, GENERIC_FOODS.length);
+  assert.equal(byKey(db, 'banana').name, 'Banana');
+  seedGenericFoods(db, 'es');
+  assert.equal(byKey(db, 'banana').name, 'Plátano');
+});
+
+test('every generic food is coherent: macros fit in 100 g and roughly explain the kcal', () => {
+  for (const f of GENERIC_FOODS) {
+    assert.ok(f.protein + f.carbs + f.fat <= 100, f.key);
+    // Fibre gives ~2 kcal/g. Alcohol carries kcal in no macro; the rest must be within ~12 % (or 8 kcal for vegetables).
+    const fromMacros = f.protein * 4 + (f.carbs - f.fiber) * 4 + f.fiber * 2 + f.fat * 9;
+    if (!['beer', 'red_wine'].includes(f.key)) assert.ok(Math.abs(fromMacros - f.kcal) < Math.max(0.12 * f.kcal, 8), `${f.key}: ${fromMacros} vs ${f.kcal}`);
+  }
+  assert.equal(new Set(GENERIC_FOODS.map((f) => f.key)).size, GENERIC_FOODS.length);
+});
+
+test('search ignores accents and case, and lists the user foods first', async () => {
+  const db = await freshDb();
+  seedGenericFoods(db, 'es');
+  createFood(db, { name: 'Pollo al curry de mamá', state: 'cooked', kcal: 150, protein: 20, carbs: 5, fat: 5 });
+  assert.deepEqual(searchFoods(db, 'platano').map((f) => f.name), ['Plátano']);
+  const pollo = searchFoods(db, 'POLLO').map((f) => f.name);
+  assert.equal(pollo[0], 'Pollo al curry de mamá');
+  assert.ok(pollo.includes('Pechuga de pollo'));
+  assert.deepEqual(searchFoods(db, 'pechuga plancha').map((f) => f.name), ['Pechuga de pollo a la plancha']);
+  assert.throws(() => createFood(db, { name: '  ', state: 'raw', kcal: 1, protein: 0, carbs: 0, fat: 0 }));
+  assert.throws(() => createFood(db, { name: 'x', state: 'raw', kcal: 1, protein: 60, carbs: 60, fat: 0 }));
+});
+
+test('logging a food copies its nutrients and feeds the recent list', async () => {
+  const db = await freshDb();
+  seedGenericFoods(db, 'es');
+  const rice = byKey(db, 'rice_white_raw');
+  const egg = byKey(db, 'egg_raw');
+  logFood(db, { date: '2026-12-15', meal: 'lunch', foodId: rice.id, grams: 80 });
+  logFood(db, { date: '2026-12-15', meal: 'dinner', foodId: egg.id, grams: 120 });
+  logFood(db, { date: '2026-12-14', meal: 'lunch', foodId: rice.id, grams: 100 });
+  const day = entriesForDate(db, '2026-12-15');
+  assert.equal(day.length, 2);
+  assert.ok(Math.abs(day[0].kcal - 292) < 1e-9);
+  const total = totalOf(day);
+  assert.ok(Math.abs(total.protein - (7.1 * 0.8 + 12.6 * 1.2)) < 1e-9);
+  assert.deepEqual(recentFoods(db).map((f) => f.genericKey), ['rice_white_raw', 'egg_raw']);
+  deleteEntry(db, day[0].id);
+  assert.equal(entriesForDate(db, '2026-12-15').length, 1);
+});
+
+test('a batch adds up raw ingredients, and portions eat into what is left', async () => {
+  const db = await freshDb();
+  seedGenericFoods(db, 'es');
+  const chicken = byKey(db, 'chicken_breast_raw');
+  const rice = byKey(db, 'rice_white_raw');
+  const oil = byKey(db, 'olive_oil');
+  const id = createBatch(db, {
+    name: 'Pollo con arroz',
+    cookedGrams: 2000,
+    portions: 5,
+    cookedOn: '2026-12-14',
+    ingredients: [
+      { foodId: chicken.id, rawGrams: 1000 },
+      { foodId: rice.id, rawGrams: 500 },
+      { foodId: oil.id, rawGrams: 20 },
+    ],
+  });
+  const batch = getBatch(db, id);
+  assert.ok(Math.abs(batch.kcal - (1200 + 1825 + 176.8)) < 1e-9);
+  assert.equal(batch.ingredients.length, 3);
+  assert.equal(batch.leftPortions, 5);
+
+  logBatchPortion(db, { date: '2026-12-15', meal: 'lunch', batchId: id, grams: 400 });
+  const [entry] = entriesForDate(db, '2026-12-15');
+  assert.ok(Math.abs(entry.kcal - batch.kcal / 5) < 1e-9);
+  const [listed] = listActiveBatches(db);
+  assert.equal(listed.leftGrams, 1600);
+  assert.equal(listed.leftPortions, 4);
+
+  finishBatch(db, id);
+  assert.equal(listActiveBatches(db).length, 0);
+  assert.equal(entriesForDate(db, '2026-12-15').length, 1, 'finishing a batch keeps what was eaten');
+});
+
+test('a batch is refused without ingredients, weight or a whole number of containers', async () => {
+  const db = await freshDb();
+  seedGenericFoods(db, 'es');
+  const rice = byKey(db, 'rice_white_raw');
+  const ok = { name: 'Arroz', cookedGrams: 1000, cookedOn: '2026-12-15', ingredients: [{ foodId: rice.id, rawGrams: 300 }] };
+  assert.throws(() => createBatch(db, { ...ok, ingredients: [] }));
+  assert.throws(() => createBatch(db, { ...ok, cookedGrams: 0 }));
+  assert.throws(() => createBatch(db, { ...ok, portions: 2.5 }));
+  assert.throws(() => createBatch(db, { ...ok, ingredients: [{ foodId: 9999, rawGrams: 10 }] }));
+  assert.equal(listActiveBatches(db).length, 0, 'a refused batch leaves nothing behind');
+});
