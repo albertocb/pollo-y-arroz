@@ -33,6 +33,7 @@ export const palette = {
     // Accent (coral)
     accentFill: '#EFB49E',
     accentText: '#C65D3B',
+    accentSoft: '#FAE3DA',
 
     // Dark mode (derived: warm brown, not black)
     darkBackground: '#1E1813',

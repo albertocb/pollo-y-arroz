@@ -9,7 +9,7 @@ const { getProfile, saveProfile } = require('../.tmp-test/repositories/profile')
 const { saveWeighIn, listWeighIns, deleteWeighIn } = require('../.tmp-test/repositories/weighIns');
 const { seedGenericFoods, createFood, searchFoods, recentFoods } = require('../.tmp-test/repositories/foods');
 const { createBatch, listActiveBatches, getBatch, finishBatch } = require('../.tmp-test/repositories/batches');
-const { logFood, logBatchPortion, entriesForDate, deleteEntry, totalOf } = require('../.tmp-test/repositories/log');
+const { logFood, logBatchPortion, entriesForDate, deleteEntry, totalOf, proteinByDay } = require('../.tmp-test/repositories/log');
 const { GENERIC_FOODS } = require('../.tmp-test/sources/genericFoods');
 
 async function freshDb() {
@@ -95,6 +95,8 @@ test('logging a food copies its nutrients and feeds the recent list', async () =
   const total = totalOf(day);
   assert.ok(Math.abs(total.protein - (7.1 * 0.8 + 12.6 * 1.2)) < 1e-9);
   assert.deepEqual(recentFoods(db).map((f) => f.genericKey), ['rice_white_raw', 'egg_raw']);
+  assert.deepEqual(proteinByDay(db, '2026-12-14', '2026-12-14'), [{ date: '2026-12-14', protein: 7.1 }]);
+  assert.equal(proteinByDay(db, '2026-12-14', '2026-12-15').length, 2);
   deleteEntry(db, day[0].id);
   assert.equal(entriesForDate(db, '2026-12-15').length, 1);
 });

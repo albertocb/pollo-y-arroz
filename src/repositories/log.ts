@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, gte, lte, sql } from 'drizzle-orm';
 import { batches, foods, logEntries } from '../db/schema';
 import { add, portionByWeight, scale, ZERO, type Nutrients } from '../domain/nutrition/batch';
 import type { Meal } from '../domain/nutrition/meals';
@@ -42,4 +42,15 @@ export function entriesForDate(db: Db, date: string): LogEntry[] {
 
 export function totalOf(entries: Pick<LogEntry, keyof Nutrients>[]): Nutrients {
     return entries.reduce<Nutrients>((sum, e) => add(sum, e), ZERO);
+}
+
+/** Protein eaten on each logged day from `from` to `to` (both included); days with nothing logged are left out. */
+export function proteinByDay(db: Db, from: string, to: string): { date: string; protein: number }[] {
+    return db
+        .select({ date: logEntries.date, protein: sql<number>`sum(${logEntries.protein})` })
+        .from(logEntries)
+        .where(and(gte(logEntries.date, from), lte(logEntries.date, to)))
+        .groupBy(logEntries.date)
+        .orderBy(asc(logEntries.date))
+        .all();
 }
