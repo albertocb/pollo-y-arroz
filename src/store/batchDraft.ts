@@ -1,9 +1,33 @@
+import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Freezes } from '../repositories/recipes';
 import type { FoodState } from '../sources/genericFoods';
 
-export type DraftIngredient = { foodId: number; name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; fiber: number; rawGrams: string };
+export type DraftIngredient = {
+    foodId: number;
+    name: string;
+    state: FoodState;
+    kcal: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber: number;
+    rawGrams: string;
+};
 export type PickedFood = Omit<DraftIngredient, 'rawGrams'>;
+
+/**
+ * Drafts are kept on the phone as they are typed, so a recipe half written
+ * survives the system closing the app (it may, while the camera is open).
+ */
+const draftStorage = createJSONStorage(() => ({
+    getItem: (key: string) => Storage.getItemSync(key),
+    setItem: (key: string, value: string) => Storage.setItemSync(key, value),
+    removeItem: (key: string) => {
+        Storage.removeItemSync(key);
+    },
+}));
 
 /** The ingredient list shared by the batch and the recipe being written. */
 export type IngredientDraft = {
@@ -13,11 +37,26 @@ export type IngredientDraft = {
     removeIngredient: (index: number) => void;
 };
 
-function ingredientActions(set: (fn: (s: { ingredients: DraftIngredient[] }) => { ingredients: DraftIngredient[] }) => void): Omit<IngredientDraft, 'ingredients'> {
+function ingredientActions(
+    set: (
+        fn: (s: { ingredients: DraftIngredient[] }) => {
+            ingredients: DraftIngredient[];
+        },
+    ) => void,
+): Omit<IngredientDraft, 'ingredients'> {
     return {
-        addIngredient: (ingredient, rawGrams = '') => set((s) => ({ ingredients: [...s.ingredients, { ...ingredient, rawGrams }] })),
-        setRawGrams: (index, grams) => set((s) => ({ ingredients: s.ingredients.map((i, n) => (n === index ? { ...i, rawGrams: grams } : i)) })),
-        removeIngredient: (index) => set((s) => ({ ingredients: s.ingredients.filter((_, n) => n !== index) })),
+        addIngredient: (ingredient, rawGrams = '') =>
+            set((s) => ({
+                ingredients: [...s.ingredients, { ...ingredient, rawGrams }],
+            })),
+        setRawGrams: (index, grams) =>
+            set((s) => ({
+                ingredients: s.ingredients.map((i, n) => (n === index ? { ...i, rawGrams: grams } : i)),
+            })),
+        removeIngredient: (index) =>
+            set((s) => ({
+                ingredients: s.ingredients.filter((_, n) => n !== index),
+            })),
     };
 }
 
@@ -25,35 +64,71 @@ type BatchDraft = IngredientDraft & {
     name: string;
     cookedGrams: string;
     portions: string;
-    /** The recipe this batch starts from, if any. */
+    /** The recipe this batch starts from, if any, and how many times it is cooked. */
     recipeId: number | null;
+    recipeScale: number;
     setName: (name: string) => void;
     setCookedGrams: (grams: string) => void;
     setPortions: (portions: string) => void;
     /** Starts a batch from a recipe: its name, amounts and usual containers. */
-    startFromRecipe: (recipe: { id: number; name: string; portions: number | null; ingredients: (PickedFood & { rawGrams: number })[] }) => void;
+    startFromRecipe: (
+        recipe: {
+            id: number;
+            name: string;
+            portions: number | null;
+            ingredients: (PickedFood & { rawGrams: number })[];
+        },
+        scale?: number,
+    ) => void;
     reset: () => void;
 };
 
-const EMPTY_BATCH = { name: '', ingredients: [], cookedGrams: '', portions: '', recipeId: null };
+const EMPTY_BATCH = {
+    name: '',
+    ingredients: [],
+    cookedGrams: '',
+    portions: '',
+    recipeId: null,
+    recipeScale: 1,
+};
 
 /** The batch being written, kept while the user goes to pick, scan or create an ingredient. */
-export const useBatchDraft = create<BatchDraft>((set) => ({
-    ...EMPTY_BATCH,
-    ...ingredientActions(set),
-    setName: (name) => set({ name }),
-    setCookedGrams: (cookedGrams) => set({ cookedGrams }),
-    setPortions: (portions) => set({ portions }),
-    startFromRecipe: (recipe) =>
-        set({
+export const useBatchDraft = create<BatchDraft>()(
+    persist(
+        (set) => ({
             ...EMPTY_BATCH,
-            recipeId: recipe.id,
-            name: recipe.name,
-            portions: recipe.portions ? String(recipe.portions) : '',
-            ingredients: recipe.ingredients.map((i) => ({ ...i, rawGrams: String(i.rawGrams) })),
+            ...ingredientActions(set),
+            setName: (name) => set({ name }),
+            setCookedGrams: (cookedGrams) => set({ cookedGrams }),
+            setPortions: (portions) => set({ portions }),
+            startFromRecipe: (recipe, scale = 1) =>
+                set({
+                    ...EMPTY_BATCH,
+                    recipeId: recipe.id,
+                    recipeScale: scale,
+                    name: recipe.name,
+                    portions: recipe.portions ? String(recipe.portions) : '',
+                    ingredients: recipe.ingredients.map((i) => ({
+                        ...i,
+                        rawGrams: String(i.rawGrams),
+                    })),
+                }),
+            reset: () => set(EMPTY_BATCH),
         }),
-    reset: () => set(EMPTY_BATCH),
-}));
+        {
+            name: 'draft.batch',
+            storage: draftStorage,
+            partialize: ({ name, ingredients, cookedGrams, portions, recipeId, recipeScale }) => ({
+                name,
+                ingredients,
+                cookedGrams,
+                portions,
+                recipeId,
+                recipeScale,
+            }),
+        },
+    ),
+);
 
 type RecipeDraft = IngredientDraft & {
     /** The recipe being edited; null for a new one. */
@@ -70,19 +145,50 @@ type RecipeDraft = IngredientDraft & {
     reset: () => void;
 };
 
-const EMPTY_RECIPE = { id: null, name: '', notes: '', freezes: null, photoUri: null, ingredients: [] };
+const EMPTY_RECIPE = {
+    id: null,
+    name: '',
+    notes: '',
+    freezes: null,
+    photoUri: null,
+    ingredients: [],
+};
 
 /** The recipe being written or edited. */
-export const useRecipeDraft = create<RecipeDraft>((set) => ({
-    ...EMPTY_RECIPE,
-    ...ingredientActions(set),
-    setName: (name) => set({ name }),
-    setNotes: (notes) => set({ notes }),
-    setFreezes: (freezes) => set({ freezes }),
-    setPhotoUri: (photoUri) => set({ photoUri }),
-    load: (recipe) => set({ ...recipe, notes: recipe.notes ?? '', ingredients: recipe.ingredients.map((i) => ({ ...i, rawGrams: String(i.rawGrams) })) }),
-    reset: () => set(EMPTY_RECIPE),
-}));
+export const useRecipeDraft = create<RecipeDraft>()(
+    persist(
+        (set) => ({
+            ...EMPTY_RECIPE,
+            ...ingredientActions(set),
+            setName: (name) => set({ name }),
+            setNotes: (notes) => set({ notes }),
+            setFreezes: (freezes) => set({ freezes }),
+            setPhotoUri: (photoUri) => set({ photoUri }),
+            load: (recipe) =>
+                set({
+                    ...recipe,
+                    notes: recipe.notes ?? '',
+                    ingredients: recipe.ingredients.map((i) => ({
+                        ...i,
+                        rawGrams: String(i.rawGrams),
+                    })),
+                }),
+            reset: () => set(EMPTY_RECIPE),
+        }),
+        {
+            name: 'draft.recipe',
+            storage: draftStorage,
+            partialize: ({ id, name, notes, freezes, photoUri, ingredients }) => ({
+                id,
+                name,
+                notes,
+                freezes,
+                photoUri,
+                ingredients,
+            }),
+        },
+    ),
+);
 
 /** Where a scanned or newly created food goes. */
 export type FoodTarget = 'log' | 'batch' | 'recipe';

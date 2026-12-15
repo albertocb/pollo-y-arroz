@@ -5,7 +5,7 @@ import type { Db } from './types';
 
 export type Batch = typeof batches.$inferSelect;
 export type BatchWithLeft = Batch & { takenGrams: number; leftGrams: number; leftPortions: number | null };
-export type NewBatch = { name: string; cookedGrams: number; portions?: number | null; cookedOn: string; recipeId?: number | null; ingredients: { foodId: number; rawGrams: number }[] };
+export type NewBatch = { name: string; cookedGrams: number; portions?: number | null; cookedOn: string; recipeId?: number | null; recipeScale?: number; ingredients: { foodId: number; rawGrams: number }[] };
 
 /** Saves a batch with its raw ingredients and the totals they add up to. */
 export function createBatch(db: Db, batch: NewBatch): number {
@@ -28,7 +28,7 @@ export function createBatch(db: Db, batch: NewBatch): number {
         );
         const { id } = tx
             .insert(batches)
-            .values({ name, cookedGrams: batch.cookedGrams, portions: batch.portions ?? null, cookedOn: batch.cookedOn, recipeId: batch.recipeId ?? null, ...total })
+            .values({ name, cookedGrams: batch.cookedGrams, portions: batch.portions ?? null, cookedOn: batch.cookedOn, recipeId: batch.recipeId ?? null, recipeScale: batch.recipeId && batch.recipeScale && batch.recipeScale > 0 ? batch.recipeScale : 1, ...total })
             .returning({ id: batches.id })
             .get();
         tx.insert(batchIngredients)

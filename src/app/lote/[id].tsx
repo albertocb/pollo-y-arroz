@@ -13,7 +13,7 @@ import { useDbQuery } from '../../db/useDbQuery';
 import { formatNumber } from '../../domain/common/numbers';
 import { per100gCooked, portionByFraction } from '../../domain/nutrition/batch';
 import { t } from '../../i18n';
-import { changesFromRecipe, type Change } from '../../domain/nutrition/recipe';
+import { changesFromRecipe, scaleAmounts, type Change } from '../../domain/nutrition/recipe';
 import { finishBatch, getBatch } from '../../repositories/batches';
 import { getRecipe, recipeFromBatch } from '../../repositories/recipes';
 import { radius, spacing, useTheme } from '../../theme/theme';
@@ -44,7 +44,8 @@ export default function BatchDetail() {
             },
         ]);
 
-    const changes = recipe ? changesFromRecipe(recipe.ingredients, batch.ingredients) : [];
+    // Compared with the recipe at the size this batch was cooked: ×1.5 alone is no change.
+    const changes = recipe ? changesFromRecipe(scaleAmounts(recipe.ingredients, batch.recipeScale), batch.ingredients) : [];
 
     return (
         <Screen pushed footer={batch.leftGrams > 0 ? <Button label={t('batch.eat')} onPress={() => router.push({ pathname: '/registrar', params: { batchId: batch.id } })} /> : undefined}>
@@ -69,7 +70,7 @@ export default function BatchDetail() {
             {recipe ? (
                 <Card style={{ paddingVertical: 4 }}>
                     <AppText variant="heading" style={{ paddingTop: spacing.s }}>
-                        {t('batch.changes')}
+                        {batch.recipeScale === 1 ? t('batch.changes') : t('batch.changesScaled', { scale: formatNumber(batch.recipeScale, batch.recipeScale % 1 ? 1 : 0) })}
                     </AppText>
                     {changes.length === 0 ? (
                         <AppText secondary style={{ paddingVertical: spacing.s }}>

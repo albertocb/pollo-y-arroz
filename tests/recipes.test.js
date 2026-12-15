@@ -8,7 +8,7 @@ const schema = require('../.tmp-test/db/schema');
 const { createFood, findFoodByBarcode, searchFoods } = require('../.tmp-test/repositories/foods');
 const { createBatch, getBatch } = require('../.tmp-test/repositories/batches');
 const { createRecipe, updateRecipe, setRecipeAmounts, getRecipe, listRecipes, deleteRecipe, recipeFromBatch } = require('../.tmp-test/repositories/recipes');
-const { changesFromRecipe } = require('../.tmp-test/domain/nutrition/recipe');
+const { changesFromRecipe, scaleAmounts } = require('../.tmp-test/domain/nutrition/recipe');
 const { OFF_SOURCE } = require('../.tmp-test/sources/openFoodFacts');
 
 async function freshDb() {
@@ -81,6 +81,19 @@ test('a batch from a recipe can change amounts without touching the recipe', asy
   const updated = getRecipe(db, recipeId);
   assert.equal(updated.freezes, 'ok');
   assert.deepEqual(updated.ingredients.map((i) => [i.name, i.rawGrams]), [['Garbanzos', 500], ['Zanahoria', 350], ['Pechuga de pollo', 600]]);
+});
+
+test('a batch remembers how many times the recipe it is, so scaling alone is no change', async () => {
+  const db = await freshDb();
+  const f = pantry(db);
+  const recipeId = createRecipe(db, { name: 'G', ingredients: [{ foodId: f.chickpeas, rawGrams: 500 }, { foodId: f.carrot, rawGrams: 200 }] });
+  const batchId = createBatch(db, { name: 'G', cookedGrams: 2000, cookedOn: '2026-12-15', recipeId, recipeScale: 1.5, ingredients: [{ foodId: f.chickpeas, rawGrams: 750 }, { foodId: f.carrot, rawGrams: 400 }] });
+  const batch = getBatch(db, batchId);
+  assert.equal(batch.recipeScale, 1.5);
+  const changes = changesFromRecipe(scaleAmounts(getRecipe(db, recipeId).ingredients, batch.recipeScale), batch.ingredients);
+  assert.deepEqual(changes.map((c) => [c.kind, c.name, c.recipeGrams]), [['more', 'Zanahoria', 300]]);
+  // Without a recipe the scale means nothing and stays 1.
+  assert.equal(getBatch(db, createBatch(db, { name: 'X', cookedGrams: 1, cookedOn: '2026-12-15', recipeScale: 2, ingredients: [{ foodId: f.oil, rawGrams: 1 }] })).recipeScale, 1);
 });
 
 test('a v0.1 batch can become a recipe; deleting the recipe keeps the batch', async () => {

@@ -180,6 +180,7 @@ export const es: Messages = {
     'batchNew.variationHint': 'Cambia lo que quieras en esta tanda (más zanahoria, sin aceite extra): la receta no cambia. Escalar vuelve a las cantidades de la receta.',
     'batchNew.keepInRecipe': 'Guardar estas cantidades también en la receta',
     'batch.changes': 'Cambios respecto a la receta',
+    'batch.changesScaled': 'Cambios respecto a la receta ×{scale}',
     'batch.noChanges': 'Igual que la receta.',
     'batch.changeMore': '{grams} g (receta: {recipe} g)',
     'batch.changeLess': '{grams} g (receta: {recipe} g)',

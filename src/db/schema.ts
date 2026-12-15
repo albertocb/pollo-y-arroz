@@ -87,6 +87,8 @@ export const batches = sqliteTable('batches', {
     finishedAt: text('finished_at'),
     /** The recipe it was cooked from, if any; the batch keeps its own amounts. */
     recipeId: integer('recipe_id').references(() => recipes.id, { onDelete: 'set null' }),
+    /** How many times the recipe this batch is (1.5 = one and a half); its changes are measured against that. */
+    recipeScale: real('recipe_scale').notNull().default(1),
 });
 
 export const batchIngredients = sqliteTable('batch_ingredients', {

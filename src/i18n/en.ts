@@ -178,6 +178,7 @@ export const en = {
     'batchNew.variationHint': 'Change anything for this batch (more carrot, no extra oil): the recipe stays as it is. Scaling goes back to the recipe amounts.',
     'batchNew.keepInRecipe': 'Also save these amounts in the recipe',
     'batch.changes': 'Changes from the recipe',
+    'batch.changesScaled': 'Changes from the recipe ×{scale}',
     'batch.noChanges': 'Same as the recipe.',
     'batch.changeMore': '{grams} g (recipe: {recipe} g)',
     'batch.changeLess': '{grams} g (recipe: {recipe} g)',

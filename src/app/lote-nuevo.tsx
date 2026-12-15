@@ -29,7 +29,6 @@ export default function NewBatch() {
     const { colors } = useTheme();
     const draft = useBatchDraft();
     const recipe = useDbQuery((d) => (draft.recipeId ? getRecipe(d, draft.recipeId) : undefined));
-    const [factor, setFactor] = useState(1);
     const [keepInRecipe, setKeepInRecipe] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -43,15 +42,14 @@ export default function NewBatch() {
     // A double batch doubles every amount of the recipe; the user can still fine-tune each one.
     const scaleTo = (f: number) => {
         if (!recipe) return;
-        setFactor(f);
-        useBatchDraft.getState().startFromRecipe({ id: recipe.id, name: draft.name, portions: portions, ingredients: scaleAmounts(recipe.ingredients, f) });
+        useBatchDraft.getState().startFromRecipe({ id: recipe.id, name: draft.name, portions: portions, ingredients: scaleAmounts(recipe.ingredients, f) }, f);
         if (draft.cookedGrams) useBatchDraft.getState().setCookedGrams(draft.cookedGrams);
     };
 
     const save = () => {
         if (!draft.name.trim() || valid.length === 0 || valid.length !== ingredients.length || !cooked || !portionsValid) return setError(t('batchNew.errorRequired'));
         const amounts = valid.map((i) => ({ foodId: i.foodId, rawGrams: i.grams! }));
-        const id = createBatch(db, { name: draft.name, cookedGrams: cooked, portions, cookedOn: localDate(), recipeId: draft.recipeId, ingredients: amounts });
+        const id = createBatch(db, { name: draft.name, cookedGrams: cooked, portions, cookedOn: localDate(), recipeId: draft.recipeId, recipeScale: draft.recipeScale, ingredients: amounts });
         if (draft.recipeId && keepInRecipe) setRecipeAmounts(db, draft.recipeId, amounts);
         draft.reset();
         router.replace({ pathname: '/lote/[id]', params: { id } });
@@ -69,7 +67,7 @@ export default function NewBatch() {
                     <AppText variant="label" secondary>
                         {t('batchNew.scale')}
                     </AppText>
-                    <Chips options={FACTORS.map((f) => ({ value: f, label: `×${String(f).replace('.', ',')}` }))} value={factor} onChange={scaleTo} />
+                    <Chips options={FACTORS.map((f) => ({ value: f, label: `×${String(f).replace('.', ',')}` }))} value={draft.recipeScale} onChange={scaleTo} />
                     <AppText variant="caption" secondary>
                         {t('batchNew.variationHint')}
                     </AppText>
