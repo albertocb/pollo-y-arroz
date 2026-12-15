@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Alert, Image, Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Chips } from '../components/Chips';
@@ -102,10 +102,19 @@ export default function EditRecipe() {
                 <Button
                     label={t('recipeEdit.startOver')}
                     kind="quiet"
-                    onPress={() => {
-                        if (draft.photoUri !== originalPhoto) deleteRecipePhoto(draft.photoUri);
-                        draft.reset();
-                    }}
+                    onPress={() =>
+                        Alert.alert(t('recipeEdit.startOver'), t('recipeEdit.startOverBody'), [
+                            { text: t('common.cancel'), style: 'cancel' },
+                            {
+                                text: t('recipeEdit.startOver'),
+                                style: 'destructive',
+                                onPress: () => {
+                                    if (draft.photoUri !== originalPhoto) deleteRecipePhoto(draft.photoUri);
+                                    draft.reset();
+                                },
+                            },
+                        ])
+                    }
                 />
             ) : null}
             {error ? <AppText style={{ color: colors.overText }}>{error}</AppText> : null}

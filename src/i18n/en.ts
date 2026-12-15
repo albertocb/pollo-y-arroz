@@ -222,6 +222,7 @@ export const en = {
     'freezes.none': 'Not set',
     'ingredient.hint': 'Type to search your foods, scanned ones and the generic ones.',
     'recipeEdit.startOver': 'Start over',
+    'recipeEdit.startOverBody': 'What you have written of this recipe is cleared.',
 };
 
 export type MessageKey = keyof typeof en;

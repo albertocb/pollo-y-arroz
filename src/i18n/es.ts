@@ -224,4 +224,5 @@ export const es: Messages = {
     'freezes.none': 'Sin indicar',
     'ingredient.hint': 'Escribe para buscar entre tus alimentos, los escaneados y los genéricos.',
     'recipeEdit.startOver': 'Empezar de cero',
+    'recipeEdit.startOverBody': 'Se borra lo que llevas escrito de esta receta.',
 };
