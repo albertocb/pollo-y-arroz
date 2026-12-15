@@ -6,7 +6,7 @@ import { GENERIC_FOODS, GENERIC_SOURCE, type FoodState } from '../sources/generi
 import type { Db } from './types';
 
 export type Food = typeof foods.$inferSelect;
-export type NewFood = { name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; fiber?: number };
+export type NewFood = { name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; fiber?: number; barcode?: string | null; brand?: string | null; source?: string };
 
 export const USER_SOURCE = 'user';
 
@@ -31,24 +31,32 @@ export function createFood(db: Db, food: NewFood): number {
     if (!name) throw new RangeError('a food needs a name');
     for (const n of [food.kcal, food.protein, food.carbs, food.fat, food.fiber ?? 0]) if (!(n >= 0)) throw new RangeError('nutrients must be zero or more');
     if (food.protein + food.carbs + food.fat > 100) throw new RangeError('more than 100 g of macros in 100 g');
+    const values = { ...food, name, fiber: food.fiber ?? 0, source: food.source ?? USER_SOURCE, barcode: food.barcode || null, brand: food.brand?.trim() || null };
+    // Scanning a known barcode again corrects that food instead of adding a second one.
     const row = db
         .insert(foods)
-        .values({ ...food, name, fiber: food.fiber ?? 0, source: USER_SOURCE })
+        .values(values)
+        .onConflictDoUpdate({ target: foods.barcode, set: { ...values, barcode: undefined } })
         .returning({ id: foods.id })
         .get();
     return row.id;
+}
+
+/** The food saved for a barcode, if it was scanned before. */
+export function findFoodByBarcode(db: Db, barcode: string): Food | undefined {
+    return db.select().from(foods).where(eq(foods.barcode, barcode)).get();
 }
 
 export function getFood(db: Db, id: number): Food | undefined {
     return db.select().from(foods).where(eq(foods.id, id)).get();
 }
 
-/** Foods whose name has every word of the query, accents and case ignored; the user's own first. */
+/** Foods whose name (or brand) has every word of the query, accents and case ignored; the user's own and scanned ones first. */
 export function searchFoods(db: Db, query: string, limit = 40): Food[] {
     const all = db.select().from(foods).all();
     return all
-        .filter((f) => matchesQuery(f.name, query))
-        .sort((a, b) => Number(a.source !== USER_SOURCE) - Number(b.source !== USER_SOURCE) || a.name.localeCompare(b.name, 'es'))
+        .filter((f) => matchesQuery(f.brand ? `${f.name} ${f.brand}` : f.name, query))
+        .sort((a, b) => Number(!!a.genericKey) - Number(!!b.genericKey) || a.name.localeCompare(b.name, 'es'))
         .slice(0, limit);
 }
 

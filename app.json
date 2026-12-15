@@ -38,6 +38,22 @@
           "backgroundColor": "#FBF6EE"
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La cámara lee códigos de barras de los envases y hace fotos de tus recetas.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Para elegir la foto de una receta.",
+          "cameraPermission": "Para hacer la foto de una receta.",
+          "microphonePermission": false
+        }
+      ],
       "./plugins/withReleaseSigning"
     ],
     "experiments": {

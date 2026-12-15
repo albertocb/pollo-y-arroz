@@ -32,6 +32,12 @@ export default function Add() {
             <View style={{ flexDirection: 'row' }}>
                 <Field label={t('add.search')} placeholder={t('add.searchPlaceholder')} value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
             </View>
+            {searching ? null : (
+                <Button
+                    label={t('add.scan')}
+                    onPress={() => router.push({ pathname: '/escanear', params: { for: 'log' } })}
+                />
+            )}
 
             {searching ? (
                 <>

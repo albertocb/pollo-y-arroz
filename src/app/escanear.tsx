@@ -1,0 +1,91 @@
+import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '../components/AppText';
+import { Button } from '../components/Button';
+import { Card } from '../components/Card';
+import { Field } from '../components/Field';
+import { Header } from '../components/Header';
+import { Screen } from '../components/Screen';
+import { db } from '../db/client';
+import { FOOD_BARCODE_TYPES, isValidBarcode, normalizeBarcode } from '../domain/nutrition/barcode';
+import { t } from '../i18n';
+import { findFoodByBarcode } from '../repositories/foods';
+import { addToDraft, type FoodTarget } from '../store/batchDraft';
+import { radius, spacing, useTheme } from '../theme/theme';
+
+/**
+ * Reads the barcode of a pack. A product scanned before is found on the
+ * phone; a new one is looked up in Open Food Facts on the next screen.
+ * The code can also be typed, for a crumpled label or a phone without a camera.
+ */
+export default function Scan() {
+    const params = useLocalSearchParams<{ for?: FoodTarget }>();
+    const target: FoodTarget = params.for ?? 'log';
+    const { colors } = useTheme();
+    const [permission, requestPermission] = useCameraPermissions();
+    const [typed, setTyped] = useState('');
+    const [error, setError] = useState<string | null>(null);
+    // The camera reports the same code many times a second: act on the first only.
+    const handled = useRef(false);
+
+    const open = (raw: string) => {
+        const code = normalizeBarcode(raw);
+        if (!isValidBarcode(code)) return setError(t('scan.invalid'));
+        handled.current = true;
+        const known = findFoodByBarcode(db, code);
+        if (!known) return router.replace({ pathname: '/alimento-nuevo', params: { barcode: code, for: target } });
+        if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: known.id } });
+        addToDraft(target, { foodId: known.id, name: known.name, state: known.state, kcal: known.kcal, protein: known.protein, carbs: known.carbs, fat: known.fat, fiber: known.fiber });
+        router.back();
+    };
+
+    const onScanned = (result: BarcodeScanningResult) => {
+        if (handled.current) return;
+        const code = normalizeBarcode(result.data);
+        if (isValidBarcode(code)) open(code);
+    };
+
+    return (
+        <Screen pushed>
+            <Header title={t('scan.title')} />
+            {permission?.granted ? (
+                <View style={{ height: 300, borderRadius: radius.l, overflow: 'hidden', backgroundColor: colors.line }}>
+                    <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: [...FOOD_BARCODE_TYPES] }} onBarcodeScanned={onScanned} />
+                    <View pointerEvents="none" style={{ position: 'absolute', left: '10%', right: '10%', top: '38%', height: '24%', borderRadius: radius.m, borderWidth: 3, borderColor: colors.primaryFill }} />
+                </View>
+            ) : (
+                <Card style={{ gap: spacing.m }}>
+                    <AppText>{t('scan.permission')}</AppText>
+                    {permission?.canAskAgain === false ? (
+                        <AppText variant="caption" secondary>
+                            {t('scan.permissionDenied')}
+                        </AppText>
+                    ) : (
+                        <Button label={t('scan.allow')} onPress={requestPermission} />
+                    )}
+                </Card>
+            )}
+            <AppText variant="caption" secondary>
+                {t('scan.hint')}
+            </AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
+                <Field
+                    label={t('scan.typeCode')}
+                    keyboardType="number-pad"
+                    value={typed}
+                    onChangeText={(text) => {
+                        setTyped(text);
+                        setError(null);
+                    }}
+                    placeholder="8410000000000"
+                    error={error}
+                    returnKeyType="search"
+                    onSubmitEditing={() => open(typed)}
+                />
+            </View>
+            <Button label={t('scan.search')} kind="quiet" disabled={!typed.trim()} onPress={() => open(typed)} />
+        </Screen>
+    );
+}
