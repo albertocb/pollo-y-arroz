@@ -16,11 +16,15 @@ export function deviceLanguage(): Language {
     }
 }
 
-export function translate(language: Language, key: MessageKey): string {
-    return MESSAGES[language][key] ?? es[key];
+export type Vars = Record<string, string | number>;
+
+/** The text for `key`, with each {name} replaced by `vars.name`. */
+export function translate(language: Language, key: MessageKey, vars?: Vars): string {
+    const text = MESSAGES[language][key] ?? es[key];
+    return vars ? text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match)) : text;
 }
 
 /** Text in the phone's language. A language setting in Profile comes later. */
-export function t(key: MessageKey): string {
-    return translate(deviceLanguage(), key);
+export function t(key: MessageKey, vars?: Vars): string {
+    return translate(deviceLanguage(), key, vars);
 }

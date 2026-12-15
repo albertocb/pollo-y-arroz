@@ -70,3 +70,19 @@ export function rounded(n: Nutrients): Nutrients {
         fiber: Math.round(n.fiber),
     };
 }
+
+/** Cooked grams still left, never below 0 (portions may be weighed a little generously). */
+export function remainingGrams(cookedBatchGrams: number, takenGrams: number): number {
+    return Math.max(0, cookedBatchGrams - takenGrams);
+}
+
+/** Containers left when the batch was split into `portions`, to one decimal. */
+export function remainingPortions(cookedBatchGrams: number, portions: number, takenGrams: number): number {
+    if (!(cookedBatchGrams > 0 && portions > 0)) return 0;
+    return Math.round((remainingGrams(cookedBatchGrams, takenGrams) / cookedBatchGrams) * portions * 10) / 10;
+}
+
+/** Nutrients per 100 g of the cooked batch, to show next to it. */
+export function per100gCooked(total: Nutrients, cookedBatchGrams: number): Nutrients {
+    return portionByWeight(total, cookedBatchGrams, 100);
+}

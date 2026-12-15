@@ -2,18 +2,33 @@ import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Blac
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { db } from '../db/client';
 import { useRunMigrations } from '../db/migrations';
+import { deviceLanguage } from '../i18n';
+import { seedGenericFoods } from '../repositories/foods';
 import { useTheme } from '../theme/theme';
 
 SplashScreen.preventAutoHideAsync();
 
+function seed(): Error | null {
+    try {
+        seedGenericFoods(db, deviceLanguage());
+        return null;
+    } catch (e) {
+        return e as Error;
+    }
+}
+
 export default function RootLayout() {
     const theme = useTheme();
     const [fontsLoaded] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
-    const { success, error } = useRunMigrations();
+    const { success, error: migrationError } = useRunMigrations();
+    // The bundled foods go in once the tables exist; it is fast and safe to repeat.
+    const seedError = useMemo(() => (success ? seed() : null), [success]);
+    const error = migrationError ?? seedError;
     const ready = fontsLoaded && (success || !!error);
 
     useEffect(() => {

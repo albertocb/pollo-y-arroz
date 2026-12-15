@@ -1,5 +1,207 @@
-import { Placeholder } from '../../components/Placeholder';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { AppText } from '../../components/AppText';
+import { Button } from '../../components/Button';
+import { Card } from '../../components/Card';
+import { Chips } from '../../components/Chips';
+import { Field } from '../../components/Field';
+import { Screen } from '../../components/Screen';
+import { db } from '../../db/client';
+import { useDbQuery } from '../../db/useDbQuery';
+import { isValidDate, localDate, typeDate } from '../../domain/common/dates';
+import { formatNumber, parseDecimal } from '../../domain/common/numbers';
+import type { ActivityLevel, Sex } from '../../domain/energy/bootstrap';
+import { trendWeights } from '../../domain/energy/trend';
+import { PHASE_RATES, type Phase } from '../../domain/targets/phases';
+import { computeTargets } from '../../domain/targets/targets';
+import { t } from '../../i18n';
+import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
+import { listWeighIns, saveWeighIn } from '../../repositories/weighIns';
+import { radius, spacing, TOUCH_TARGET, useTheme } from '../../theme/theme';
 
-export default function Screen() {
-    return <Placeholder title="tab.profile" subtitle="profile.subtitle" />;
+type Method = NonNullable<Profile['bodyFatMethod']>;
+const PHASES: Phase[] = ['bulk', 'maintain', 'cut'];
+const ACTIVITIES: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'high', 'very_high'];
+const METHODS: Method[] = ['bioimpedance', 'skinfolds', 'dexa', 'visual'];
+const signed = (pct: number) => `${pct > 0 ? '+' : ''}${formatNumber(pct, pct * 100 % 10 ? 2 : 1)}`;
+const text = (n: number | null | undefined, decimals = 0) => (n == null ? '' : formatNumber(n, decimals));
+
+export default function ProfileScreen() {
+    const { colors } = useTheme();
+    const today = localDate();
+    const saved = useDbQuery(getProfile);
+    const weighIns = useDbQuery(listWeighIns);
+    const lastKg = weighIns.at(-1)?.kg;
+
+    const [phase, setPhase] = useState<Phase>(saved?.phase ?? 'bulk');
+    const [rate, setRate] = useState<number>(saved?.ratePctPerWeek ?? PHASE_RATES[saved?.phase ?? 'bulk'].default);
+    const [sex, setSex] = useState<Sex | null>(saved?.sex ?? null);
+    const [birthDate, setBirthDate] = useState(saved?.birthDate ?? '');
+    const [height, setHeight] = useState(text(saved?.heightCm));
+    const [weight, setWeight] = useState(text(lastKg, 1));
+    const [activity, setActivity] = useState<ActivityLevel | null>(saved?.activity ?? null);
+    const [bodyFat, setBodyFat] = useState(text(saved?.bodyFatPct, 1));
+    const [method, setMethod] = useState<Method | null>(saved?.bodyFatMethod ?? null);
+    const [justSaved, setJustSaved] = useState(false);
+    const [showErrors, setShowErrors] = useState(false);
+
+    const heightCm = parseDecimal(height);
+    const kg = parseDecimal(weight);
+    const fat = bodyFat.trim() ? parseDecimal(bodyFat) : null;
+    const errors = {
+        birthDate: !isValidDate(birthDate) || birthDate >= today ? t('profile.errorBirthDate') : null,
+        height: heightCm == null || heightCm < 120 || heightCm > 230 ? t('profile.errorHeight') : null,
+        weight: kg == null || kg < 30 || kg > 300 ? t('profile.errorWeight') : null,
+        bodyFat: bodyFat.trim() && (fat == null || fat < 3 || fat > 60) ? t('profile.errorBodyFat') : null,
+    };
+    const complete = !!sex && !!activity && !Object.values(errors).some(Boolean);
+
+    // The trend weight once there are weigh-ins, like Today; what was typed otherwise.
+    const trendKg = weighIns.length ? trendWeights(weighIns).at(-1)!.kg : kg;
+    const preview =
+        complete && trendKg
+            ? computeTargets({ sex: sex!, birthDate, heightCm: heightCm!, activity: activity!, phase, ratePctPerWeek: rate, kg: trendKg, bodyFatPct: fat, today })
+            : null;
+
+    const edit = <T,>(setter: (v: T) => void) => (v: T) => {
+        setter(v);
+        setJustSaved(false);
+    };
+
+    const save = () => {
+        setShowErrors(true);
+        if (!complete) return;
+        saveProfile(db, { sex, birthDate, heightCm, activity, phase, ratePctPerWeek: rate, bodyFatPct: fat, bodyFatMethod: fat ? method : null });
+        if (kg !== lastKg) saveWeighIn(db, today, kg!);
+        setJustSaved(true);
+    };
+
+    const err = (e: string | null) => (showErrors ? e : null);
+
+    return (
+        <Screen>
+            <AppText variant="title">{t('profile.title')}</AppText>
+
+            <AppText variant="heading">{t('profile.phase')}</AppText>
+            <View style={{ gap: spacing.s }}>
+                {PHASES.map((p) => {
+                    const selected = p === phase;
+                    return (
+                        <Pressable
+                            key={p}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected }}
+                            onPress={() => {
+                                edit(setPhase)(p);
+                                setRate(PHASE_RATES[p].default);
+                            }}
+                            style={{
+                                minHeight: TOUCH_TARGET + 16,
+                                borderRadius: radius.l,
+                                borderWidth: 1.5,
+                                borderColor: selected ? colors.primary : colors.line,
+                                backgroundColor: selected ? colors.primaryFill : colors.surface,
+                                padding: spacing.m,
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <AppText variant="heading" style={{ color: selected ? colors.onFill : colors.text }}>
+                                {t(`phase.${p}`)}
+                            </AppText>
+                            <AppText variant="caption" style={{ color: selected ? colors.onFill : colors.textSecondary }}>
+                                {t(`phase.${p}.desc`)}
+                            </AppText>
+                        </Pressable>
+                    );
+                })}
+            </View>
+
+            {phase !== 'maintain' ? (
+                <View style={{ gap: spacing.xs }}>
+                    <AppText variant="label" secondary>
+                        {t('profile.rate')}
+                    </AppText>
+                    <Chips options={PHASE_RATES[phase].options.map((r) => ({ value: r, label: t('profile.rateOption', { rate: signed(r) }) }))} value={rate} onChange={edit(setRate)} />
+                    <AppText variant="caption" secondary>
+                        {t(`profile.rateHint.${phase}`)}
+                    </AppText>
+                </View>
+            ) : null}
+
+            <AppText variant="heading">{t('profile.body')}</AppText>
+            <View style={{ gap: spacing.xs }}>
+                <AppText variant="label" secondary>
+                    {t('profile.sex')}
+                </AppText>
+                <Chips<Sex>
+                    options={[
+                        { value: 'female', label: t('sex.female') },
+                        { value: 'male', label: t('sex.male') },
+                    ]}
+                    value={sex}
+                    onChange={edit(setSex)}
+                />
+            </View>
+            <View style={{ flexDirection: 'row' }}>
+                <Field label={t('profile.birthDate')} placeholder={t('profile.birthDatePlaceholder')} keyboardType="number-pad" maxLength={10} value={birthDate} onChangeText={(v) => edit(setBirthDate)(typeDate(v))} error={err(errors.birthDate)} />
+            </View>
+            <View style={{ flexDirection: 'row', gap: spacing.m }}>
+                <Field label={t('profile.height')} suffix="cm" numeric value={height} onChangeText={edit(setHeight)} placeholder="175" error={err(errors.height)} />
+                <Field label={t('profile.weight')} suffix="kg" numeric value={weight} onChangeText={edit(setWeight)} placeholder="75,0" error={err(errors.weight)} />
+            </View>
+            <View style={{ gap: spacing.xs }}>
+                <AppText variant="label" secondary>
+                    {t('profile.activity')}
+                </AppText>
+                <Chips options={ACTIVITIES.map((a) => ({ value: a, label: t(`activity.${a}`) }))} value={activity} onChange={edit(setActivity)} />
+                <AppText variant="caption" secondary>
+                    {t('profile.activityHint')}
+                </AppText>
+            </View>
+            <View style={{ gap: spacing.xs }}>
+                <View style={{ flexDirection: 'row', gap: spacing.m }}>
+                    <Field label={t('profile.bodyFat')} suffix="%" numeric value={bodyFat} onChangeText={edit(setBodyFat)} error={err(errors.bodyFat)} />
+                    <View style={{ flex: 1 }} />
+                </View>
+                {bodyFat.trim() ? <Chips options={METHODS.map((m) => ({ value: m, label: t(`method.${m}`) }))} value={method} onChange={edit(setMethod)} /> : null}
+                <AppText variant="caption" secondary>
+                    {t('profile.bodyFatHint')}
+                </AppText>
+            </View>
+
+            {preview ? (
+                <Card style={{ gap: spacing.xs, backgroundColor: colors.onTargetSoft, borderWidth: 0 }}>
+                    <AppText variant="label" style={{ color: colors.onTargetText }}>
+                        {t('profile.targets')}
+                    </AppText>
+                    <AppText variant="title">{formatNumber(preview.kcal)} kcal</AppText>
+                    <AppText variant="caption">{t('common.macros', { protein: preview.protein, carbs: preview.carbs, fat: preview.fat })}</AppText>
+                    <AppText variant="caption" secondary>
+                        {t('profile.maintenance', { kcal: formatNumber(preview.maintenance), low: formatNumber(Math.round((preview.maintenance * 0.9) / 10) * 10), high: formatNumber(Math.round((preview.maintenance * 1.1) / 10) * 10) })}
+                    </AppText>
+                    <AppText variant="caption" secondary>
+                        {t('profile.estimateNote')}
+                    </AppText>
+                    {preview.rateOutsideBand ? (
+                        <AppText variant="caption" style={{ color: colors.overText }}>
+                            {t('profile.rateWarning')}
+                        </AppText>
+                    ) : null}
+                    {preview.floored ? (
+                        <AppText variant="caption" style={{ color: colors.overText }}>
+                            {t('today.floored')}
+                        </AppText>
+                    ) : null}
+                </Card>
+            ) : null}
+
+            <Button label={justSaved ? t('profile.saved') : t('profile.save')} onPress={save} />
+            <AppText variant="caption" secondary>
+                {t('profile.disclaimer')}
+            </AppText>
+            <AppText variant="caption" secondary>
+                {t('profile.sources')}
+            </AppText>
+        </Screen>
+    );
 }

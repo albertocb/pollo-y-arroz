@@ -1,42 +1,130 @@
-import { View } from 'react-native';
+import { router } from 'expo-router';
+import { Alert, View } from 'react-native';
 import { AppText } from '../../components/AppText';
+import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { Divider, ListRow } from '../../components/ListRow';
 import { MacroBar } from '../../components/MacroBar';
 import { ProgressRing } from '../../components/ProgressRing';
 import { Screen } from '../../components/Screen';
+import { db } from '../../db/client';
+import { useDbQuery } from '../../db/useDbQuery';
+import { localDate } from '../../domain/common/dates';
+import { formatNumber } from '../../domain/common/numbers';
+import { MEALS } from '../../domain/nutrition/meals';
 import { t } from '../../i18n';
+import { deleteEntry, entriesForDate, totalOf, type LogEntry } from '../../repositories/log';
+import { currentTargets } from '../../repositories/targets';
 import { spacing, useTheme } from '../../theme/theme';
 
-// Sample figures until logging exists (v0.1): they only show the layout.
-const SAMPLE = { target: 2100, eaten: 860, protein: [62, 140], carbs: [98, 230], fat: [31, 70] } as const;
-
-const thousands = (n: number) => Math.round(n).toLocaleString('es-ES');
+const kcal10 = (n: number) => formatNumber(Math.round(n / 10) * 10);
 
 export default function Today() {
     const { colors } = useTheme();
-    const left = Math.round((SAMPLE.target - SAMPLE.eaten) / 10) * 10;
+    const today = localDate();
+    const current = useDbQuery((d) => currentTargets(d, today));
+    const entries = useDbQuery((d) => entriesForDate(d, today));
+    const eaten = totalOf(entries);
+
+    const confirmDelete = (entry: LogEntry) =>
+        Alert.alert(t('today.deleteTitle', { name: entry.name }), undefined, [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('common.delete'), style: 'destructive', onPress: () => deleteEntry(db, entry.id) },
+        ]);
+
     return (
         <Screen>
             <AppText variant="title">{t('tab.today')}</AppText>
-            <Card tone="hero" style={{ gap: spacing.m }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <View>
-                        <AppText variant="label" style={{ color: colors.onFill }}>{t('today.left')}</AppText>
-                        <AppText variant="display" style={{ color: colors.onFill }}>{thousands(left)}</AppText>
-                        <AppText variant="heading" style={{ color: colors.onFill }}>kcal</AppText>
-                    </View>
-                    <ProgressRing progress={SAMPLE.eaten / SAMPLE.target} color={colors.onFill} />
-                </View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <AppText variant="label" style={{ color: colors.onFill }}>{t('today.eaten')} {thousands(SAMPLE.eaten)}</AppText>
-                    <AppText variant="label" style={{ color: colors.onFill }}>{t('today.target')} {thousands(SAMPLE.target)}</AppText>
-                </View>
-            </Card>
-            <Card style={{ gap: spacing.s + 2 }}>
-                <MacroBar label={t('today.protein')} eaten={SAMPLE.protein[0]} target={SAMPLE.protein[1]} color={colors.protein} track={colors.proteinTrack} />
-                <MacroBar label={t('today.carbs')} eaten={SAMPLE.carbs[0]} target={SAMPLE.carbs[1]} color={colors.carbs} track={colors.carbsTrack} />
-                <MacroBar label={t('today.fat')} eaten={SAMPLE.fat[0]} target={SAMPLE.fat[1]} color={colors.fat} track={colors.fatTrack} />
-            </Card>
+            {current ? (
+                <>
+                    <Hero target={current.targets.kcal} eaten={eaten.kcal} low={current.targets.kcalLow} high={current.targets.kcalHigh} />
+                    {current.targets.floored ? (
+                        <AppText variant="caption" style={{ color: colors.overText }}>
+                            {t('today.floored')}
+                        </AppText>
+                    ) : null}
+                    <Card style={{ gap: spacing.s + 2 }}>
+                        <MacroBar label={t('today.protein')} eaten={eaten.protein} target={current.targets.protein} color={colors.protein} track={colors.proteinTrack} />
+                        <MacroBar label={t('today.carbs')} eaten={eaten.carbs} target={current.targets.carbs} color={colors.carbs} track={colors.carbsTrack} />
+                        <MacroBar label={t('today.fat')} eaten={eaten.fat} target={current.targets.fat} color={colors.fat} track={colors.fatTrack} />
+                    </Card>
+                </>
+            ) : (
+                <Card tone="hero" style={{ gap: spacing.s }}>
+                    <AppText variant="heading" style={{ color: colors.onFill }}>
+                        {t('today.setup.title')}
+                    </AppText>
+                    <AppText style={{ color: colors.onFill }}>{t('today.setup.body')}</AppText>
+                    <Button label={t('today.setup.action')} kind="quiet" onPress={() => router.navigate('/perfil')} style={{ borderColor: colors.onFill, marginTop: spacing.s }} />
+                </Card>
+            )}
+
+            {entries.length === 0 ? (
+                <AppText secondary>{t('today.empty')}</AppText>
+            ) : (
+                MEALS.map((meal) => {
+                    const items = entries.filter((e) => e.meal === meal);
+                    if (items.length === 0) return null;
+                    return (
+                        <Card key={meal}>
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xs }}>
+                                <AppText variant="heading">{t(`meal.${meal}`)}</AppText>
+                                <AppText variant="label" secondary style={{ fontVariant: ['tabular-nums'] }}>
+                                    {kcal10(totalOf(items).kcal)} kcal
+                                </AppText>
+                            </View>
+                            {items.map((e, i) => (
+                                <View key={e.id}>
+                                    {i > 0 ? <Divider /> : null}
+                                    <ListRow
+                                        title={e.name}
+                                        detail={`${formatNumber(e.grams)} g · ${formatNumber(e.protein)} g ${t('today.protein').toLowerCase()}`}
+                                        right={<AppText variant="label" style={{ fontVariant: ['tabular-nums'] }}>{kcal10(e.kcal)}</AppText>}
+                                        onLongPress={() => confirmDelete(e)}
+                                        accessibilityHint={t('today.deleteHint')}
+                                    />
+                                </View>
+                            ))}
+                        </Card>
+                    );
+                })
+            )}
+            <Button label={t('today.add')} onPress={() => router.navigate('/anadir')} />
         </Screen>
+    );
+}
+
+function Hero({ target, eaten, low, high }: { target: number; eaten: number; low: number; high: number }) {
+    const { colors } = useTheme();
+    const left = Math.round((target - eaten) / 10) * 10;
+    const over = left < 0;
+    return (
+        <Card tone="hero" style={{ gap: spacing.m }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View>
+                    <AppText variant="label" style={{ color: colors.onFill }}>
+                        {t(over ? 'today.over' : 'today.left')}
+                    </AppText>
+                    <AppText variant="display" style={{ color: colors.onFill }}>
+                        {formatNumber(Math.abs(left))}
+                    </AppText>
+                    <AppText variant="heading" style={{ color: colors.onFill }}>
+                        kcal
+                    </AppText>
+                </View>
+                <ProgressRing progress={target > 0 ? eaten / target : 0} color={colors.onFill} />
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <AppText variant="label" style={{ color: colors.onFill }}>
+                    {t('today.eaten')} {kcal10(eaten)}
+                </AppText>
+                <AppText variant="label" style={{ color: colors.onFill }}>
+                    {t('today.target')} {formatNumber(target)}
+                </AppText>
+            </View>
+            <AppText variant="caption" style={{ color: colors.onFill }}>
+                {t('today.range', { low: formatNumber(low), high: formatNumber(high) })}
+            </AppText>
+        </Card>
     );
 }

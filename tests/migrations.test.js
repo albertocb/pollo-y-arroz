@@ -23,5 +23,5 @@ test('a fresh install migrates to the current schema', async () => {
   await migrate(drizzle(client));
   const tables = client.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((r) => r.name);
   assert.ok(tables.includes('profile'));
-  assert.ok(tables.includes('weigh_ins'));
+  for (const table of ['weigh_ins', 'foods', 'batches', 'batch_ingredients', 'log_entries']) assert.ok(tables.includes(table), table);
 });

@@ -1,0 +1,44 @@
+import { TextInput, TextInputProps, View } from 'react-native';
+import { radius, spacing, TOUCH_TARGET, typography, useTheme } from '../theme/theme';
+import { AppText } from './AppText';
+
+/** A labelled text box. Numbers get the numeric keyboard straight away with `numeric`. */
+export function Field({ label, suffix, numeric, error, style, ...rest }: TextInputProps & { label: string; suffix?: string; numeric?: boolean; error?: string | null }) {
+    const { colors } = useTheme();
+    return (
+        <View style={{ gap: spacing.xs, flex: 1 }}>
+            <AppText variant="label" secondary>
+                {label}
+            </AppText>
+            <View
+                style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    minHeight: TOUCH_TARGET + 4,
+                    borderRadius: radius.s,
+                    borderWidth: 1.5,
+                    borderColor: error ? colors.overFill : colors.line,
+                    backgroundColor: colors.surface,
+                    paddingHorizontal: spacing.m,
+                }}
+            >
+                <TextInput
+                    accessibilityLabel={label}
+                    keyboardType={numeric ? 'decimal-pad' : 'default'}
+                    placeholderTextColor={colors.placeholder}
+                    cursorColor={colors.primary}
+                    selectionColor={colors.primarySoft}
+                    selectionHandleColor={colors.primary}
+                    style={[typography.body, { flex: 1, color: colors.text, fontSize: 17, paddingVertical: spacing.s, fontVariant: ['tabular-nums'] }, style]}
+                    {...rest}
+                />
+                {suffix ? <AppText secondary>{suffix}</AppText> : null}
+            </View>
+            {error ? (
+                <AppText variant="caption" style={{ color: colors.overText }}>
+                    {error}
+                </AppText>
+            ) : null}
+        </View>
+    );
+}
