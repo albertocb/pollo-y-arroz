@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { Alert, Image, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { leftLabel } from '../../components/batchLabels';
 import { Button } from '../../components/Button';
@@ -13,12 +13,22 @@ import { useDbQuery } from '../../db/useDbQuery';
 import { formatNumber } from '../../domain/common/numbers';
 import { per100gCooked, portionByFraction } from '../../domain/nutrition/batch';
 import { t } from '../../i18n';
+import { changesFromRecipe, type Change } from '../../domain/nutrition/recipe';
 import { finishBatch, getBatch } from '../../repositories/batches';
-import { spacing } from '../../theme/theme';
+import { getRecipe, recipeFromBatch } from '../../repositories/recipes';
+import { radius, spacing, useTheme } from '../../theme/theme';
+
+function changeLabel(c: Change): string {
+    if (c.kind === 'added') return t('batch.changeAdded', { grams: formatNumber(c.batchGrams) });
+    if (c.kind === 'left_out') return t('batch.changeLeftOut', { grams: formatNumber(c.recipeGrams) });
+    return t(c.kind === 'more' ? 'batch.changeMore' : 'batch.changeLess', { grams: formatNumber(c.batchGrams), recipe: formatNumber(c.recipeGrams) });
+}
 
 export default function BatchDetail() {
     const { id } = useLocalSearchParams<{ id: string }>();
+    const { colors } = useTheme();
     const batch = useDbQuery((d) => getBatch(d, Number(id)));
+    const recipe = useDbQuery((d) => (batch?.recipe ? getRecipe(d, batch.recipe.id) : undefined));
     if (!batch) return <Screen pushed><Header title={t('batches.title')} /></Screen>;
 
     const [y, m, d] = batch.cookedOn.split('-');
@@ -34,9 +44,12 @@ export default function BatchDetail() {
             },
         ]);
 
+    const changes = recipe ? changesFromRecipe(recipe.ingredients, batch.ingredients) : [];
+
     return (
         <Screen pushed footer={batch.leftGrams > 0 ? <Button label={t('batch.eat')} onPress={() => router.push({ pathname: '/registrar', params: { batchId: batch.id } })} /> : undefined}>
             <Header title={batch.name} />
+            {batch.recipe?.photoUri ? <Image source={{ uri: batch.recipe.photoUri }} accessibilityIgnoresInvertColors style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: radius.l, backgroundColor: colors.line }} /> : null}
             <AppText secondary>
                 {t('batch.cookedOn', { date: `${d}/${m}/${y}` })} · {leftLabel(batch)}
             </AppText>
@@ -53,7 +66,38 @@ export default function BatchDetail() {
                     </View>
                 ))}
             </Card>
+            {recipe ? (
+                <Card style={{ paddingVertical: 4 }}>
+                    <AppText variant="heading" style={{ paddingTop: spacing.s }}>
+                        {t('batch.changes')}
+                    </AppText>
+                    {changes.length === 0 ? (
+                        <AppText secondary style={{ paddingVertical: spacing.s }}>
+                            {t('batch.noChanges')}
+                        </AppText>
+                    ) : (
+                        changes.map((c, n) => (
+                            <View key={c.foodId}>
+                                {n > 0 ? <Divider /> : null}
+                                <ListRow title={c.name} detail={changeLabel(c)} />
+                            </View>
+                        ))
+                    )}
+                </Card>
+            ) : null}
             <NutrientsCard title={t('batch.whole', { grams: formatNumber(batch.cookedGrams) })} n={batch} />
+            {batch.recipe ? (
+                <Button label={t('batch.openRecipe', { name: batch.recipe.name })} kind="quiet" onPress={() => router.push({ pathname: '/receta/[id]', params: { id: batch.recipe!.id } })} />
+            ) : (
+                <Button
+                    label={t('batch.saveAsRecipe')}
+                    kind="quiet"
+                    onPress={() => {
+                        const recipeId = recipeFromBatch(db, batch.id);
+                        router.push({ pathname: '/receta/[id]', params: { id: recipeId } });
+                    }}
+                />
+            )}
             <Button label={t('batch.finish')} kind="quiet" onPress={confirmFinish} />
         </Screen>
     );

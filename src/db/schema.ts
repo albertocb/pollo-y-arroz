@@ -35,10 +35,41 @@ export const foods = sqliteTable(
         fiber: real('fiber').notNull().default(0),
         /** Where the values come from, shown to the user (licences: docs/PRODUCTO.md). */
         source: text('source').notNull(),
+        /** EAN/UPC of a packaged food, so scanning it again finds it without the network. */
+        barcode: text('barcode').unique(),
+        brand: text('brand'),
         createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
     },
     (t) => [index('foods_name_idx').on(t.name)],
 );
+
+/** How well a dish keeps in the freezer, as the user found it. */
+export const FREEZES = ['well', 'ok', 'poorly'] as const;
+
+/**
+ * A dish the user cooks again and again: its usual raw ingredients. Each
+ * batch starts from it and may change the amounts; the recipe stays as it was.
+ */
+export const recipes = sqliteTable('recipes', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    notes: text('notes'),
+    /** A photo kept in the app's own folder, never uploaded. */
+    photoUri: text('photo_uri'),
+    freezes: text('freezes', { enum: FREEZES }),
+    createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
+});
+
+export const recipeIngredients = sqliteTable('recipe_ingredients', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    recipeId: integer('recipe_id')
+        .notNull()
+        .references(() => recipes.id, { onDelete: 'cascade' }),
+    foodId: integer('food_id')
+        .notNull()
+        .references(() => foods.id),
+    rawGrams: real('raw_grams').notNull(),
+});
 
 /** A batch cooked at once: raw ingredients added up, the whole thing weighed after cooking. */
 export const batches = sqliteTable('batches', {
@@ -54,6 +85,8 @@ export const batches = sqliteTable('batches', {
     fiber: real('fiber').notNull(),
     cookedOn: text('cooked_on').notNull(), // YYYY-MM-DD
     finishedAt: text('finished_at'),
+    /** The recipe it was cooked from, if any; the batch keeps its own amounts. */
+    recipeId: integer('recipe_id').references(() => recipes.id, { onDelete: 'set null' }),
 });
 
 export const batchIngredients = sqliteTable('batch_ingredients', {

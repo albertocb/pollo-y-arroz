@@ -1,11 +1,11 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { batches, batchIngredients, foods, logEntries } from '../db/schema';
+import { batches, batchIngredients, foods, logEntries, recipes } from '../db/schema';
 import { batchTotal, remainingGrams, remainingPortions } from '../domain/nutrition/batch';
 import type { Db } from './types';
 
 export type Batch = typeof batches.$inferSelect;
 export type BatchWithLeft = Batch & { takenGrams: number; leftGrams: number; leftPortions: number | null };
-export type NewBatch = { name: string; cookedGrams: number; portions?: number | null; cookedOn: string; ingredients: { foodId: number; rawGrams: number }[] };
+export type NewBatch = { name: string; cookedGrams: number; portions?: number | null; cookedOn: string; recipeId?: number | null; ingredients: { foodId: number; rawGrams: number }[] };
 
 /** Saves a batch with its raw ingredients and the totals they add up to. */
 export function createBatch(db: Db, batch: NewBatch): number {
@@ -28,7 +28,7 @@ export function createBatch(db: Db, batch: NewBatch): number {
         );
         const { id } = tx
             .insert(batches)
-            .values({ name, cookedGrams: batch.cookedGrams, portions: batch.portions ?? null, cookedOn: batch.cookedOn, ...total })
+            .values({ name, cookedGrams: batch.cookedGrams, portions: batch.portions ?? null, cookedOn: batch.cookedOn, recipeId: batch.recipeId ?? null, ...total })
             .returning({ id: batches.id })
             .get();
         tx.insert(batchIngredients)
@@ -68,17 +68,25 @@ export function listActiveBatches(db: Db): BatchWithLeft[] {
         .map((b) => withLeft(b, taken.get(b.id) ?? 0));
 }
 
-export function getBatch(db: Db, id: number): (BatchWithLeft & { ingredients: { name: string; state: string; rawGrams: number }[] }) | undefined {
+export type BatchDetail = BatchWithLeft & {
+    ingredients: { foodId: number; name: string; state: string; rawGrams: number }[];
+    recipe: { id: number; name: string; photoUri: string | null; freezes: string | null } | null;
+};
+
+export function getBatch(db: Db, id: number): BatchDetail | undefined {
     const batch = db.select().from(batches).where(eq(batches.id, id)).get();
     if (!batch) return undefined;
+    const recipe = batch.recipeId
+        ? (db.select({ id: recipes.id, name: recipes.name, photoUri: recipes.photoUri, freezes: recipes.freezes }).from(recipes).where(eq(recipes.id, batch.recipeId)).get() ?? null)
+        : null;
     const ingredients = db
-        .select({ name: foods.name, state: foods.state, rawGrams: batchIngredients.rawGrams })
+        .select({ foodId: batchIngredients.foodId, name: foods.name, state: foods.state, rawGrams: batchIngredients.rawGrams })
         .from(batchIngredients)
         .innerJoin(foods, eq(foods.id, batchIngredients.foodId))
         .where(eq(batchIngredients.batchId, id))
         .orderBy(batchIngredients.id)
         .all();
-    return { ...withLeft(batch, takenByBatch(db).get(id) ?? 0), ingredients };
+    return { ...withLeft(batch, takenByBatch(db).get(id) ?? 0), ingredients, recipe };
 }
 
 /** Hides an eaten-up batch from the lists; what was logged from it stays. */
