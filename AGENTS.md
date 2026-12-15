@@ -1,0 +1,104 @@
+# AGENTS.md — Pollo y Arroz
+
+Normas para cualquier agente (Claude, Codex, Gemini…) o persona que trabaje
+en este repositorio. `CLAUDE.md` solo importa este archivo.
+
+## Qué es
+
+App móvil de seguimiento nutricional **basada en evidencia** para gente que
+entrena con cargas buscando hipertrofia, cocina por lotes y alterna fases de
+volumen, mantenimiento y definición. Sin esteroides ni GLP-1. Detalle en
+[docs/PRODUCTO.md](docs/PRODUCTO.md); cifras y fuentes en
+[docs/EVIDENCIA.md](docs/EVIDENCIA.md). App hermana: EarnBurn (entrenamiento).
+
+## Reglas de dominio (no negociables)
+
+1. **Toda cifra nutricional sale de `docs/EVIDENCIA.md`** con su fuente. Si
+   añades o cambias una (ritmos, proteína, superávit, déficit, avisos),
+   actualiza ese documento en el mismo cambio. Si la evidencia es débil,
+   dilo en el texto de la app.
+2. Los objetivos se expresan como **ritmo de cambio de peso (% por semana)**;
+   las kcal se derivan del gasto estimado, nunca se fijan a mano en el código.
+3. El gasto energético se estima con los datos del usuario (ingesta +
+   **tendencia** de peso). Las fórmulas solo arrancan.
+4. Nutrientes por 100 g y con estado **crudo o cocinado**. Nunca mezclar un
+   peso cocinado con un valor crudo.
+5. Lotes: suma de ingredientes en crudo + peso total cocinado; las raciones
+   se calculan por proporción de peso.
+6. Mostrar rangos y redondeos honestos (kcal a 10), no falsa precisión.
+7. Alérgenos: los 14 de la UE (Reglamento 1169/2011).
+8. Seguridad: respetar suelos de ingesta y avisos de `EVIDENCIA §7`. No es
+   consejo médico.
+9. Datos de salud **locales**; nada sale del móvil sin acción explícita del
+   usuario. Nada de datos personales en logs, URLs ni analíticas.
+10. Open Food Facts es ODbL: atribución visible y no mezclar su base en una
+    base cerrada.
+
+## Stack (propuesta, pendiente de confirmar por Alberto)
+
+La misma que EarnBurn, para reutilizar conocimiento, scripts y, más
+adelante, código:
+
+- React Native + **Expo** (última SDK estable al crear el proyecto), TypeScript estricto.
+- Expo Router (rutas por archivos), Zustand (estado), **expo-sqlite + Drizzle ORM** (datos locales, migraciones).
+- expo-camera para código de barras; ML Kit en el dispositivo para OCR (v2).
+- Tests: `node:test` para lógica pura y datos (SQLite real), Jest + Testing Library para componentes.
+- Solo Android por ahora (emulador `Medium_Phone_API_36.1` del ordenador). iOS más adelante con EAS; no escribir código que lo impida.
+- Node 24 LTS.
+
+## Estructura (cuando se cree el andamiaje)
+
+```
+app/                    Pantallas y rutas (Expo Router)
+  (tabs)/hoy.tsx        Hoy: kcal/proteína restantes, comidas
+  (tabs)/anadir.tsx     Añadir: recientes, lotes, código de barras, buscar
+  (tabs)/lotes.tsx      Lotes de batch cooking
+  (tabs)/progreso.tsx   Peso en tendencia, gasto, ritmo real vs objetivo
+  (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar
+src/domain/             Lógica PURA, sin React ni BD (100 % testeada)
+  energy/               Tendencia de peso, gasto adaptativo, fórmulas de arranque
+  targets/              Fases, ritmos, proteína, suelos de seguridad
+  nutrition/            Escalado de raciones, lotes, crudo/cocinado
+  allergens/            Los 14 alérgenos UE
+src/db/                 Esquema Drizzle y cliente
+src/repositories/       Acceso a datos
+src/sources/            Open Food Facts, base de alimentos genéricos
+src/components/         Componentes reutilizables
+src/store/              Stores de Zustand
+src/theme/              Tokens de diseño (colores, tipografía, espaciado)
+src/i18n/               es.ts (principal) y en.ts; todo texto nuevo en ambos
+drizzle/                Migraciones SQL
+tests/                  node:test (dominio y datos)
+__tests__/              Jest (componentes)
+docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md
+scripts/                release.sh
+```
+
+La lógica de cálculo va en `src/domain/` y nunca en componentes.
+
+## Antes de dar algo por terminado
+
+```bash
+npm run typecheck && npm run lint && npm test && npm run test:ui
+```
+
+Y para cambios visibles: probar en el emulador. Textos de interfaz en
+español, código e identificadores en inglés.
+
+## Git y publicación
+
+- `main` siempre compila y pasa los checks.
+- Trabajo en ramas (`claude/<tema>` para agentes) y PR a `main`. Un PR = un
+  cambio con sentido propio.
+- Commits pequeños y frecuentes, mensaje en imperativo que diga el efecto
+  ("Calcula raciones de un lote por peso"). Empujar al terminar cada sesión
+  de trabajo, aunque esté a medias en su rama: nada se queda solo en local.
+- Nunca subir claves, keystores, `.env` ni datos personales: el repo es público.
+- **Releases**: SemVer con etiqueta `vX.Y.Z` y APK firmado en GitHub
+  Releases (mismo método que EarnBurn, `docs/RELEASING.md`). Se publica
+  cuando hay algo que el usuario nota y se ha probado en el emulador y en el
+  móvil: al cerrar cada hito de la hoja de ruta (v0.1, v0.2…) y, entre
+  hitos, cuando se acumulan arreglos útiles. Mientras sea 0.x, el MINOR
+  marca hito y el PATCH arreglos. Cada release actualiza `CHANGELOG.md`.
+- Clave de firma propia de esta app, guardada fuera del repo y con copia de
+  seguridad: perderla obliga a desinstalar y borra los datos del usuario.

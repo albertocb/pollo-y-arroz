@@ -1,0 +1,89 @@
+# Base de evidencia
+
+Las cifras que la app usa para objetivos, avisos y textos salen de aquí. Si
+una cifra del código no está en este archivo, falta añadirla con su fuente o
+sobra en el código. Cada regla dice de dónde viene y cuánta confianza merece.
+
+Alcance: adultos sanos que entrenan con cargas buscando hipertrofia, **sin
+esteroides anabolizantes ni agonistas de GLP-1**, no culturistas en
+preparación de competición. La app no es consejo médico.
+
+## 1. Volumen (superávit)
+
+| Regla | Valor por defecto | Fuente |
+|---|---|---|
+| Superávit "ligero" | 5–15 % sobre el mantenimiento; empezar por ~5–10 % | Iraki et al. 2019 (10–20 %); Helms et al. 2023 (5 % vs 15 %) |
+| Ritmo de ganancia | Principiante/intermedio 0,25–0,5 % del peso/semana; avanzado, menos | Iraki et al. 2019 |
+| Superávits mayores | Añaden sobre todo grasa, no más músculo | Helms et al. 2023 (n=17, 8 semanas: evidencia limitada) |
+
+**Regla de producto:** el objetivo se expresa como **ritmo de cambio del peso
+(% por semana)**, no como kcal fijas. Las kcal se derivan del gasto estimado
+(ver §4) y se recalculan.
+
+## 2. Definición (déficit)
+
+| Regla | Valor por defecto | Fuente |
+|---|---|---|
+| Ritmo de pérdida | 0,5–1 % del peso/semana; por defecto 0,5–0,7 % | Helms, Aragon y Fitschen 2014 |
+| Lento vs rápido | 0,7 %/sem conservó/ganó más masa magra que 1,4 %/sem | Garthe et al. 2011 (atletas de élite, muestra pequeña) |
+| Déficit de ~150 kcal/día | **No es un mini cut.** Es ≈0,5 kg en 4 semanas en teoría, dentro del error de registro y de las oscilaciones de agua | Aritmética de balance energético + tolerancias de etiquetado UE |
+| Mini cut | Fase **corta (2–6 semanas) y relativamente agresiva** (≈0,75–1 %+/sem) tras un volumen. Concepto de práctica, con poca evidencia directa | Consenso práctico; marcar como baja confianza |
+| Duración | No hay un máximo basado en evidencia; depende de cuánta grasa hay que perder y del ritmo. 8–16 semanas es lo habitual; más largo es posible pero cuesta más adherencia y aumenta el riesgo de perder masa magra cuanto más magro se está | Helms 2014; juicio práctico |
+| Pausas de dieta | Opcionales, como herramienta de adherencia. En entrenados (ICECAP) la pérdida de grasa y de masa libre de grasa fue similar con y sin pausas | Peos et al. 2021 (ICECAP) |
+| Adaptación metabólica | Existe y baja el gasto más de lo que predice la pérdida de peso, en buena parte por menos actividad espontánea (NEAT). Por eso el gasto se re-estima, no se asume fijo | Helms 2014 |
+
+## 3. Proteína
+
+| Regla | Valor por defecto | Fuente |
+|---|---|---|
+| Mantenimiento/volumen | ≥1,6 g/kg/día (meseta media 1,62; usar hasta ~2,2 como margen) | Morton et al. 2018 |
+| Definición | 2,3–3,1 g/kg de **masa magra**/día | Helms, Aragon y Fitschen 2014 |
+| Reparto | 3–6 comidas; ~0,4–0,5 g/kg por comida | Helms 2014 |
+| Aminoácidos esenciales | En una dieta omnívora con proteína suficiente quedan cubiertos. **No se registran uno a uno**; como mucho, aviso de calidad en comidas solo vegetales | Juicio práctico |
+
+## 4. Gasto energético (mantenimiento)
+
+- Las fórmulas (Mifflin-St Jeor, Katch-McArdle) solo sirven para **arrancar**.
+- Tras 2–3 semanas, el gasto se estima con los datos del propio usuario:
+  ingesta registrada + **tendencia** del peso (media móvil exponencial, no
+  pesadas sueltas). Es la forma de detectar a quien cree estar en volumen y
+  en realidad está en mantenimiento.
+- Días marcados como incompletos no entran en el cálculo.
+- 1 kg de cambio de peso ≈ 7700 kcal es una aproximación grosera; usar
+  ventanas largas y mostrar rangos, no falsa precisión.
+
+## 5. Error de medida (por qué mostrar rangos)
+
+- Las etiquetas de la UE admiten tolerancias amplias respecto al valor real
+  (p. ej. ±20 % para nutrientes entre 10 y 40 g/100 g). Guía de tolerancias
+  de la Comisión Europea.
+- El peso diario oscila 1–2 kg por agua, sal, glucógeno y, en mujeres, por el
+  ciclo menstrual.
+- Básculas de bioimpedancia y estimaciones visuales de % de grasa tienen
+  errores de varios puntos: sirven para tendencia personal, no como verdad.
+
+## 6. Alérgenos
+
+Los 14 alérgenos de declaración obligatoria en la UE (Reglamento 1169/2011,
+anexo II): cereales con gluten, crustáceos, huevo, **pescado**, cacahuete,
+soja, leche, frutos de cáscara, apio, mostaza, sésamo, sulfitos, altramuz y
+moluscos. La alergia al pescado existe y suele ser persistente en adultos.
+
+## 7. Seguridad
+
+- No proponer ritmos por encima de los de §1–§2 sin aviso explícito.
+- Suelo de ingesta y aviso si el usuario fija objetivos extremos.
+- Los deportes estéticos tienen más riesgo de trastornos de la conducta
+  alimentaria y de la imagen corporal (Helms 2014): la app permite ocultar
+  números y no premia la restricción.
+
+## Fuentes
+
+- Iraki J, Fitschen P, Espinar S, Helms E. *Nutrition Recommendations for Bodybuilders in the Off-Season.* Sports 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710
+- Helms ER et al. *Effect of small and large energy surpluses on strength, muscle, and skinfold thickness in resistance-trained individuals.* Sports Med Open 2023. https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/
+- Helms ER, Aragon AA, Fitschen PJ. *Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation.* JISSN 2014. https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492
+- Garthe I et al. *Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes.* IJSNEM 2011.
+- Morton RW et al. *A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength.* Br J Sports Med 2018. https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/
+- Peos JJ et al. *A 1-week diet break improves muscle endurance during an intermittent dieting regime in adult athletes (ICECAP).* PLOS ONE 2021. https://pmc.ncbi.nlm.nih.gov/articles/PMC7906362
+- Comisión Europea. *Guidance document on tolerances for nutrition labelling.* https://food.ec.europa.eu/food-safety/labelling-and-nutrition/food-information-consumers-legislation/guidance-documents_en
+- Reglamento (UE) 1169/2011. https://eur-lex.europa.eu/eli/reg/2011/1169/2011-12-12/eng
