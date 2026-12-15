@@ -14,6 +14,9 @@ Formato: una sección por versión publicada, la más reciente arriba.
   ingredientes sin tocar la receta (u opcionalmente guardarlas en ella), y ver
   los cambios de cada tanda respecto a la receta.
 - Convertir un lote ya cocinado en receta.
+- Alimentos genéricos de la tabla británica CoFID 2021 (USDA solo donde falta
+  el alimento), con carbohidratos y kcal calculados como en las etiquetas de
+  la UE. Nuevos: chorizo, mango, sandía y zumo de limón.
 
 ## v0.1 (pendiente de publicar)
 

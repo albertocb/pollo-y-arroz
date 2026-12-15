@@ -154,7 +154,7 @@ export const es: Messages = {
     'profile.errorWeight': 'Entre 30 y 300 kg.',
     'profile.errorBodyFat': 'Entre 3 y 60 %.',
     'profile.disclaimer': 'No es consejo médico. Si tienes una enfermedad, estás embarazada o has tenido problemas con la comida, consulta con un profesional.',
-    'profile.sources': 'Las cifras salen de estudios publicados; las fuentes están en la documentación de la app. Alimentos genéricos: USDA FoodData Central.',
+    'profile.sources': 'Las cifras salen de estudios publicados; las fuentes están en la documentación de la app. Alimentos genéricos: CoFID 2021 del Reino Unido (contiene información del sector público con licencia Open Government Licence v3.0) y, si allí no está, USDA FoodData Central. Productos envasados: Open Food Facts (ODbL).',
     'add.scan': 'Escanear código de barras',
     'food.brand': 'Marca (opcional)',
     'scan.title': 'Escanear código',

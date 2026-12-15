@@ -152,7 +152,7 @@ export const en = {
     'profile.errorWeight': 'Between 30 and 300 kg.',
     'profile.errorBodyFat': 'Between 3 and 60 %.',
     'profile.disclaimer': 'This is not medical advice. If you have an illness, are pregnant or have had problems with food, see a professional.',
-    'profile.sources': 'Figures come from published studies; the sources are in the app documentation. Generic foods: USDA FoodData Central.',
+    'profile.sources': 'Figures come from published studies; the sources are in the app documentation. Generic foods: UK CoFID 2021 (contains public sector information licensed under the Open Government Licence v3.0) and, where it lacks a food, USDA FoodData Central. Packaged products: Open Food Facts (ODbL).',
     'add.scan': 'Scan a barcode',
     'food.brand': 'Brand (optional)',
     'scan.title': 'Scan barcode',

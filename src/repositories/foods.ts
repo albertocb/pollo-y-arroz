@@ -2,7 +2,7 @@ import { desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { foods, logEntries } from '../db/schema';
 import { matchesQuery } from '../domain/common/text';
 import type { Language } from '../i18n';
-import { GENERIC_FOODS, GENERIC_SOURCE, type FoodState } from '../sources/genericFoods';
+import { GENERIC_FOODS, SOURCE_NAMES, type FoodState } from '../sources/genericFoods';
 import type { Db } from './types';
 
 export type Food = typeof foods.$inferSelect;
@@ -17,7 +17,7 @@ export const USER_SOURCE = 'user';
 export function seedGenericFoods(db: Db, language: Language): void {
     db.transaction((tx) => {
         for (const g of GENERIC_FOODS) {
-            const values = { name: g.name[language], state: g.state, kcal: g.kcal, protein: g.protein, carbs: g.carbs, fat: g.fat, fiber: g.fiber, source: GENERIC_SOURCE };
+            const values = { name: g.name[language], state: g.state, kcal: g.kcal, protein: g.protein, carbs: g.carbs, fat: g.fat, fiber: g.fiber, source: SOURCE_NAMES[g.source] };
             tx.insert(foods)
                 .values({ ...values, genericKey: g.key })
                 .onConflictDoUpdate({ target: foods.genericKey, set: values })

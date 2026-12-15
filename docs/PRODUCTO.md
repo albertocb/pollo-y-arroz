@@ -124,9 +124,17 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
 
 ## Datos de alimentos y licencias
 
-- **Open Food Facts**: ODbL (atribución y compartir igual). Mostrar atribución
-  donde se vean sus datos; no mezclar su base con otras en una base cerrada.
-  Identificar la app con un User-Agent propio.
-- **USDA FoodData Central**: dominio público.
-- **CIQUAL** (Francia): licencia abierta.
-- **BEDCA** (España): comprobar condiciones de uso antes de incluirla.
+Orden de preferencia (Alberto, 2026-12-15): **agencias españolas, luego
+británicas, y las de EE. UU. como tercera opción.** Detalle y método en
+EVIDENCIA §8.
+
+- **BEDCA (AESAN, España)**: primera opción, pero sus condiciones piden
+  autorización expresa para usarla en una app. Hasta tenerla, no se incluye.
+- **CoFID 2021 (Reino Unido)**: Open Government Licence v3.0, reutilizable
+  con atribución. Fuente principal de los genéricos.
+- **USDA FoodData Central (EE. UU.)**: dominio público. Solo donde CoFID no
+  tiene el alimento.
+- **Open Food Facts**: ODbL (atribución y compartir igual) para envasados.
+  Mostrar atribución donde se vean sus datos; no mezclar su base con otras en
+  una base cerrada. Identificar la app con un User-Agent propio.
+- **CIQUAL** (Francia): licencia abierta; no prevista por ahora.
