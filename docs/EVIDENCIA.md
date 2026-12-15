@@ -8,6 +8,14 @@ Alcance: adultos sanos que entrenan con cargas buscando hipertrofia, **sin
 esteroides anabolizantes ni agonistas de GLP-1**, no culturistas en
 preparación de competición. La app no es consejo médico.
 
+## 0. Las tres fases
+
+- **Volumen:** superávit pequeño para ganar músculo con la mínima grasa posible
+  (no el "bulking" de comer sin control).
+- **Mantenimiento:** comer lo que se gasta, **de media** (isocalórico). Un
+  superávit, aunque sea ligero, ya es volumen.
+- **Definición:** déficit para perder grasa minimizando la pérdida de músculo (§2).
+
 ## 1. Volumen (superávit)
 
 | Regla | Valor por defecto | Fuente |
@@ -22,11 +30,22 @@ preparación de competición. La app no es consejo médico.
 
 ## 2. Definición (déficit)
 
+**Qué promete la app, con honestidad:** perder grasa **minimizando** la
+pérdida de músculo, no "sin perder nada de músculo". En personas entrenadas
+sin anabolizantes, un déficit con entrenamiento de fuerza y proteína alta suele
+conservar casi toda la masa magra, pero no siempre toda, y menos cuanto más
+magro se está. "Conservar todo el músculo" es lo que se suele ver con
+esteroides, fuera del alcance de esta app.
+
 | Regla | Valor por defecto | Fuente |
 |---|---|---|
 | Ritmo de pérdida | 0,5–1 % del peso/semana; por defecto 0,5–0,7 % | Helms, Aragon y Fitschen 2014 |
 | Lento vs rápido | 0,7 %/sem conservó/ganó más masa magra que 1,4 %/sem | Garthe et al. 2011 (atletas de élite, muestra pequeña) |
 | Déficit de ~150 kcal/día | **No es un mini cut.** Es ≈0,5 kg en 4 semanas en teoría, dentro del error de registro y de las oscilaciones de agua | Aritmética de balance energético + tolerancias de etiquetado UE |
+| Masa magra en déficit | El déficit frena la ganancia de masa magra; hacia ~500 kcal/día de déficit la ganancia queda en torno a cero (la fuerza se mantiene mejor) | Murphy y Koehler 2022 (metaanálisis) |
+| Muy poca grasa | En culturistas naturales que llegan a niveles de competición sí se pierde algo de masa magra | Rossow et al. 2013 (caso); Hulmi et al. 2017 (competidoras, n=50) |
+| Recomposición | Ganar músculo mientras se pierde grasa ocurre sobre todo en principiantes, en quien vuelve tras un parón y con más grasa; en avanzados y delgados es marginal | Barakat et al. 2020 (revisión) |
+| **Avisos de la app** | Si el ritmo real (tendencia de 2 semanas) pierde más del **1 %/semana**, o la proteína media de los últimos 7 días registrados (mínimo 3) baja de **1,6 g/kg** | Garthe 2011; Helms 2014; Morton 2018 |
 | Mini cut | Fase **corta (2–6 semanas) y relativamente agresiva** (≈0,75–1 %+/sem) tras un volumen. Concepto de práctica, con poca evidencia directa | Consenso práctico; marcar como baja confianza |
 | Duración | No hay un máximo basado en evidencia; depende de cuánta grasa hay que perder y del ritmo. 8–16 semanas es lo habitual; más largo es posible pero cuesta más adherencia y aumenta el riesgo de perder masa magra cuanto más magro se está | Helms 2014; juicio práctico |
 | Pausas de dieta | Opcionales, como herramienta de adherencia. En entrenados (ICECAP) la pérdida de grasa y de masa libre de grasa fue similar con y sin pausas | Peos et al. 2021 (ICECAP) |
@@ -105,6 +124,10 @@ moluscos. La alergia al pescado existe y suele ser persistente en adultos.
 - Morton RW et al. *A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength.* Br J Sports Med 2018. https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/
 - Peos JJ et al. *A 1-week diet break improves muscle endurance during an intermittent dieting regime in adult athletes (ICECAP).* PLOS ONE 2021. https://pmc.ncbi.nlm.nih.gov/articles/PMC7906362
 - Comisión Europea. *Guidance document on tolerances for nutrition labelling.* https://food.ec.europa.eu/food-safety/labelling-and-nutrition/food-information-consumers-legislation/guidance-documents_en
+- Murphy C, Koehler K. *Energy deficiency impairs resistance training gains in lean mass but not strength: a meta-analysis and meta-regression.* Scand J Med Sci Sports 2022.
+- Rossow LM et al. *Natural bodybuilding competition preparation and recovery: a 12-month case study.* Int J Sports Physiol Perform 2013.
+- Hulmi JJ et al. *The effects of intensive weight reduction on body composition and serum hormones in female fitness competitors.* Front Physiol 2017.
+- Barakat C et al. *Body recomposition: can trained individuals build muscle and lose fat at the same time?* Strength Cond J 2020.
 - Mifflin MD, St Jeor ST et al. *A new predictive equation for resting energy expenditure in healthy individuals.* Am J Clin Nutr 1990. https://pubmed.ncbi.nlm.nih.gov/2305711/
 - Frankenfield D, Roth-Yousey L, Compher C. *Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review.* J Am Diet Assoc 2005. https://pubmed.ncbi.nlm.nih.gov/15883556/
 - USDA FoodData Central (SR Legacy). https://fdc.nal.usda.gov/

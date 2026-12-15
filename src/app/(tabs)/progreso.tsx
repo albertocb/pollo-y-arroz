@@ -13,7 +13,9 @@ import { addDays, localDate } from '../../domain/common/dates';
 import { formatNumber, parseDecimal } from '../../domain/common/numbers';
 import { trendWeights, weeklyRate } from '../../domain/energy/trend';
 import { PHASE_RATES } from '../../domain/targets/phases';
+import { averageDailyProtein, isLosingTooFast, isProteinShort, PROTEIN_FLOOR_PER_KG } from '../../domain/targets/warnings';
 import { t } from '../../i18n';
+import { proteinByDay } from '../../repositories/log';
 import { getProfile } from '../../repositories/profile';
 import { deleteWeighIn, listWeighIns, saveWeighIn } from '../../repositories/weighIns';
 import { spacing, useTheme } from '../../theme/theme';
@@ -35,6 +37,12 @@ export default function Progress() {
     const rate = weeklyRate(trend);
     const recent = weighIns.filter((w) => w.date >= addDays(today, -60));
     const recentTrend = trend.filter((w) => w.date >= addDays(today, -60));
+    // Whole days only: today is still being logged.
+    const lastWeek = useDbQuery((d) => proteinByDay(d, addDays(today, -7), addDays(today, -1)));
+    const avgProtein = averageDailyProtein(lastWeek);
+    const trendKg = trend.at(-1)?.kg;
+    const fastLoss = isLosingTooFast(rate);
+    const proteinShort = trendKg != null && isProteinShort(avgProtein, trendKg);
     const targetRate = profile?.phase ? (profile.ratePctPerWeek ?? PHASE_RATES[profile.phase].default) : null;
 
     const confirmDelete = (date: string) =>
@@ -86,6 +94,17 @@ export default function Progress() {
                     {targetRate != null ? (
                         <AppText variant="caption" secondary>
                             {t('progress.rateTarget', { rate: signed(targetRate) })}
+                        </AppText>
+                    ) : null}
+                </Card>
+            ) : null}
+
+            {fastLoss || proteinShort ? (
+                <Card style={{ gap: spacing.s, backgroundColor: colors.accentSoft, borderWidth: 0 }}>
+                    {fastLoss ? <AppText style={{ color: colors.text }}>{t('progress.fastLoss')}</AppText> : null}
+                    {proteinShort ? (
+                        <AppText style={{ color: colors.text }}>
+                            {t('progress.proteinShort', { protein: formatNumber(avgProtein!), floor: formatNumber(PROTEIN_FLOOR_PER_KG * trendKg!) })}
                         </AppText>
                     ) : null}
                 </Card>

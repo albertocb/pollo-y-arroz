@@ -15,3 +15,6 @@ Formato: una sección por versión publicada, la más reciente arriba.
   y raciones por peso o por tuppers que descuentan lo que queda.
 - v0.1: pantalla Hoy con kcal restantes, macros y comidas del día; Progreso
   con peso diario, tendencia, gráfica y ritmo real frente al objetivo.
+- Definición descrita con honestidad: "perder grasa minimizando la pérdida de
+  músculo". Avisos en Progreso si pierdes más del 1 % por semana o comes
+  menos de 1,6 g/kg de proteína. Mantenimiento descrito como isocalórico.
