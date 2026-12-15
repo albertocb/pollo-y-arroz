@@ -51,7 +51,8 @@ export default function Batches() {
                 label={t('recipes.new')}
                 kind="quiet"
                 onPress={() => {
-                    useRecipeDraft.getState().reset();
+                    // An unsaved new recipe is picked up again; one being edited is not a new one.
+                    if (useRecipeDraft.getState().id) useRecipeDraft.getState().reset();
                     router.push('/receta-editar');
                 }}
             />
