@@ -34,47 +34,82 @@ volumen, mantenimiento y definición. Sin esteroides ni GLP-1. Detalle en
 10. Open Food Facts es ODbL: atribución visible y no mezclar su base en una
     base cerrada.
 
-## Stack (propuesta, pendiente de confirmar por Alberto)
+## Stack (confirmada el 2026-12-15)
 
-La misma que EarnBurn, para reutilizar conocimiento, scripts y, más
-adelante, código:
+La misma que EarnBurn, copiada y adaptada (no compartida):
 
-- React Native + **Expo** (última SDK estable al crear el proyecto), TypeScript estricto.
-- Expo Router (rutas por archivos), Zustand (estado), **expo-sqlite + Drizzle ORM** (datos locales, migraciones).
+- React Native + **Expo SDK 58**, TypeScript estricto, React Compiler.
+- Expo Router (rutas en `src/app/`), Zustand, **expo-sqlite + Drizzle ORM**.
 - expo-camera para código de barras; ML Kit en el dispositivo para OCR (v2).
 - Tests: `node:test` para lógica pura y datos (SQLite real), Jest + Testing Library para componentes.
-- Solo Android por ahora (emulador `Medium_Phone_API_36.1` del ordenador). iOS más adelante con EAS; no escribir código que lo impida.
-- Node 24 LTS.
+- Solo Android por ahora. iOS más adelante; no escribir código que lo impida.
 
-## Estructura (cuando se cree el andamiaje)
+### Expo cambia en cada SDK: no fiarse de la memoria
+
+Antes de tocar una API de Expo o React Native, mira la versión de `expo` en
+`package.json` y lee la documentación de esa versión
+(`https://docs.expo.dev/versions/v58.0.0/`, índice en
+`https://docs.expo.dev/llms.txt`). Añade dependencias con `npx expo install`
+(resuelve versiones compatibles), nunca con `npm install` a secas. `android/`
+e `ios/` se generan: no se editan a mano, se configura en `app.json` y en
+`plugins/`.
+
+### Emulador
+
+Se desarrolla con una **build de desarrollo**, no con Expo Go: el Expo Go del
+emulador es el SDK 54 que usa EarnBurn y no se toca.
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk npx expo run:android --port 8082
+```
+
+La primera vez compila la parte nativa (tarda); después basta con
+`npx expo start --dev-client --port 8082`. El puerto 8082 evita chocar con el
+Metro de EarnBurn (8081). Emulador: `Medium_Phone_API_36.1`.
+
+## Estructura
 
 ```
-app/                    Pantallas y rutas (Expo Router)
-  (tabs)/hoy.tsx        Hoy: kcal/proteína restantes, comidas
+src/app/                Pantallas y rutas (Expo Router)
+  _layout.tsx           Fuentes, migraciones, tema
+  (tabs)/index.tsx      Hoy: kcal/proteína restantes, comidas
   (tabs)/anadir.tsx     Añadir: recientes, lotes, código de barras, buscar
   (tabs)/lotes.tsx      Lotes de batch cooking
   (tabs)/progreso.tsx   Peso en tendencia, gasto, ritmo real vs objetivo
   (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar
-src/domain/             Lógica PURA, sin React ni BD (100 % testeada)
+src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   energy/               Tendencia de peso, gasto adaptativo, fórmulas de arranque
   targets/              Fases, ritmos, proteína, suelos de seguridad
-  nutrition/            Escalado de raciones, lotes, crudo/cocinado
+  nutrition/            Lotes, raciones, crudo/cocinado
   allergens/            Los 14 alérgenos UE
 src/db/                 Esquema Drizzle y cliente
 src/repositories/       Acceso a datos
 src/sources/            Open Food Facts, base de alimentos genéricos
 src/components/         Componentes reutilizables
 src/store/              Stores de Zustand
-src/theme/              Tokens de diseño (colores, tipografía, espaciado)
+src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta aún por elegir)
+src/theme/theme.ts      Tokens semánticos (claro/oscuro), tipografía, espaciado
 src/i18n/               es.ts (principal) y en.ts; todo texto nuevo en ambos
-drizzle/                Migraciones SQL
+drizzle/                Migraciones SQL (`npm run db:generate` tras cambiar el esquema)
 tests/                  node:test (dominio y datos)
 __tests__/              Jest (componentes)
+plugins/                Plugins de configuración (firma de release)
+scripts/release.sh      Publicar un APK firmado
 docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md
-scripts/                release.sh
 ```
 
-La lógica de cálculo va en `src/domain/` y nunca en componentes.
+La lógica de cálculo va en `src/domain/` y nunca en componentes. Las
+pantallas solo usan los tokens de `theme.ts`; ningún color en crudo fuera de
+`palette.ts`.
+
+### Estética
+
+Cálida y de cocina, distinta de EarnBurn (negro y neón): modo claro por
+defecto sobre blanco roto y modo oscuro cálido (no negro puro); color
+principal azafrán/terracota, oliva para "dentro del objetivo", rojo solo para
+avisos de verdad; un color fijo por macro; DM Sans con números de ancho fijo;
+sin mayúsculas; tarjetas redondeadas y aireadas; una cifra protagonista por
+pantalla. Toque mínimo 48 dp, contraste AA.
 
 ## Antes de dar algo por terminado
 
