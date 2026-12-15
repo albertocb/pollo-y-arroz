@@ -1,83 +1,114 @@
 import { useColorScheme } from 'react-native';
-import { palette } from './palette';
+import { palette as p } from './palette';
 
 export type Theme = {
     dark: boolean;
     colors: {
         background: string;
         surface: string;
-        border: string;
+        line: string;
         text: string;
         textSecondary: string;
+        /** Borders and selection outlines. */
         primary: string;
-        onPrimary: string;
-        secondary: string;
-        onTarget: string;
-        warning: string;
-        danger: string;
+        /** Large saffron fills: hero card, main buttons, FAB. Text on it: onFill. */
+        primaryFill: string;
+        primarySoft: string;
+        primaryText: string;
+        onFill: string;
+        onTargetFill: string;
+        onTargetSoft: string;
+        onTargetText: string;
+        overFill: string;
+        overText: string;
+        accentFill: string;
+        accentText: string;
+        /** Macro bars: fill and track. */
         protein: string;
+        proteinTrack: string;
         carbs: string;
+        carbsTrack: string;
         fat: string;
+        fatTrack: string;
     };
 };
 
 export const lightTheme: Theme = {
     dark: false,
     colors: {
-        background: palette.cream,
-        surface: palette.paper,
-        border: palette.sand,
-        text: palette.ink,
-        textSecondary: palette.inkSoft,
-        primary: palette.saffron,
-        onPrimary: palette.ink,
-        secondary: palette.terracotta,
-        onTarget: palette.olive,
-        warning: palette.warning,
-        danger: palette.danger,
-        protein: palette.protein,
-        carbs: palette.carbs,
-        fat: palette.fat,
+        background: p.background,
+        surface: p.surface,
+        line: p.line,
+        text: p.ink,
+        textSecondary: p.muted,
+        primary: p.saffron,
+        primaryFill: p.saffronFill,
+        primarySoft: p.saffronSoft,
+        primaryText: p.saffronText,
+        onFill: p.ink,
+        onTargetFill: p.oliveFill,
+        onTargetSoft: p.oliveSoft,
+        onTargetText: p.oliveText,
+        overFill: p.overFill,
+        overText: p.overText,
+        accentFill: p.accentFill,
+        accentText: p.accentText,
+        protein: p.oliveFill,
+        proteinTrack: p.oliveSoft,
+        carbs: p.saffronFill,
+        carbsTrack: p.saffronSoft,
+        fat: p.accentFill,
+        fatTrack: p.line,
     },
 };
 
 export const darkTheme: Theme = {
     dark: true,
     colors: {
-        background: palette.charcoal,
-        surface: palette.ember,
-        border: palette.bark,
-        text: palette.linen,
-        textSecondary: palette.linenSoft,
-        primary: palette.saffron,
-        onPrimary: palette.charcoal,
-        secondary: palette.terracotta,
-        onTarget: palette.oliveLight,
-        warning: palette.warning,
-        danger: palette.dangerDark,
-        protein: palette.protein,
-        carbs: palette.carbs,
-        fat: palette.fat,
+        background: p.darkBackground,
+        surface: p.darkSurface,
+        line: p.darkLine,
+        text: p.darkInk,
+        textSecondary: p.darkMuted,
+        primary: p.saffron,
+        primaryFill: p.saffronFill,
+        primarySoft: p.darkSaffronSoft,
+        primaryText: p.saffronFill,
+        onFill: p.ink,
+        onTargetFill: p.oliveFill,
+        onTargetSoft: p.darkOliveSoft,
+        onTargetText: p.oliveFill,
+        overFill: p.overFill,
+        overText: p.overFill,
+        accentFill: p.accentFill,
+        accentText: p.accentFill,
+        protein: p.oliveFill,
+        proteinTrack: p.darkOliveSoft,
+        carbs: p.saffronFill,
+        carbsTrack: p.darkSaffronSoft,
+        fat: p.accentFill,
+        fatTrack: p.darkAccentSoft,
     },
 };
 
-export const spacing = { xs: 4, s: 8, m: 16, l: 24, xl: 32, xxl: 48 } as const;
-export const radius = { s: 8, m: 14, l: 20, round: 9999 } as const;
+export const spacing = { xs: 4, s: 8, m: 16, l: 20, xl: 28, xxl: 48 } as const;
+export const radius = { s: 12, m: 16, l: 20, xl: 24, round: 9999 } as const;
 
-/** DM Sans, loaded in the root layout. Numbers use tabular figures so they do not jump. */
+/** Nunito, loaded in the root layout. No uppercase anywhere. */
 export const fonts = {
-    regular: 'DMSans_400Regular',
-    medium: 'DMSans_500Medium',
-    bold: 'DMSans_700Bold',
+    semibold: 'Nunito_600SemiBold',
+    bold: 'Nunito_700Bold',
+    extrabold: 'Nunito_800ExtraBold',
+    black: 'Nunito_900Black',
 } as const;
 
 export const typography = {
-    display: { fontFamily: fonts.bold, fontSize: 44, fontVariant: ['tabular-nums'] as const },
-    title: { fontFamily: fonts.bold, fontSize: 24 },
-    heading: { fontFamily: fonts.medium, fontSize: 18 },
-    body: { fontFamily: fonts.regular, fontSize: 16 },
-    label: { fontFamily: fonts.medium, fontSize: 14 },
-    caption: { fontFamily: fonts.regular, fontSize: 13 },
+    display: { fontFamily: fonts.black, fontSize: 46, letterSpacing: -1, fontVariant: ['tabular-nums'] as const },
+    title: { fontFamily: fonts.black, fontSize: 24 },
+    heading: { fontFamily: fonts.extrabold, fontSize: 16 },
+    body: { fontFamily: fonts.semibold, fontSize: 15 },
+    label: { fontFamily: fonts.bold, fontSize: 13 },
+    caption: { fontFamily: fonts.semibold, fontSize: 12 },
 } as const;
 
 /** Minimum touch target (Material guidance). */

@@ -1,37 +1,45 @@
 /**
  * The brand palette: the only file with raw colours.
  *
- * The palette is not settled yet (Alberto is choosing between warm "kitchen"
- * options). To try another one, change the values here; screens only read the
- * semantic tokens in theme.ts.
+ * "Azafrán · rellenos suaves", chosen by Alberto on 2026-12-15: soft tones for
+ * large fills; the dark saffron and olive only for text, figures, icons and
+ * thin strokes, never as a large fill. The dark mode values are derived from
+ * it (the mockups only covered light).
  */
 export const palette = {
-    // Warm neutrals
-    cream: '#FBF6EE', // light background (off-white)
-    paper: '#FFFFFF', // light cards
-    sand: '#EFE6D8', // light borders and quiet surfaces
-    charcoal: '#1E1A17', // dark background (warm, not pure black)
-    ember: '#2A2420', // dark cards
-    bark: '#3A322C', // dark borders
-    ink: '#2B2420', // text on light
-    inkSoft: '#6B5F55', // secondary text on light
-    linen: '#F4EDE4', // text on dark
-    linenSoft: '#B9AC9F', // secondary text on dark
+    // Light neutrals
+    background: '#FBF7EF',
+    surface: '#FFFFFF',
+    line: '#EDE3D3',
+    ink: '#2B2118',
+    muted: '#6B5E50',
 
-    // Brand
-    saffron: '#E0A526', // primary (rice, paella)
-    saffronDeep: '#B7801A',
-    terracotta: '#C8643C', // secondary
-    olive: '#6B7F3A', // "on target"
-    oliveLight: '#9DB060',
+    // Saffron
+    saffron: '#E0A21B', // borders and selection only
+    saffronFill: '#F2C662', // hero card, main buttons, FAB, selected chip (text: ink)
+    saffronSoft: '#FBEBC4',
+    saffronText: '#8C6000',
 
-    // Macros: told apart by hue and lightness, also with colour blindness
-    protein: '#C8643C',
-    carbs: '#E0A526',
-    fat: '#5B7FA6',
+    // Olive: on target
+    oliveFill: '#B8C48C',
+    oliveSoft: '#E6EAD3',
+    oliveText: '#5E6B2F',
 
-    // States
-    warning: '#D98E04',
-    danger: '#B3261E',
-    dangerDark: '#F2B8B5',
+    // Over target
+    overFill: '#EBA68D',
+    overText: '#B4472B',
+
+    // Accent (coral)
+    accentFill: '#EFB49E',
+    accentText: '#C65D3B',
+
+    // Dark mode (derived: warm brown, not black)
+    darkBackground: '#1E1813',
+    darkSurface: '#2A221B',
+    darkLine: '#3D3229',
+    darkInk: '#F6EEE2',
+    darkMuted: '#BCAD9B',
+    darkSaffronSoft: '#4A3A1A',
+    darkOliveSoft: '#3A3F27',
+    darkAccentSoft: '#4A2F25',
 } as const;

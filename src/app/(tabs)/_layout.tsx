@@ -21,10 +21,10 @@ export default function TabsLayout() {
         <Tabs
             screenOptions={{
                 headerShown: false,
-                tabBarActiveTintColor: colors.secondary,
+                tabBarActiveTintColor: colors.primaryText,
                 tabBarInactiveTintColor: colors.textSecondary,
-                tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 64 },
-                tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12 },
+                tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, height: 76 },
+                tabBarLabelStyle: { fontFamily: fonts.extrabold, fontSize: 11 },
             }}
         >
             {TABS.map(({ name, title, icon }) => (

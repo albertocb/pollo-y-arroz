@@ -87,7 +87,7 @@ src/repositories/       Acceso a datos
 src/sources/            Open Food Facts, base de alimentos genéricos
 src/components/         Componentes reutilizables
 src/store/              Stores de Zustand
-src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta aún por elegir)
+src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta "Azafrán · rellenos suaves")
 src/theme/theme.ts      Tokens semánticos (claro/oscuro), tipografía, espaciado
 src/i18n/               es.ts (principal) y en.ts; todo texto nuevo en ambos
 drizzle/                Migraciones SQL (`npm run db:generate` tras cambiar el esquema)
@@ -104,12 +104,16 @@ pantallas solo usan los tokens de `theme.ts`; ningún color en crudo fuera de
 
 ### Estética
 
-Cálida y de cocina, distinta de EarnBurn (negro y neón): modo claro por
-defecto sobre blanco roto y modo oscuro cálido (no negro puro); color
-principal azafrán/terracota, oliva para "dentro del objetivo", rojo solo para
-avisos de verdad; un color fijo por macro; DM Sans con números de ancho fijo;
-sin mayúsculas; tarjetas redondeadas y aireadas; una cifra protagonista por
-pantalla. Toque mínimo 48 dp, contraste AA.
+Paleta "Azafrán · rellenos suaves", elegida por Alberto el 2026-12-15
+(lienzo de mockups: https://claude.ai/artifact/GcerdhRcSd2bEf4ezh5TNc).
+Cálida y de cocina, distinta de EarnBurn (negro y neón).
+
+- Fondo #FBF7EF, tarjetas blancas con línea #EDE3D3, texto #2B2118 y secundario #6B5E50.
+- Relleno azafrán #F2C662 (tarjeta principal, botones principales, botón +, chip seleccionado) con texto #2B2118; #E0A21B solo para bordes y selección; texto azafrán #8C6000.
+- Dentro del objetivo: oliva #B8C48C (suave #E6EAD3, texto #5E6B2F). Por encima: #EBA68D (texto #B4472B). Acento coral #EFB49E (texto #C65D3B).
+- **Regla:** los tonos oscuros nunca como relleno grande; solo texto, cifras, iconos y trazos finos.
+- Nunito 600–900, sin mayúsculas, números de ancho fijo; esquinas 16–24 px; una cifra protagonista por pantalla.
+- Modo oscuro derivado (marrón cálido, no negro). Toque mínimo 48 dp, contraste AA.
 
 ## Antes de dar algo por terminado
 

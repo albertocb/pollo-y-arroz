@@ -1,4 +1,4 @@
-import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold, useFonts } from '@expo-google-fonts/dm-sans';
+import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black, useFonts } from '@expo-google-fonts/nunito';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -12,7 +12,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
     const theme = useTheme();
-    const [fontsLoaded] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_700Bold });
+    const [fontsLoaded] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
     const { success, error } = useRunMigrations();
     const ready = fontsLoaded && (success || !!error);
 
@@ -22,7 +22,7 @@ export default function RootLayout() {
 
     if (!ready) return null;
     // Without its tables the app cannot work: show why instead of a blank screen.
-    if (error) return <Text style={{ margin: 32, color: theme.colors.danger }}>{error.message}</Text>;
+    if (error) return <Text style={{ margin: 32, color: theme.colors.overText }}>{error.message}</Text>;
 
     return (
         <SafeAreaProvider>
