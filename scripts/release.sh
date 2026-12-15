@@ -137,8 +137,10 @@ echo "$BADGING"
 
 CERTS="$(PATH="$JAVA_HOME_17/bin:$PATH" "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" 2>/dev/null)"
 grep -q 'CN=Android Debug' <<<"$CERTS" && die "the APK is signed with the debug key"
-FINGERPRINT="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<<"$CERTS")"
-echo "Signed by: $(sed -n 's/^Signer #1 certificate DN: //p' <<<"$CERTS")"
+# apksigner names the first signer "Signer #1" in older build-tools and "V2 Signer" (or V3…) in newer ones.
+FINGERPRINT="$(sed -n 's/^.*[Ss]igner[^:]*: certificate SHA-256 digest: //p; s/^Signer #1 certificate SHA-256 digest: //p' <<<"$CERTS" | head -1)"
+[[ "$FINGERPRINT" =~ ^[0-9a-f]{64}$ ]] || die "could not read the signing key fingerprint from apksigner:"$'\n'"$CERTS"
+echo "Signed by: $(sed -n 's/^.*[Ss]igner[^:]*: certificate DN: //p; s/^Signer #1 certificate DN: //p' <<<"$CERTS" | head -1)"
 echo "SHA-256:   $FINGERPRINT"
 
 mkdir -p dist
