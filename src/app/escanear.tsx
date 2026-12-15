@@ -48,7 +48,7 @@ export default function Scan() {
     };
 
     return (
-        <Screen pushed>
+        <Screen pushed footer={<Button label={t('scan.search')} kind="quiet" disabled={!typed.trim()} onPress={() => open(typed)} />}>
             <Header title={t('scan.title')} />
             {permission?.granted ? (
                 <View style={{ height: 300, borderRadius: radius.l, overflow: 'hidden', backgroundColor: colors.line }}>
@@ -85,7 +85,6 @@ export default function Scan() {
                     onSubmitEditing={() => open(typed)}
                 />
             </View>
-            <Button label={t('scan.search')} kind="quiet" disabled={!typed.trim()} onPress={() => open(typed)} />
         </Screen>
     );
 }

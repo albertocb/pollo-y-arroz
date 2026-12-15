@@ -50,17 +50,7 @@ export function IngredientEditor({ draft, target }: { draft: IngredientDraft; ta
                     ) : null}
                 </View>
             ))}
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
-                <Field label={t('batchNew.searchIngredient')} placeholder={t('add.searchPlaceholder')} value={query} onChangeText={setQuery} autoCorrect={false} />
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('scan.title')}
-                    onPress={() => router.push({ pathname: '/escanear', params: { for: target } })}
-                    style={{ width: TOUCH_TARGET + 4, height: TOUCH_TARGET + 4, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}
-                >
-                    <Ionicons name="barcode-outline" size={26} color={colors.text} />
-                </Pressable>
-            </View>
+            {/* Results go above the search box, so the keyboard does not hide them. */}
             <FoodList
                 foods={results}
                 onPick={(f) => {
@@ -78,6 +68,17 @@ export function IngredientEditor({ draft, target }: { draft: IngredientDraft; ta
                     }}
                 />
             ) : null}
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
+                <Field label={t('batchNew.searchIngredient')} placeholder={t('add.searchPlaceholder')} value={query} onChangeText={setQuery} autoCorrect={false} />
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('scan.title')}
+                    onPress={() => router.push({ pathname: '/escanear', params: { for: target } })}
+                    style={{ width: TOUCH_TARGET + 4, height: TOUCH_TARGET + 4, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}
+                >
+                    <Ionicons name="barcode-outline" size={26} color={colors.text} />
+                </Pressable>
+            </View>
         </Card>
     );
 }
