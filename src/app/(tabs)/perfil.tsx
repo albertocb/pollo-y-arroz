@@ -8,7 +8,7 @@ import { Field } from '../../components/Field';
 import { Screen } from '../../components/Screen';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
-import { isValidDate, localDate } from '../../domain/common/dates';
+import { isValidDate, localDate, typeDate } from '../../domain/common/dates';
 import { formatNumber, parseDecimal } from '../../domain/common/numbers';
 import type { ActivityLevel, Sex } from '../../domain/energy/bootstrap';
 import { trendWeights } from '../../domain/energy/trend';
@@ -143,7 +143,7 @@ export default function ProfileScreen() {
                 />
             </View>
             <View style={{ flexDirection: 'row' }}>
-                <Field label={t('profile.birthDate')} placeholder={t('profile.birthDatePlaceholder')} keyboardType="numbers-and-punctuation" value={birthDate} onChangeText={edit(setBirthDate)} error={err(errors.birthDate)} />
+                <Field label={t('profile.birthDate')} placeholder={t('profile.birthDatePlaceholder')} keyboardType="number-pad" maxLength={10} value={birthDate} onChangeText={(v) => edit(setBirthDate)(typeDate(v))} error={err(errors.birthDate)} />
             </View>
             <View style={{ flexDirection: 'row', gap: spacing.m }}>
                 <Field label={t('profile.height')} suffix="cm" numeric value={height} onChangeText={edit(setHeight)} placeholder="175" error={err(errors.height)} />

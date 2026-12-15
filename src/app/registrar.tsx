@@ -72,7 +72,7 @@ export default function LogScreen() {
             {batch?.portions && mode === 'portions' ? (
                 <View style={{ gap: spacing.xs }}>
                     <AppText variant="label" secondary>
-                        {t('log.portions')} ({t('log.portionsOf', { n: batch.portions })})
+                        {t('log.portionsOf', { n: batch.portions })}
                     </AppText>
                     <Chips options={[0.5, 1, 1.5, 2].map((n) => ({ value: n, label: formatNumber(n, n % 1 ? 1 : 0) }))} value={portions} onChange={setPortions} />
                 </View>

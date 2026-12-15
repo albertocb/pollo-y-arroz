@@ -25,7 +25,10 @@ export function Field({ label, suffix, numeric, error, style, ...rest }: TextInp
                 <TextInput
                     accessibilityLabel={label}
                     keyboardType={numeric ? 'decimal-pad' : 'default'}
-                    placeholderTextColor={colors.textSecondary}
+                    placeholderTextColor={colors.placeholder}
+                    cursorColor={colors.primary}
+                    selectionColor={colors.primarySoft}
+                    selectionHandleColor={colors.primary}
                     style={[typography.body, { flex: 1, color: colors.text, fontSize: 17, paddingVertical: spacing.s, fontVariant: ['tabular-nums'] }, style]}
                     {...rest}
                 />

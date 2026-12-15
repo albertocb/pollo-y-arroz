@@ -46,8 +46,7 @@ export const en = {
     'log.meal': 'Meal',
     'log.byWeight': 'Weighed',
     'log.byPortion': 'By container',
-    'log.portions': 'Containers',
-    'log.portionsOf': 'of {n} containers',
+    'log.portionsOf': 'Containers (the batch has {n})',
     'log.save': 'Log it',
     'log.adds': 'This adds',
     'log.weighRaw': 'Raw values: weigh before cooking.',
@@ -125,7 +124,7 @@ export const en = {
     'sex.male': 'Male',
     'sex.female': 'Female',
     'profile.birthDate': 'Date of birth',
-    'profile.birthDatePlaceholder': '1995-03-21',
+    'profile.birthDatePlaceholder': 'YYYY-MM-DD',
     'profile.height': 'Height',
     'profile.weight': 'Today\'s weight',
     'profile.activity': 'Daily activity',
@@ -152,7 +151,7 @@ export const en = {
     'profile.errorWeight': 'Between 30 and 300 kg.',
     'profile.errorBodyFat': 'Between 3 and 60 %.',
     'profile.disclaimer': 'This is not medical advice. If you have an illness, are pregnant or have had problems with food, see a professional.',
-    'profile.sources': 'Figures based on studies, with sources (docs/EVIDENCIA.md). Generic foods: USDA FoodData Central.',
+    'profile.sources': 'Figures come from published studies; the sources are in the app documentation. Generic foods: USDA FoodData Central.',
 };
 
 export type MessageKey = keyof typeof en;

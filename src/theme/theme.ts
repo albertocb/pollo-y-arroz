@@ -9,6 +9,8 @@ export type Theme = {
         line: string;
         text: string;
         textSecondary: string;
+        /** Example text in empty fields. */
+        placeholder: string;
         /** Borders and selection outlines. */
         primary: string;
         /** Large saffron fills: hero card, main buttons, FAB. Text on it: onFill. */
@@ -41,6 +43,7 @@ export const lightTheme: Theme = {
         line: p.line,
         text: p.ink,
         textSecondary: p.muted,
+        placeholder: p.placeholder,
         primary: p.saffron,
         primaryFill: p.saffronFill,
         primarySoft: p.saffronSoft,
@@ -70,6 +73,7 @@ export const darkTheme: Theme = {
         line: p.darkLine,
         text: p.darkInk,
         textSecondary: p.darkMuted,
+        placeholder: p.darkPlaceholder,
         primary: p.saffron,
         primaryFill: p.saffronFill,
         primarySoft: p.darkSaffronSoft,

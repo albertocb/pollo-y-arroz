@@ -17,3 +17,9 @@ export function isValidDate(date: string): boolean {
     const [y, m, d] = date.split('-').map(Number);
     return localDate(new Date(y, m - 1, d)) === date;
 }
+
+/** Formats digits as they are typed on a number pad: "19950321" reads "1995-03-21". */
+export function typeDate(text: string): string {
+    const digits = text.replace(/\D/g, '').slice(0, 8);
+    return [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6, 8)].filter(Boolean).join('-');
+}

@@ -13,6 +13,7 @@ export const palette = {
     line: '#EDE3D3',
     ink: '#2B2118',
     muted: '#6B5E50',
+    placeholder: '#B3A594', // hint text in empty fields: clearly lighter than typed text
 
     // Saffron
     saffron: '#E0A21B', // borders and selection only
@@ -39,6 +40,7 @@ export const palette = {
     darkLine: '#3D3229',
     darkInk: '#F6EEE2',
     darkMuted: '#BCAD9B',
+    darkPlaceholder: '#7D6E5F',
     darkSaffronSoft: '#4A3A1A',
     darkOliveSoft: '#3A3F27',
     darkAccentSoft: '#4A2F25',

@@ -19,6 +19,11 @@ export default function Add() {
     const searching = query.trim().length > 0;
     const results = useDbQuery((d) => (searching ? searchFoods(d, query) : []));
     const recent = useDbQuery((d) => (searching ? [] : recentFoods(d)));
+    // Clear the search on the way out, so the batches and recents are back next time.
+    const open = (params: { foodId: number } | { batchId: number }) => {
+        setQuery('');
+        router.push({ pathname: '/registrar', params });
+    };
     const batches = useDbQuery((d) => (searching ? [] : listActiveBatches(d).filter((b) => b.leftGrams > 0)));
 
     return (
@@ -30,7 +35,7 @@ export default function Add() {
 
             {searching ? (
                 <>
-                    <FoodList foods={results} onPick={(f) => router.push({ pathname: '/registrar', params: { foodId: f.id } })} />
+                    <FoodList foods={results} onPick={(f) => open({ foodId: f.id })} />
                     {results.length === 0 ? <AppText secondary>{t('add.noResults')}</AppText> : null}
                 </>
             ) : (
@@ -45,7 +50,7 @@ export default function Add() {
                                         <ListRow
                                             title={b.name}
                                             detail={leftLabel(b)}
-                                            onPress={() => router.push({ pathname: '/registrar', params: { batchId: b.id } })}
+                                            onPress={() => open({ batchId: b.id })}
                                         />
                                     </View>
                                 ))}
@@ -55,7 +60,7 @@ export default function Add() {
                     {recent.length > 0 ? (
                         <>
                             <AppText variant="heading">{t('add.recent')}</AppText>
-                            <FoodList foods={recent} onPick={(f) => router.push({ pathname: '/registrar', params: { foodId: f.id } })} />
+                            <FoodList foods={recent} onPick={(f) => open({ foodId: f.id })} />
                         </>
                     ) : null}
                     {batches.length === 0 && recent.length === 0 ? <AppText secondary>{t('add.hint')}</AppText> : null}

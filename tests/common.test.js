@@ -38,3 +38,12 @@ test('the meal follows the Spanish timetable', () => {
   assert.equal(mealForHour(18), 'snack');
   assert.equal(mealForHour(21), 'dinner');
 });
+
+test('a date typed as digits gets its dashes', () => {
+  const { typeDate } = require('../.tmp-test/domain/common/dates');
+  assert.equal(typeDate('1995'), '1995');
+  assert.equal(typeDate('19950'), '1995-0');
+  assert.equal(typeDate('19950321'), '1995-03-21');
+  assert.equal(typeDate('1995-03-21'), '1995-03-21');
+  assert.equal(typeDate('1995-03-219'), '1995-03-21');
+});
