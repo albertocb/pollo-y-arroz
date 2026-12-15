@@ -222,4 +222,6 @@ export const es: Messages = {
     'freezes.ok': 'Congela regular',
     'freezes.poorly': 'Congela mal',
     'freezes.none': 'Sin indicar',
+    'ingredient.hint': 'Escribe para buscar entre tus alimentos, los escaneados y los genéricos.',
+    'recipeEdit.startOver': 'Empezar de cero',
 };

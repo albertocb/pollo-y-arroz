@@ -1,26 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useDbQuery } from '../db/useDbQuery';
 import { t } from '../i18n';
-import { searchFoods } from '../repositories/foods';
 import type { FoodTarget, IngredientDraft } from '../store/batchDraft';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Field } from './Field';
-import { FoodList } from './FoodList';
 
 /**
  * The raw ingredients of a batch or recipe: grams for each, plus three ways
- * to add one: search the foods, scan a pack, or type a label.
+ * to add one: search the foods (on its own screen), scan a pack, or type a label.
  */
 export function IngredientEditor({ draft, target }: { draft: IngredientDraft; target: Exclude<FoodTarget, 'log'> }) {
     const { colors } = useTheme();
-    const [query, setQuery] = useState('');
-    const results = useDbQuery((d) => (query.trim() ? searchFoods(d, query, 12) : []));
 
     return (
         <Card style={{ gap: spacing.m }}>
@@ -50,26 +44,8 @@ export function IngredientEditor({ draft, target }: { draft: IngredientDraft; ta
                     ) : null}
                 </View>
             ))}
-            {/* Results go above the search box, so the keyboard does not hide them. */}
-            <FoodList
-                foods={results}
-                onPick={(f) => {
-                    draft.addIngredient({ foodId: f.id, name: f.name, state: f.state, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, fiber: f.fiber });
-                    setQuery('');
-                }}
-            />
-            {query.trim() && results.length === 0 ? (
-                <Button
-                    label={t('add.newFood')}
-                    kind="quiet"
-                    onPress={() => {
-                        router.push({ pathname: '/alimento-nuevo', params: { name: query.trim(), for: target } });
-                        setQuery('');
-                    }}
-                />
-            ) : null}
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
-                <Field label={t('batchNew.searchIngredient')} placeholder={t('add.searchPlaceholder')} value={query} onChangeText={setQuery} autoCorrect={false} />
+            <View style={{ flexDirection: 'row', gap: spacing.s }}>
+                <Button label={t('batchNew.searchIngredient')} kind="quiet" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/ingrediente', params: { for: target } })} />
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('scan.title')}

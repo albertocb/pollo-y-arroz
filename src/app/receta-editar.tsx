@@ -98,6 +98,16 @@ export default function EditRecipe() {
             </View>
 
             {total ? <NutrientsCard title={t('recipeEdit.total')} n={total} /> : null}
+            {!draft.id && (draft.name || draft.ingredients.length > 0 || draft.photoUri) ? (
+                <Button
+                    label={t('recipeEdit.startOver')}
+                    kind="quiet"
+                    onPress={() => {
+                        if (draft.photoUri !== originalPhoto) deleteRecipePhoto(draft.photoUri);
+                        draft.reset();
+                    }}
+                />
+            ) : null}
             {error ? <AppText style={{ color: colors.overText }}>{error}</AppText> : null}
         </Screen>
     );

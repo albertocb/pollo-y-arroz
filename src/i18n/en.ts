@@ -220,6 +220,8 @@ export const en = {
     'freezes.ok': 'Freezes so-so',
     'freezes.poorly': 'Freezes badly',
     'freezes.none': 'Not set',
+    'ingredient.hint': 'Type to search your foods, scanned ones and the generic ones.',
+    'recipeEdit.startOver': 'Start over',
 };
 
 export type MessageKey = keyof typeof en;
