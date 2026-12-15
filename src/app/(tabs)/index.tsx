@@ -96,7 +96,8 @@ export default function Today() {
 
 function Hero({ target, eaten, low, high }: { target: number; eaten: number; low: number; high: number }) {
     const { colors } = useTheme();
-    const left = Math.round((target - eaten) / 10) * 10;
+    // Rounded so that eaten + left always add up to the target shown.
+    const left = target - Math.round(eaten / 10) * 10;
     const over = left < 0;
     return (
         <Card tone="hero" style={{ gap: spacing.m }}>
