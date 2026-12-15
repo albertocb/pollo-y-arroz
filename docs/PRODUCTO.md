@@ -36,8 +36,8 @@ propios datos** (peso en tendencia + lo registrado) y ajustando el objetivo.
 | 4 | Búsqueda en base de alimentos genéricos (crudo/cocinado) | Alto | Medio (datos) | MVP |
 | 5 | Foto de la tabla nutricional (OCR en el dispositivo) cuando el código no existe | Medio | Medio | v2 |
 | 6 | Texto o voz libre ("200 g de pollo y 80 g de arroz") con un modelo de lenguaje | Medio | Medio, necesita red | v2, opcional |
-| 7 | Foto del ticket → despensa | Bajo para el objetivo nutricional | Alto: los tickets abrevian nombres ("FILETE PECH POLLO") y no traen nutrientes | v3 o nunca |
-| 8 | Foto del plato → kcal | Bajo: no se pueden ver gramos ni aceite | Alto | No |
+| 7 | Foto del ticket → despensa | Bajo para el objetivo nutricional | Alto: los tickets abrevian nombres ("FILETE PECH POLLO") y no traen nutrientes | **Descartado** |
+| 8 | Foto del plato → kcal | Bajo: no se pueden ver gramos ni aceite | Alto | **Descartado** |
 
 ### Crudo vs cocinado
 
@@ -49,13 +49,12 @@ propios datos** (peso en tendencia + lo registrado) y ajustando el objetivo.
   "cocinado" separadas; nunca mezclar un peso cocinado con un valor crudo.
 - El aceite de cocinar se apunta entero en el lote.
 
-### Despensa y caducidades (opinión)
+### Despensa, ticket y foto del plato: descartados
 
-Es otro producto (inventario), con mucho coste y poco efecto sobre si el
-usuario cumple su fase. Propuesta: no hacerlo en el MVP. Si se hace, empezar
-por lo barato: los ingredientes de los lotes descuentan de una despensa
-opcional, y los básicos (aceite, sal, frutos secos) se marcan como "siempre
-hay". El ticket, al final, y solo si se demuestra que se usa.
+Decidido con Alberto el 2026-12-15. La despensa con caducidades y la foto
+del ticket son de una app de inventario o de finanzas, no de seguimiento
+nutricional. La foto del plato no puede ver gramos ni aceite. La prioridad
+para envasados es el código de barras.
 
 ## Datos corporales
 
@@ -82,7 +81,7 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
 ## Qué sobra (por ahora)
 
 - Contar aminoácidos esenciales uno a uno (ver EVIDENCIA §3).
-- Foto de plato → kcal; ticket → despensa.
+- Foto de plato → kcal; ticket → despensa (descartados).
 - % de grasa de báscula como dato "real".
 
 ## Qué faltaba
@@ -103,7 +102,7 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   genéricos, lotes, peso diario con tendencia.
 - **v0.2**: código de barras (Open Food Facts), gasto adaptativo, progreso.
 - **v0.3**: alérgenos, exportar/importar, fibra.
-- **v0.4+**: OCR de etiqueta, texto libre, enlace con EarnBurn, despensa.
+- **v0.4+**: OCR de etiqueta, texto libre, enlace con EarnBurn.
 
 ## Datos de alimentos y licencias
 
