@@ -2,7 +2,11 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar (v0.2)
+## v0.2.0 — 2026-12-16
+
+Primera versión publicada. Incluye todo lo de la v0.1, que no llegó a publicarse por separado.
+
+### Recetas, escaneo y fuentes de alimentos
 
 - Escanear el código de barras de un envase (o escribirlo) y traer sus
   valores de Open Food Facts, revisables antes de guardar; si no está, se crea
@@ -18,7 +22,7 @@ Formato: una sección por versión publicada, la más reciente arriba.
   el alimento), con carbohidratos y kcal calculados como en las etiquetas de
   la UE. Nuevos: chorizo, mango, sandía y zumo de limón.
 
-## v0.1 (pendiente de publicar)
+### Base (v0.1)
 
 - Andamiaje: Expo SDK 58, Expo Router, SQLite con Drizzle, tema cálido provisional y cinco pestañas.
 - Lógica de peso en tendencia y de raciones de lotes, con tests.
