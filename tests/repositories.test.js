@@ -60,12 +60,22 @@ test('generic foods are seeded once and refreshed in the phone language', async 
 
 test('every generic food is coherent: macros fit in 100 g and roughly explain the kcal', () => {
   for (const f of GENERIC_FOODS) {
-    assert.ok(f.protein + f.carbs + f.fat <= 100, f.key);
-    // Fibre gives ~2 kcal/g. Alcohol carries kcal in no macro; the rest must be within ~12 % (or 8 kcal for vegetables).
-    const fromMacros = f.protein * 4 + (f.carbs - f.fiber) * 4 + f.fiber * 2 + f.fat * 9;
-    if (!['beer', 'red_wine'].includes(f.key)) assert.ok(Math.abs(fromMacros - f.kcal) < Math.max(0.12 * f.kcal, 8), `${f.key}: ${fromMacros} vs ${f.kcal}`);
+    assert.ok(f.protein + f.carbs + f.fat + f.fiber <= 100.5, f.key);
+    // EU label style: carbohydrates without fibre; fibre gives 2 kcal/g. Alcohol carries kcal in no macro;
+    // the rest must be within ~12 % (or 8 kcal for vegetables). CoFID foods are computed exactly so.
+    const fromMacros = f.protein * 4 + f.carbs * 4 + f.fiber * 2 + f.fat * 9;
+    if (f.source === 'cofid' && !['red_wine'].includes(f.key)) assert.ok(Math.abs(fromMacros - f.kcal) <= 1, `${f.key}: ${fromMacros} vs ${f.kcal}`);
+    assert.ok(f.source === 'usda' ? f.ref === null : /^\d{2}-\d{3,4}$/.test(f.ref), `${f.key} must name its CoFID code`);
+    if (!['beer', 'red_wine', 'lemon_juice'].includes(f.key)) assert.ok(Math.abs(fromMacros - f.kcal) < Math.max(0.12 * f.kcal, 8), `${f.key}: ${fromMacros} vs ${f.kcal}`);
   }
   assert.equal(new Set(GENERIC_FOODS.map((f) => f.key)).size, GENERIC_FOODS.length);
+});
+
+test('generic foods prefer Spanish, then British, then US sources', () => {
+  const { SOURCE_PRIORITY } = require('../.tmp-test/sources/genericFoods');
+  assert.deepEqual(SOURCE_PRIORITY, ['bedca', 'cofid', 'usda']);
+  const bySource = (s) => GENERIC_FOODS.filter((f) => f.source === s).length;
+  assert.ok(bySource('cofid') > bySource('usda'), 'USDA is only the fallback');
 });
 
 test('search ignores accents and case, and lists the user foods first', async () => {
@@ -91,11 +101,11 @@ test('logging a food copies its nutrients and feeds the recent list', async () =
   logFood(db, { date: '2026-12-14', meal: 'lunch', foodId: rice.id, grams: 100 });
   const day = entriesForDate(db, '2026-12-15');
   assert.equal(day.length, 2);
-  assert.ok(Math.abs(day[0].kcal - 292) < 1e-9);
+  assert.ok(Math.abs(day[0].kcal - 347 * 0.8) < 1e-9);
   const total = totalOf(day);
-  assert.ok(Math.abs(total.protein - (7.1 * 0.8 + 12.6 * 1.2)) < 1e-9);
+  assert.ok(Math.abs(total.protein - (6.7 * 0.8 + 12.6 * 1.2)) < 1e-9);
   assert.deepEqual(recentFoods(db).map((f) => f.genericKey), ['rice_white_raw', 'egg_raw']);
-  assert.deepEqual(proteinByDay(db, '2026-12-14', '2026-12-14'), [{ date: '2026-12-14', protein: 7.1 }]);
+  assert.deepEqual(proteinByDay(db, '2026-12-14', '2026-12-14'), [{ date: '2026-12-14', protein: 6.7 }]);
   assert.equal(proteinByDay(db, '2026-12-14', '2026-12-15').length, 2);
   deleteEntry(db, day[0].id);
   assert.equal(entriesForDate(db, '2026-12-15').length, 1);
@@ -119,7 +129,7 @@ test('a batch adds up raw ingredients, and portions eat into what is left', asyn
     ],
   });
   const batch = getBatch(db, id);
-  assert.ok(Math.abs(batch.kcal - (1200 + 1825 + 176.8)) < 1e-9);
+  assert.ok(Math.abs(batch.kcal - (1060 + 1735 + 179.8)) < 1e-9);
   assert.equal(batch.ingredients.length, 3);
   assert.equal(batch.leftPortions, 5);
 

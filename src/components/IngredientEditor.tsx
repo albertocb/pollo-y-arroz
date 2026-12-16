@@ -1,0 +1,60 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import { t } from '../i18n';
+import type { FoodTarget, IngredientDraft } from '../store/batchDraft';
+import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
+import { AppText } from './AppText';
+import { Button } from './Button';
+import { Card } from './Card';
+import { Field } from './Field';
+
+/**
+ * The raw ingredients of a batch or recipe: grams for each, plus three ways
+ * to add one: search the foods (on its own screen), scan a pack, or type a label.
+ */
+export function IngredientEditor({ draft, target }: { draft: IngredientDraft; target: Exclude<FoodTarget, 'log'> }) {
+    const { colors } = useTheme();
+
+    return (
+        <Card style={{ gap: spacing.m }}>
+            <View>
+                <AppText variant="heading">{t('batchNew.ingredients')}</AppText>
+                <AppText variant="caption" secondary>
+                    {t('batchNew.oilHint')}
+                </AppText>
+            </View>
+            {draft.ingredients.map((i, n) => (
+                <View key={`${i.foodId}-${n}`} style={{ gap: spacing.xs }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
+                        <Field label={i.name} suffix="g" numeric value={i.rawGrams} onChangeText={(g) => draft.setRawGrams(n, g)} placeholder={t('batchNew.rawGrams')} />
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`${t('common.delete')} ${i.name}`}
+                            onPress={() => draft.removeIngredient(n)}
+                            style={{ width: TOUCH_TARGET, height: TOUCH_TARGET + 4, alignItems: 'center', justifyContent: 'center' }}
+                        >
+                            <Ionicons name="close" size={22} color={colors.textSecondary} />
+                        </Pressable>
+                    </View>
+                    {i.state === 'cooked' ? (
+                        <AppText variant="caption" style={{ color: colors.overText }}>
+                            {t('batchNew.notRaw')}
+                        </AppText>
+                    ) : null}
+                </View>
+            ))}
+            <View style={{ flexDirection: 'row', gap: spacing.s }}>
+                <Button label={t('batchNew.searchIngredient')} kind="quiet" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/ingrediente', params: { for: target } })} />
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('scan.title')}
+                    onPress={() => router.push({ pathname: '/escanear', params: { for: target } })}
+                    style={{ width: TOUCH_TARGET + 4, height: TOUCH_TARGET + 4, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}
+                >
+                    <Ionicons name="barcode-outline" size={26} color={colors.text} />
+                </Pressable>
+            </View>
+        </Card>
+    );
+}

@@ -33,6 +33,10 @@ volumen, mantenimiento y definición. Sin esteroides ni GLP-1. Detalle en
    usuario. Nada de datos personales en logs, URLs ni analíticas.
 10. Open Food Facts es ODbL: atribución visible y no mezclar su base en una
     base cerrada.
+11. Fuentes de alimentos genéricos, por orden: **España (BEDCA/AESAN)**,
+    **Reino Unido (CoFID)** y **EE. UU. (USDA)** como tercera opción. Valores
+    al estilo de las etiquetas UE (carbohidratos sin fibra, kcal con los
+    factores del Reglamento 1169/2011). Detalle en `EVIDENCIA §8`.
 
 ## Stack (confirmada el 2026-12-15)
 
@@ -74,7 +78,9 @@ src/app/                Pantallas y rutas (Expo Router)
   _layout.tsx           Fuentes, migraciones, tema
   (tabs)/index.tsx      Hoy: kcal/proteína restantes, comidas
   (tabs)/anadir.tsx     Añadir: recientes, lotes, código de barras, buscar
-  (tabs)/lotes.tsx      Lotes de batch cooking
+  (tabs)/lotes.tsx      Lotes de batch cooking y recetas
+  escanear.tsx          Código de barras (cámara o a mano)
+  receta/[id].tsx       Receta; receta-editar.tsx la crea o edita
   (tabs)/progreso.tsx   Peso en tendencia, gasto, ritmo real vs objetivo
   (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar
 src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
@@ -84,9 +90,10 @@ src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   allergens/            Los 14 alérgenos UE
 src/db/                 Esquema Drizzle y cliente
 src/repositories/       Acceso a datos
-src/sources/            Open Food Facts, base de alimentos genéricos
+src/sources/            Open Food Facts, alimentos genéricos (CoFID, USDA)
 src/components/         Componentes reutilizables
-src/store/              Stores de Zustand
+src/store/              Stores de Zustand (borradores de lote y de receta)
+src/media/              Fotos de recetas (solo en la carpeta de la app)
 src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta "Azafrán · rellenos suaves")
 src/theme/theme.ts      Tokens semánticos (claro/oscuro), tipografía, espaciado
 src/i18n/               es.ts (principal) y en.ts; todo texto nuevo en ambos

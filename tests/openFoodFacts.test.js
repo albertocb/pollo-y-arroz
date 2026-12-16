@@ -1,0 +1,64 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { parseProduct, isComplete, lookupBarcode, productUrl } = require('../.tmp-test/sources/openFoodFacts');
+const { isValidBarcode, normalizeBarcode } = require('../.tmp-test/domain/nutrition/barcode');
+
+// Trimmed from a real answer of the OFF v2 API (fields as requested by the app).
+const yogurt = {
+  code: '8480000123459',
+  status: 1,
+  product: {
+    product_name: 'Greek style yogurt',
+    product_name_es: 'Yogur griego natural',
+    brands: 'Hacendado, Mercadona',
+    nutriments: { 'energy-kcal_100g': 121, energy_100g: 506, proteins_100g: 3.5, carbohydrates_100g: 5.2, fat_100g: 9.6, fiber_100g: 0 },
+  },
+};
+
+test('a product gives its Spanish name, first brand and values per 100 g', () => {
+  const p = parseProduct('8480000123459', yogurt);
+  assert.deepEqual(p, { barcode: '8480000123459', name: 'Yogur griego natural', brand: 'Hacendado', kcal: 121, protein: 3.5, carbs: 5.2, fat: 9.6, fiber: 0 });
+  assert.ok(isComplete(p));
+});
+
+test('energy only in kJ is turned into kcal; missing values stay null', () => {
+  const p = parseProduct('1', { status: 1, product: { product_name: 'Arroz', nutriments: { energy_100g: '1506', proteins_100g: '7,1' } } });
+  assert.equal(p.kcal, 360);
+  assert.equal(p.protein, 7.1);
+  assert.equal(p.carbs, null);
+  assert.equal(p.brand, null);
+  assert.equal(isComplete(p), false);
+});
+
+test('unknown products and odd answers are not products', () => {
+  assert.equal(parseProduct('1', { status: 0, status_verbose: 'product not found' }), null);
+  assert.equal(parseProduct('1', null), null);
+  assert.equal(parseProduct('1', 'oops'), null);
+});
+
+test('lookup sends only the barcode, names the app and tells found, not found and offline apart', async () => {
+  const calls = [];
+  const fake = (answer) => async (url, init) => {
+    calls.push({ url, init });
+    if (answer instanceof Error) throw answer;
+    return { ok: answer.status === 200, status: answer.status, json: async () => answer.body };
+  };
+  assert.deepEqual((await lookupBarcode('8480000123459', fake({ status: 200, body: yogurt }))).kind, 'found');
+  assert.equal(calls[0].url, productUrl('8480000123459'));
+  assert.match(calls[0].url, /^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/8480000123459\.json\?fields=/);
+  assert.match(calls[0].init.headers['User-Agent'], /^PolloYArroz\//);
+  assert.equal((await lookupBarcode('1', fake({ status: 404, body: { status: 0 } }))).kind, 'not_found');
+  assert.equal((await lookupBarcode('1', fake({ status: 200, body: { status: 0 } }))).kind, 'not_found');
+  assert.equal((await lookupBarcode('1', fake({ status: 503, body: {} }))).kind, 'offline');
+  assert.equal((await lookupBarcode('1', fake(new TypeError('Network request failed')))).kind, 'offline');
+});
+
+test('barcodes: EAN-13, EAN-8 and UPC-A check digits', () => {
+  assert.ok(isValidBarcode('4006381333931')); // EAN-13
+  assert.ok(isValidBarcode('96385074')); // EAN-8
+  assert.ok(isValidBarcode('036000291452')); // UPC-A
+  assert.ok(!isValidBarcode('4006381333932'));
+  assert.ok(!isValidBarcode('12345'));
+  assert.ok(!isValidBarcode('abc'));
+  assert.equal(normalizeBarcode(' 4006381 333931\n'), '4006381333931');
+});

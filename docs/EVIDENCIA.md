@@ -110,10 +110,33 @@ moluscos. La alergia al pescado existe y suele ser persistente en adultos.
 
 ## 8. Datos de alimentos
 
-- Alimentos genéricos incluidos en la app: **USDA FoodData Central, SR Legacy**
-  (dominio público), redondeados, con estado crudo/cocinado/listo para comer
-  (`src/sources/genericFoods.ts`). Un test comprueba que proteína, grasa,
-  carbohidratos y fibra explican las kcal de cada uno.
+**Orden de preferencia de las fuentes** (decidido por Alberto el 2026-12-15):
+1. **España: BEDCA (AESAN).** Aún no incluida: sus condiciones exigen
+   autorización expresa de AESAN/BEDCA para cualquier uso electrónico que no
+   sea personal, educativo o no comercial, y obligan a citar "AESAN/BEDCA Base
+   de Datos Española de Composición de Alimentos v1.0 (2010)". Pendiente de
+   pedir esa autorización (bedca.adm@gmail.com).
+2. **Reino Unido: CoFID 2021** (McCance and Widdowson's Composition of Foods
+   Integrated Dataset), Open Government Licence v3.0: se puede reutilizar con
+   atribución. Es la fuente principal de los genéricos incluidos; cada uno
+   lleva su código de CoFID.
+3. **EE. UU.: USDA FoodData Central, SR Legacy** (dominio público), solo como
+   tercera opción, donde CoFID no tiene el alimento o le falta la fibra.
+
+**Mismo criterio que las etiquetas de la UE** (Reglamento 1169/2011, anexo
+XIV), para que genéricos y envasados escaneados sumen igual:
+- Carbohidratos en peso y **sin fibra**. CoFID los da como equivalentes de
+  monosacáridos: se pasan a peso dividiendo el almidón entre 1,10 y los
+  disacáridos entre 1,05. USDA incluye la fibra en los carbohidratos: se resta.
+- Energía = 4 kcal/g proteína + 4 kcal/g carbohidratos + 9 kcal/g grasa +
+  2 kcal/g fibra + 7 kcal/g alcohol. Por eso las kcal de verduras y legumbres
+  salen algo por encima de las de CoFID, que no cuenta la fibra.
+- Excepciones documentadas en el código: cerveza (USDA, kcal del alcohol) y
+  zumo de limón (sus carbohidratos son sobre todo ácido cítrico).
+
+Los datos de `src/sources/genericFoods.ts` se generan de la hoja oficial de
+CoFID (tabla 1.3, Proximates); un test comprueba que las kcal de cada alimento
+de CoFID salen de sus macros con esos factores.
 
 ## Fuentes
 
@@ -132,3 +155,6 @@ moluscos. La alergia al pescado existe y suele ser persistente en adultos.
 - Frankenfield D, Roth-Yousey L, Compher C. *Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review.* J Am Diet Assoc 2005. https://pubmed.ncbi.nlm.nih.gov/15883556/
 - USDA FoodData Central (SR Legacy). https://fdc.nal.usda.gov/
 - Reglamento (UE) 1169/2011. https://eur-lex.europa.eu/eli/reg/2011/1169/2011-12-12/eng
+- Public Health England / OHID. *McCance and Widdowson's The Composition of Foods Integrated Dataset 2021.* Open Government Licence v3.0. https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+- AESAN/BEDCA. *Base de Datos Española de Composición de Alimentos v1.0 (2010)* y condiciones de uso. https://www.bedca.net/bdpub/UsoBD.pdf
+- Reglamento (UE) 1169/2011, anexo XIV (factores de conversión para el valor energético).

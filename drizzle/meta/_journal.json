@@ -15,6 +15,20 @@
       "when": 1797330696702,
       "tag": "0001_v0_1",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797338684211,
+      "tag": "0002_v0_2",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797341207715,
+      "tag": "0003_v0_2_scale",
+      "breakpoints": true
     }
   ]
 }

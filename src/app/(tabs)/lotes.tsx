@@ -1,19 +1,24 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { FreezeBadge } from '../../components/FreezeBadge';
 import { Screen } from '../../components/Screen';
 import { useDbQuery } from '../../db/useDbQuery';
 import { formatNumber } from '../../domain/common/numbers';
 import { per100gCooked, rounded } from '../../domain/nutrition/batch';
 import { t } from '../../i18n';
 import { listActiveBatches, type BatchWithLeft } from '../../repositories/batches';
+import { listRecipes, type RecipeSummary } from '../../repositories/recipes';
 import { leftLabel } from '../../components/batchLabels';
+import { useBatchDraft, useRecipeDraft } from '../../store/batchDraft';
 import { radius, spacing, useTheme } from '../../theme/theme';
 
 export default function Batches() {
     const batches = useDbQuery(listActiveBatches);
+    const recipes = useDbQuery(listRecipes);
     return (
         <Screen>
             <AppText variant="title">{t('batches.title')}</AppText>
@@ -24,8 +29,62 @@ export default function Batches() {
             ) : (
                 batches.map((b) => <BatchCard key={b.id} batch={b} />)
             )}
-            <Button label={t('batches.new')} onPress={() => router.push('/lote-nuevo')} />
+            <Button
+                label={t('batches.new')}
+                onPress={() => {
+                    if (useBatchDraft.getState().recipeId) useBatchDraft.getState().reset();
+                    router.push('/lote-nuevo');
+                }}
+            />
+
+            <AppText variant="title" style={{ marginTop: spacing.m }}>
+                {t('recipes.title')}
+            </AppText>
+            {recipes.length === 0 ? (
+                <Card>
+                    <AppText secondary>{t('recipes.empty')}</AppText>
+                </Card>
+            ) : (
+                recipes.map((r) => <RecipeCard key={r.id} recipe={r} />)
+            )}
+            <Button
+                label={t('recipes.new')}
+                kind="quiet"
+                onPress={() => {
+                    // An unsaved new recipe is picked up again; one being edited is not a new one.
+                    if (useRecipeDraft.getState().id) useRecipeDraft.getState().reset();
+                    router.push('/receta-editar');
+                }}
+            />
         </Screen>
+    );
+}
+
+function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
+    const { colors } = useTheme();
+    const detail = recipe.lastCookedOn ? t('recipes.lastCooked', { date: recipe.lastCookedOn.split('-').reverse().join('/') }) : t('recipes.ingredients', { n: recipe.ingredientCount });
+    return (
+        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/receta/[id]', params: { id: recipe.id } })} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+            <Card style={{ flexDirection: 'row', gap: spacing.m, alignItems: 'center' }}>
+                {recipe.photoUri ? (
+                    <Image source={{ uri: recipe.photoUri }} accessibilityIgnoresInvertColors style={{ width: 64, height: 64, borderRadius: radius.m, backgroundColor: colors.line }} />
+                ) : (
+                    <View style={{ width: 64, height: 64, borderRadius: radius.m, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                        <Ionicons name="restaurant-outline" size={26} color={colors.primaryText} />
+                    </View>
+                )}
+                <View style={{ flex: 1, gap: 4 }}>
+                    <AppText variant="heading" numberOfLines={2}>
+                        {recipe.name}
+                    </AppText>
+                    <AppText variant="caption" secondary>
+                        {detail}
+                    </AppText>
+                    <FreezeBadge freezes={recipe.freezes} />
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+            </Card>
+        </Pressable>
     );
 }
 

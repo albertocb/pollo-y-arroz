@@ -1,0 +1,92 @@
+/**
+ * Open Food Facts: a free, crowd-sourced database of packaged food
+ * (https://world.openfoodfacts.org). Its data is under the Open Database
+ * Licence (ODbL): the app shows where the values come from, keeps only the
+ * products the user scans, and never bundles or closes its database.
+ *
+ * Only the barcode leaves the phone, and only when the user scans or types it.
+ */
+
+export const OFF_SOURCE = 'Open Food Facts';
+
+/** OFF asks every app to name itself, so a broken client can be contacted. */
+export const OFF_USER_AGENT = 'PolloYArroz/0.2 (Android; https://github.com/albertocb/pollo-y-arroz)';
+
+const FIELDS = 'code,product_name,product_name_es,generic_name_es,brands,nutriments';
+
+export function productUrl(code: string): string {
+    return `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`;
+}
+
+/** What a scanned product gives: name, brand and nutrients per 100 g, each missing value as null. */
+export type OffProduct = {
+    barcode: string;
+    name: string;
+    brand: string | null;
+    kcal: number | null;
+    protein: number | null;
+    carbs: number | null;
+    fat: number | null;
+    fiber: number | null;
+};
+
+const KJ_PER_KCAL = 4.184;
+
+function number(value: unknown): number | null {
+    const n = typeof value === 'string' ? Number(value.replace(',', '.')) : value;
+    return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+function text(value: unknown): string | null {
+    return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+/**
+ * Reads OFF's answer for one barcode. Returns null when OFF does not know
+ * the product. Values are per 100 g as sold; energy in kJ only is converted.
+ */
+export function parseProduct(code: string, body: unknown): OffProduct | null {
+    if (!body || typeof body !== 'object') return null;
+    const { status, product } = body as { status?: unknown; product?: Record<string, unknown> };
+    if (status !== 1 || !product || typeof product !== 'object') return null;
+    const n = (product.nutriments ?? {}) as Record<string, unknown>;
+    // OFF keeps `energy_100g` in kJ whatever unit the label used.
+    const kj = number(n['energy-kj_100g']) ?? number(n['energy_100g']);
+    const kcal = number(n['energy-kcal_100g']) ?? (kj != null ? Math.round(kj / KJ_PER_KCAL) : null);
+    const brand = text(product.brands)?.split(',')[0].trim() ?? null;
+    const name = text(product.product_name_es) ?? text(product.product_name) ?? text(product.generic_name_es) ?? '';
+    return {
+        barcode: code,
+        name,
+        brand,
+        kcal,
+        protein: number(n['proteins_100g']),
+        carbs: number(n['carbohydrates_100g']),
+        fat: number(n['fat_100g']),
+        fiber: number(n['fiber_100g']),
+    };
+}
+
+/** True when OFF has the four values the app needs; otherwise the user fills the gaps from the label. */
+export function isComplete(p: OffProduct): boolean {
+    return !!p.name && p.kcal != null && p.protein != null && p.carbs != null && p.fat != null;
+}
+
+export type Lookup = { kind: 'found'; product: OffProduct } | { kind: 'not_found' } | { kind: 'offline' };
+
+/** Asks OFF for one barcode. Network trouble is `offline`, so the user can still type the label. */
+export async function lookupBarcode(code: string, fetchImpl: typeof fetch = fetch, timeoutMs = 8000): Promise<Lookup> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetchImpl(productUrl(code), { headers: { 'User-Agent': OFF_USER_AGENT, Accept: 'application/json' }, signal: controller.signal });
+        if (response.status === 404) return { kind: 'not_found' };
+        if (!response.ok) return { kind: 'offline' };
+        const product = parseProduct(code, await response.json());
+        return product ? { kind: 'found', product } : { kind: 'not_found' };
+    } catch {
+        return { kind: 'offline' };
+    } finally {
+        clearTimeout(timer);
+    }
+}

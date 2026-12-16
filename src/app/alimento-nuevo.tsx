@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -9,24 +9,58 @@ import { Field } from '../components/Field';
 import { Header } from '../components/Header';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
-import { parseDecimal } from '../domain/common/numbers';
+import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { t } from '../i18n';
 import { createFood, getFood } from '../repositories/foods';
 import type { FoodState } from '../sources/genericFoods';
-import { useBatchDraft } from '../store/batchDraft';
+import { isComplete, lookupBarcode, OFF_SOURCE, type Lookup } from '../sources/openFoodFacts';
+import { addToDraft, type FoodTarget } from '../store/batchDraft';
 import { spacing, useTheme } from '../theme/theme';
 
-/** A food from its label, per 100 g. `for=batch` adds it to the batch being written instead of logging it. */
+type Values = { kcal: string; protein: string; carbs: string; fat: string; fiber: string };
+const EMPTY: Values = { kcal: '', protein: '', carbs: '', fat: '', fiber: '' };
+const show = (n: number | null) => (n == null ? '' : formatNumber(n, n % 1 ? 1 : 0).replace('.', ''));
+
+/**
+ * A food per 100 g, typed from its label or filled from Open Food Facts when
+ * it comes from a scanned barcode. `for` says where it goes next: logging it,
+ * or the batch or recipe being written.
+ */
 export default function NewFood() {
-    const params = useLocalSearchParams<{ name?: string; for?: string }>();
+    const params = useLocalSearchParams<{ name?: string; for?: FoodTarget; barcode?: string }>();
+    const target: FoodTarget = params.for ?? 'log';
+    const barcode = params.barcode ?? null;
     const { colors } = useTheme();
-    const addIngredient = useBatchDraft((s) => s.addIngredient);
     const [name, setName] = useState(params.name ?? '');
-    const [state, setState] = useState<FoodState>(params.for === 'batch' ? 'raw' : 'ready');
-    const [values, setValues] = useState({ kcal: '', protein: '', carbs: '', fat: '', fiber: '' });
+    const [brand, setBrand] = useState('');
+    const [state, setState] = useState<FoodState>(target === 'log' ? 'ready' : 'raw');
+    const [values, setValues] = useState<Values>(EMPTY);
+    const [lookup, setLookup] = useState<Lookup | 'loading' | null>(barcode ? 'loading' : null);
+    const [edited, setEdited] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const set = (key: keyof typeof values) => (text: string) => setValues((v) => ({ ...v, [key]: text }));
+    useEffect(() => {
+        if (!barcode) return;
+        let live = true;
+        lookupBarcode(barcode).then((result) => {
+            if (!live) return;
+            setLookup(result);
+            if (result.kind !== 'found') return;
+            const p = result.product;
+            setName(p.name);
+            setBrand(p.brand ?? '');
+            setValues({ kcal: show(p.kcal), protein: show(p.protein), carbs: show(p.carbs), fat: show(p.fat), fiber: show(p.fiber) });
+        });
+        return () => {
+            live = false;
+        };
+    }, [barcode]);
+
+    const set = (key: keyof Values) => (text: string) => {
+        setEdited(true);
+        setValues((v) => ({ ...v, [key]: text }));
+    };
+    const fromOff = lookup !== 'loading' && lookup?.kind === 'found';
 
     const save = () => {
         const kcal = parseDecimal(values.kcal);
@@ -36,22 +70,48 @@ export default function NewFood() {
         const fiber = values.fiber.trim() ? parseDecimal(values.fiber) : 0;
         if (!name.trim() || kcal == null || protein == null || carbs == null || fat == null || fiber == null) return setError(t('food.errorRequired'));
         if (protein + carbs + fat > 100) return setError(t('food.errorMacros'));
-        const id = createFood(db, { name, state, kcal, protein, carbs, fat, fiber });
-        if (params.for === 'batch') {
-            const food = getFood(db, id)!;
-            addIngredient({ foodId: id, name: food.name, state: food.state, kcal, protein, carbs, fat, fiber });
-            router.back();
-        } else {
-            router.replace({ pathname: '/registrar', params: { foodId: id } });
-        }
+        // Values the user corrected are theirs, not Open Food Facts'.
+        const source = fromOff && !edited ? OFF_SOURCE : undefined;
+        const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source });
+        if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id } });
+        const food = getFood(db, id)!;
+        addToDraft(target, { foodId: id, name: food.name, state: food.state, kcal, protein, carbs, fat, fiber });
+        router.back();
     };
 
+    let notice: string | null = null;
+    if (lookup && lookup !== 'loading') {
+        if (lookup.kind === 'found') notice = isComplete(lookup.product) ? t('scan.found') : t('scan.incomplete');
+        else if (lookup.kind === 'not_found') notice = t('scan.notFound');
+        else notice = t('scan.offline');
+    }
+
     return (
-        <Screen pushed footer={<Button label={t('food.save')} onPress={save} />}>
-            <Header title={t('food.newTitle')} />
+        <Screen pushed footer={<Button label={t('food.save')} disabled={lookup === 'loading'} onPress={save} />}>
+            <Header title={barcode ? t('scan.productTitle') : t('food.newTitle')} />
+            {barcode ? (
+                <Card style={{ gap: spacing.xs, backgroundColor: fromOff ? colors.onTargetSoft : colors.accentSoft, borderWidth: 0 }}>
+                    <AppText variant="label" secondary>
+                        {t('scan.code', { code: barcode })}
+                    </AppText>
+                    {lookup === 'loading' ? (
+                        <View style={{ flexDirection: 'row', gap: spacing.s, alignItems: 'center' }}>
+                            <ActivityIndicator color={colors.primary} />
+                            <AppText>{t('scan.looking')}</AppText>
+                        </View>
+                    ) : (
+                        <AppText>{notice}</AppText>
+                    )}
+                </Card>
+            ) : null}
             <View style={{ flexDirection: 'row' }}>
-                <Field label={t('food.name')} value={name} onChangeText={setName} autoFocus={!name} />
+                <Field label={t('food.name')} value={name} onChangeText={setName} autoFocus={!name && !barcode} />
             </View>
+            {barcode ? (
+                <View style={{ flexDirection: 'row' }}>
+                    <Field label={t('food.brand')} value={brand} onChangeText={setBrand} />
+                </View>
+            ) : null}
             <View style={{ gap: spacing.xs }}>
                 <AppText variant="label" secondary>
                     {t('food.state')}
@@ -61,12 +121,17 @@ export default function NewFood() {
                     value={state}
                     onChange={setState}
                 />
+                {barcode ? (
+                    <AppText variant="caption" secondary>
+                        {t('scan.stateHint')}
+                    </AppText>
+                ) : null}
             </View>
             <Card style={{ gap: spacing.m }}>
                 <View>
                     <AppText variant="heading">{t('food.per100')}</AppText>
                     <AppText variant="caption" secondary>
-                        {t('food.labelHint')}
+                        {fromOff ? t('scan.checkLabel') : t('food.labelHint')}
                     </AppText>
                 </View>
                 <View style={{ flexDirection: 'row', gap: spacing.m }}>
@@ -81,6 +146,11 @@ export default function NewFood() {
                     <Field label={t('food.fiber')} suffix="g" numeric value={values.fiber} onChangeText={set('fiber')} />
                     <View style={{ flex: 1 }} />
                 </View>
+                {fromOff ? (
+                    <AppText variant="caption" secondary>
+                        {t('scan.attribution')}
+                    </AppText>
+                ) : null}
             </Card>
             {error ? <AppText style={{ color: colors.overText }}>{error}</AppText> : null}
         </Screen>

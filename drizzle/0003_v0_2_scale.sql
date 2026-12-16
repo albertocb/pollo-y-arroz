@@ -1,0 +1,1 @@
+ALTER TABLE `batches` ADD `recipe_scale` real DEFAULT 1 NOT NULL;
