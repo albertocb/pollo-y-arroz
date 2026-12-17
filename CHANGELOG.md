@@ -2,7 +2,15 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar
+## v0.3.0 — 2026-12-17
+
+### Mantenimiento con tus datos reales
+
+- Cada lunes el mantenimiento estimado se ajusta con lo que comes y tu peso
+  en tendencia de las últimas semanas, con un cambio máximo por semana; la
+  fórmula solo arranca.
+- Marcar un día como incompleto para que no cuente en el cálculo. Los días
+  sin registros o muy por debajo del gasto tampoco cuentan.
 
 ### Patrones de comidas
 
@@ -13,6 +21,13 @@ Formato: una sección por versión publicada, la más reciente arriba.
   se apunta sin confirmar.
 - Vista de la semana con un punto por comida y día.
 - Avisos opcionales si una comida del patrón sigue sin apuntar.
+- Aviso en Hoy de las comidas del patrón sin cerrar de días anteriores, con
+  acceso directo para confirmarlas o marcarlas como no hechas. No bloquea nada.
+
+### Tema
+
+- La app abre con su tema claro aunque el móvil esté en oscuro. En Perfil ›
+  Apariencia: claro, oscuro o como el móvil.
 
 ## v0.2.0 — 2026-12-16
 
