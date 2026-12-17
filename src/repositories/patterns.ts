@@ -1,26 +1,33 @@
 import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import { batches, foods, logEntries, patternItems, patternSlots, skippedSlots } from '../db/schema';
-import { addDays } from '../domain/common/dates';
+import { addDays, localDate } from '../domain/common/dates';
 import { portionByWeight, scale, type Nutrients } from '../domain/nutrition/batch';
 import { MEALS, type Meal } from '../domain/nutrition/meals';
-import { dayKind, DAY_KINDS, parseTime, resolveSource, slotState, weekOf, withDefaults, type DayKind, type Slot, type SlotState } from '../domain/patterns/patterns';
+import { countsOn, dayKind, DAY_KINDS, parseTime, resolveSource, slotState, UNCLOSED_DAYS, unclosedDays, weekOf, withDefaults, type DayKind, type Slot, type SlotState } from '../domain/patterns/patterns';
 import { listActiveBatches } from './batches';
 import { logBatchPortion, logFood } from './log';
 import type { Db } from './types';
 
 export type PatternItem = typeof patternItems.$inferSelect;
-export type PatternSlot = Slot & { items: PatternItem[] };
+export type PatternSlot = Slot & { items: PatternItem[]; since: string | null };
 
 /** The slots of a pattern in the order of the day, each with what it usually holds. */
 export function getPattern(db: Db, kind: DayKind): PatternSlot[] {
     const saved = db.select().from(patternSlots).where(eq(patternSlots.kind, kind)).all();
     const items = db.select().from(patternItems).where(eq(patternItems.kind, kind)).orderBy(asc(patternItems.id)).all();
     const byMeal = Object.fromEntries(saved.map((s) => [s.meal, { meal: s.meal, time: s.time, label: s.label, enabled: s.enabled }]));
-    return withDefaults(byMeal).map((slot) => ({ ...slot, items: items.filter((i) => i.meal === slot.meal) }));
+    return withDefaults(byMeal).map((slot) => {
+        const own = items.filter((i) => i.meal === slot.meal);
+        const dates = own.map((i) => i.since).filter((d): d is string => d != null);
+        return { ...slot, items: own, since: dates.length ? dates.sort()[0] : null };
+    });
 }
 
 /** A slot is in the pattern when it is on and has foods to suggest. */
 export const inPattern = (slot: PatternSlot) => slot.enabled && slot.items.length > 0;
+
+/** Whether the slot is expected on `date` (in the pattern, and the pattern existed by then). */
+const expectedOn = (slot: PatternSlot, date: string) => countsOn(date, { inPattern: inPattern(slot), since: slot.since });
 
 export function saveSlot(db: Db, kind: DayKind, slot: Slot): void {
     const time = parseTime(slot.time);
@@ -42,7 +49,7 @@ export function setPatternItemGrams(db: Db, id: number, grams: number): void {
 }
 
 /** Makes what was logged for `meal` on `date` the usual content of that slot in the pattern of `kind`. */
-export function saveMealAsPattern(db: Db, date: string, meal: Meal, kind: DayKind = dayKind(date)): number {
+export function saveMealAsPattern(db: Db, date: string, meal: Meal, kind: DayKind = dayKind(date), today: string = localDate()): number {
     const entries = db
         .select({ foodId: logEntries.foodId, batchId: logEntries.batchId, recipeId: batches.recipeId, name: logEntries.name, grams: logEntries.grams })
         .from(logEntries)
@@ -56,15 +63,15 @@ export function saveMealAsPattern(db: Db, date: string, meal: Meal, kind: DayKin
         tx.delete(patternItems)
             .where(and(eq(patternItems.kind, kind), eq(patternItems.meal, meal)))
             .run();
-        if (entries.length > 0) tx.insert(patternItems).values(entries.map((e) => ({ kind, meal, ...e }))).run();
+        if (entries.length > 0) tx.insert(patternItems).values(entries.map((e) => ({ kind, meal, ...e, since: today }))).run();
     });
     return entries.length;
 }
 
 /** Makes the whole day the pattern of its kind (or of `kind`): meals with nothing logged are emptied. */
-export function saveDayAsPattern(db: Db, date: string, kind: DayKind = dayKind(date)): void {
+export function saveDayAsPattern(db: Db, date: string, kind: DayKind = dayKind(date), today: string = localDate()): void {
     db.transaction((tx) => {
-        for (const meal of MEALS) saveMealAsPattern(tx as unknown as Db, date, meal, kind);
+        for (const meal of MEALS) saveMealAsPattern(tx as unknown as Db, date, meal, kind, today);
     });
 }
 
@@ -179,7 +186,7 @@ export function weekStates(db: Db, date: string): Week {
         meal,
         states: days.map((d) => {
             const slot = patterns[dayKind(d)].find((s) => s.meal === meal)!;
-            return slotState({ inPattern: inPattern(slot), logged: logged.has(`${d}|${meal}`), skipped: skipped.has(`${d}|${meal}`) });
+            return slotState({ inPattern: expectedOn(slot, d), logged: logged.has(`${d}|${meal}`), skipped: skipped.has(`${d}|${meal}`) });
         }),
     }));
     // A meal that is never in a pattern nor logged this week takes no room.
@@ -195,4 +202,20 @@ export function reminderInputs(db: Db, today: string, days: number): { slots: Re
 /** Whether any pattern has something to suggest. */
 export function hasAnyPattern(db: Db): boolean {
     return db.select({ id: patternItems.id }).from(patternItems).where(inArray(patternItems.kind, DAY_KINDS)).limit(1).all().length > 0;
+}
+
+/**
+ * Days before today, in the last week, with meals of the pattern still open:
+ * not confirmed and not marked as not had. Newest first.
+ */
+export function unclosedMeals(db: Db, today: string, days = UNCLOSED_DAYS): { date: string; meals: Meal[] }[] {
+    const from = addDays(today, -days);
+    const yesterday = addDays(today, -1);
+    const done = doneSlots(db, from, yesterday);
+    const patterns: Record<DayKind, PatternSlot[]> = { weekday: getPattern(db, 'weekday'), weekend: getPattern(db, 'weekend') };
+    const open = [];
+    for (let date = from; date <= yesterday; date = addDays(date, 1)) {
+        for (const slot of patterns[dayKind(date)]) if (expectedOn(slot, date) && !done.has(`${date}|${slot.meal}`)) open.push({ date, meal: slot.meal });
+    }
+    return unclosedDays(open);
 }

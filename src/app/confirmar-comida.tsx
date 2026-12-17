@@ -17,7 +17,7 @@ import { add, ZERO, type Nutrients } from '../domain/nutrition/batch';
 import { MEALS, type Meal } from '../domain/nutrition/meals';
 import { dayKind } from '../domain/patterns/patterns';
 import { t } from '../i18n';
-import { confirmMeal, getPattern, suggestMeal, type DraftLine } from '../repositories/patterns';
+import { confirmMeal, getPattern, setSkipped, suggestMeal, type DraftLine } from '../repositories/patterns';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 type Line = DraftLine & { typed: string; removed: boolean };
@@ -96,6 +96,14 @@ export default function ConfirmMeal() {
                     </Card>
                 </>
             )}
+            <Button
+                label={t('confirm.skip')}
+                kind="quiet"
+                onPress={() => {
+                    setSkipped(db, date, meal, true);
+                    router.back();
+                }}
+            />
             {date === localDate() ? <Button label={t('confirm.addOther')} kind="quiet" onPress={() => router.navigate('/anadir')} /> : null}
             {chosen.length > 0 ? <NutrientsCard title={t('confirm.adds')} n={total} /> : null}
         </Screen>

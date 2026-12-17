@@ -126,3 +126,25 @@ export function resolveSource(item: PatternSource, active: ActiveBatch[]): { foo
     const sibling = active.find((b) => b.recipeId === item.recipeId && b.leftGrams > 0);
     return sibling ? { batchId: sibling.id } : null;
 }
+
+/** Whether a slot counts on `date`: it is in the pattern and the pattern already existed that day. */
+export function countsOn(date: string, slot: { inPattern: boolean; since: string | null }): boolean {
+    return slot.inPattern && (slot.since == null || date >= slot.since);
+}
+
+export type Unclosed = { date: string; meal: Meal };
+
+/**
+ * The days before today with meals of the pattern left open (neither
+ * confirmed nor marked as not had), newest first. Only a reminder: nothing
+ * is blocked, because a number typed just to get past a block is worse than
+ * a gap the maintenance estimate can leave out.
+ */
+export function unclosedDays(open: Unclosed[]): { date: string; meals: Meal[] }[] {
+    const byDate = new Map<string, Meal[]>();
+    for (const o of open) byDate.set(o.date, [...(byDate.get(o.date) ?? []), o.meal]);
+    return [...byDate.entries()].sort(([a], [b]) => (a < b ? 1 : -1)).map(([date, meals]) => ({ date, meals }));
+}
+
+/** How many days back open meals are looked for. */
+export const UNCLOSED_DAYS = 7;

@@ -6,6 +6,7 @@ import m0001 from './0001_v0_1.sql';
 import m0002 from './0002_v0_2.sql';
 import m0003 from './0003_v0_2_scale.sql';
 import m0004 from './0004_patterns.sql';
+import m0005 from './0005_patterns_since.sql';
 
   export default {
     journal,
@@ -14,7 +15,8 @@ import m0004 from './0004_patterns.sql';
 m0001,
 m0002,
 m0003,
-m0004
+m0004,
+m0005
     }
   }
   

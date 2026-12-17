@@ -10,13 +10,13 @@ import { Screen } from '../../components/Screen';
 import { WeekCard } from '../../components/WeekCard';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
-import { localDate } from '../../domain/common/dates';
+import { addDays, localDate } from '../../domain/common/dates';
 import { formatNumber } from '../../domain/common/numbers';
 import { MEALS } from '../../domain/nutrition/meals';
 import { dayKind } from '../../domain/patterns/patterns';
 import { t } from '../../i18n';
 import { deleteEntry, entriesForDate, totalOf, type LogEntry } from '../../repositories/log';
-import { doneSlots, getPattern, inPattern, saveDayAsPattern, setSkipped, weekStates, type PatternSlot } from '../../repositories/patterns';
+import { doneSlots, getPattern, inPattern, saveDayAsPattern, setSkipped, unclosedMeals, weekStates, type PatternSlot } from '../../repositories/patterns';
 import { currentTargets } from '../../repositories/targets';
 import { spacing, useTheme } from '../../theme/theme';
 
@@ -32,6 +32,7 @@ export default function Today() {
     const done = useDbQuery((d) => doneSlots(d, today, today));
     const pending = useDbQuery((d) => getPattern(d, kind)).filter((slot) => inPattern(slot) && !done.has(`${today}|${slot.meal}`));
     const week = useDbQuery((d) => weekStates(d, today));
+    const unclosed = useDbQuery((d) => unclosedMeals(d, today));
     const kindName = t(`pattern.kind.${kind}`).toLowerCase();
 
     const confirmSaveDay = () =>
@@ -72,6 +73,8 @@ export default function Today() {
                     <Button label={t('today.setup.action')} kind="quiet" onPress={() => router.navigate('/perfil')} style={{ borderColor: colors.onFill, marginTop: spacing.s }} />
                 </Card>
             )}
+
+            {unclosed.length > 0 ? <UnclosedBanner days={unclosed} today={today} /> : null}
 
             {pending.map((slot) => (
                 <PendingSlot key={slot.meal} slot={slot} today={today} />
@@ -168,6 +171,26 @@ function PendingSlot({ slot, today }: { slot: PatternSlot; today: string }) {
                 <Button label={t('today.pattern.confirm')} style={{ flex: 1 }} onPress={() => router.push({ pathname: '/confirmar-comida', params: { date: today, meal: slot.meal } })} />
                 <Button label={t('today.pattern.skip')} kind="quiet" onPress={() => setSkipped(db, today, slot.meal, true)} />
             </View>
+        </Card>
+    );
+}
+
+/** Meals of past days left open: a nudge with a way straight to them, never a block. */
+function UnclosedBanner({ days, today }: { days: { date: string; meals: string[] }[]; today: string }) {
+    const { colors } = useTheme();
+    const [first, ...rest] = days;
+    const [y, m, d] = first.date.split('-').map(Number);
+    const when = first.date === addDays(today, -1) ? t('unclosed.yesterday') : t('unclosed.day', { day: new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long' }) });
+    const n = first.meals.length;
+    const others = rest.reduce((sum, day) => sum + day.meals.length, 0);
+    return (
+        <Card style={{ gap: spacing.s, backgroundColor: colors.accentSoft, borderWidth: 0 }}>
+            <AppText variant="heading" style={{ color: colors.accentText }}>
+                {n === 1 ? t('unclosed.one', { when }) : t('unclosed.many', { n, when })}
+            </AppText>
+            <AppText variant="caption">{t('unclosed.body')}</AppText>
+            {others > 0 ? <AppText variant="caption">{t('unclosed.more', { n: others })}</AppText> : null}
+            <Button label={t('unclosed.action')} kind="quiet" style={{ borderColor: colors.accentFill }} onPress={() => router.push({ pathname: '/confirmar-comida', params: { date: first.date, meal: first.meals[0] } })} />
         </Card>
     );
 }

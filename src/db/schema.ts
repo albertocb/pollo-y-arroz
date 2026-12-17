@@ -159,6 +159,8 @@ export const patternItems = sqliteTable(
         recipeId: integer('recipe_id').references(() => recipes.id, { onDelete: 'set null' }),
         name: text('name').notNull(),
         grams: real('grams').notNull(),
+        /** The day it was saved: earlier days are not counted as missing this meal. */
+        since: text('since'), // YYYY-MM-DD
     },
     (t) => [index('pattern_items_kind_meal_idx').on(t.kind, t.meal)],
 );

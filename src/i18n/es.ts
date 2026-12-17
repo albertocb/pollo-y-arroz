@@ -271,4 +271,12 @@ export const es: Messages = {
     'confirm.adds': 'Esto suma',
     'confirm.remove': 'Quitar {name}',
     'confirm.restore': 'Volver a poner {name}',
+    'unclosed.one': 'Tienes 1 comida sin cerrar {when}',
+    'unclosed.many': 'Tienes {n} comidas sin cerrar {when}',
+    'unclosed.yesterday': 'de ayer',
+    'unclosed.day': 'del {day}',
+    'unclosed.more': 'Y otros días de esta semana: {n}.',
+    'unclosed.body': 'Confírmalas o márcalas como no hechas. Un día a medias no entra en el cálculo del mantenimiento, pero es mejor cerrarlo que dejarlo en el aire.',
+    'unclosed.action': 'Cerrar ahora',
+    'confirm.skip': 'No la hice',
 };

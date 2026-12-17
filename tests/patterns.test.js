@@ -86,7 +86,7 @@ test('a logged day becomes the pattern, and suggesting it logs nothing', async (
   const egg = byKey(db, 'egg_raw');
   logFood(db, { date: '2026-12-14', meal: 'breakfast', foodId: oats.id, grams: 80 });
   logFood(db, { date: '2026-12-14', meal: 'breakfast', foodId: egg.id, grams: 120 });
-  R.saveDayAsPattern(db, '2026-12-14');
+  R.saveDayAsPattern(db, '2026-12-14', undefined, '2026-12-14');
 
   const weekday = R.getPattern(db, 'weekday');
   const breakfast = weekday.find((s) => s.meal === 'breakfast');
@@ -111,7 +111,7 @@ test('the week shows pending, logged, skipped and meals out of the pattern', asy
   const db = await freshDb();
   const banana = byKey(db, 'banana');
   logFood(db, { date: '2026-12-14', meal: 'snack', foodId: banana.id, grams: 120 });
-  R.saveMealAsPattern(db, '2026-12-14', 'snack');
+  R.saveMealAsPattern(db, '2026-12-14', 'snack', undefined, '2026-12-14');
   R.setSkipped(db, '2026-12-15', 'snack', true);
   logFood(db, { date: '2026-12-16', meal: 'dinner', foodId: banana.id, grams: 100 });
 
@@ -136,7 +136,7 @@ test('a batch in the pattern moves on to the next batch of its recipe', async ()
   const recipeId = createRecipe(db, { name: 'Pollo con arroz', ingredients: [{ foodId: rice.id, rawGrams: 500 }] });
   const first = createBatch(db, { name: 'Pollo con arroz', cookedGrams: 1500, cookedOn: '2026-12-13', recipeId, ingredients: [{ foodId: rice.id, rawGrams: 500 }] });
   logBatchPortion(db, { date: '2026-12-14', meal: 'lunch', batchId: first, grams: 400 });
-  R.saveMealAsPattern(db, '2026-12-14', 'lunch');
+  R.saveMealAsPattern(db, '2026-12-14', 'lunch', undefined, '2026-12-14');
   assert.deepEqual(R.suggestMeal(db, '2026-12-15', 'lunch')[0].source, { batchId: first });
 
   finishBatch(db, first);
@@ -153,4 +153,32 @@ test('slot times and names are saved; bad times are refused', async () => {
   const snack = R.getPattern(db, 'weekday').find((s) => s.meal === 'snack');
   assert.deepEqual([snack.time, snack.label, snack.enabled], ['13:00', 'Batido post-entreno', false]);
   assert.throws(() => R.saveSlot(db, 'weekday', { meal: 'lunch', time: '25:00', label: null, enabled: true }));
+});
+
+test('open meals of past days are listed newest first, never before the pattern existed', async () => {
+  const db = await freshDb();
+  const banana = byKey(db, 'banana');
+  const oats = byKey(db, 'oats');
+  // Saved on Tuesday the 15th from Monday's log: Monday does not count as missing.
+  logFood(db, { date: '2026-12-14', meal: 'breakfast', foodId: oats.id, grams: 80 });
+  logFood(db, { date: '2026-12-14', meal: 'snack', foodId: banana.id, grams: 120 });
+  R.saveDayAsPattern(db, '2026-12-14', undefined, '2026-12-15');
+  logFood(db, { date: '2026-12-15', meal: 'breakfast', foodId: oats.id, grams: 80 });
+  R.setSkipped(db, '2026-12-15', 'snack', true);
+  logFood(db, { date: '2026-12-16', meal: 'breakfast', foodId: oats.id, grams: 80 });
+
+  assert.deepEqual(R.unclosedMeals(db, '2026-12-18'), [{ date: '2026-12-17', meals: ['breakfast', 'snack'] }, { date: '2026-12-16', meals: ['snack'] }]);
+  // Today is not "open" yet, and the week shows Monday as before the pattern.
+  assert.deepEqual(R.unclosedMeals(db, '2026-12-16'), []);
+  const week = R.weekStates(db, '2026-12-16');
+  assert.deepEqual(week.rows.find((r) => r.meal === 'snack').states.slice(0, 3), ['extra', 'skipped', 'pending']);
+  R.confirmMeal(db, '2026-12-16', 'snack', [{ source: { foodId: banana.id }, grams: 100 }]);
+  assert.deepEqual(R.unclosedMeals(db, '2026-12-18'), [{ date: '2026-12-17', meals: ['breakfast', 'snack'] }]);
+});
+
+test('open meals are grouped by day', () => {
+  assert.deepEqual(P.unclosedDays([{ date: '2026-12-14', meal: 'lunch' }, { date: '2026-12-16', meal: 'dinner' }, { date: '2026-12-14', meal: 'dinner' }]), [
+    { date: '2026-12-16', meals: ['dinner'] },
+    { date: '2026-12-14', meals: ['lunch', 'dinner'] },
+  ]);
 });

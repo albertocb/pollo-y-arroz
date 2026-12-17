@@ -269,6 +269,14 @@ export const en = {
     'confirm.adds': 'This adds',
     'confirm.remove': 'Remove {name}',
     'confirm.restore': 'Put back {name}',
+    'unclosed.one': 'You have 1 meal left open {when}',
+    'unclosed.many': 'You have {n} meals left open {when}',
+    'unclosed.yesterday': 'from yesterday',
+    'unclosed.day': 'from {day}',
+    'unclosed.more': 'And other days this week: {n}.',
+    'unclosed.body': 'Confirm them or mark them as not had. A half-logged day is left out of the maintenance estimate, but closing it is better than leaving it open.',
+    'unclosed.action': 'Close now',
+    'confirm.skip': 'I did not have it',
 };
 
 export type MessageKey = keyof typeof en;
