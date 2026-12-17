@@ -7,7 +7,7 @@ import type { Db } from './types';
 export type Freezes = (typeof FREEZES)[number];
 export type Recipe = typeof recipes.$inferSelect;
 export type RecipeInput = { name: string; notes?: string | null; photoUri?: string | null; freezes?: Freezes | null; ingredients: { foodId: number; rawGrams: number }[] };
-export type RecipeIngredient = { foodId: number; name: string; state: FoodState; rawGrams: number; kcal: number; protein: number; carbs: number; fat: number; fiber: number };
+export type RecipeIngredient = { foodId: number; name: string; state: FoodState; rawGrams: number; kcal: number; protein: number; carbs: number; fat: number; fiber: number; fiberKnown: boolean };
 export type LastBatch = { id: number; cookedOn: string; cookedGrams: number; portions: number | null; total: Nutrients };
 export type RecipeDetail = Recipe & { ingredients: RecipeIngredient[]; total: Nutrients; lastBatch: LastBatch | null; timesCooked: number };
 export type RecipeSummary = Recipe & { ingredientCount: number; timesCooked: number; lastCookedOn: string | null };
@@ -70,7 +70,7 @@ export function getRecipe(db: Db, id: number): RecipeDetail | undefined {
     const recipe = db.select().from(recipes).where(eq(recipes.id, id)).get();
     if (!recipe) return undefined;
     const ingredients = db
-        .select({ foodId: recipeIngredients.foodId, name: foods.name, state: foods.state, rawGrams: recipeIngredients.rawGrams, kcal: foods.kcal, protein: foods.protein, carbs: foods.carbs, fat: foods.fat, fiber: foods.fiber })
+        .select({ foodId: recipeIngredients.foodId, name: foods.name, state: foods.state, rawGrams: recipeIngredients.rawGrams, kcal: foods.kcal, protein: foods.protein, carbs: foods.carbs, fat: foods.fat, fiber: foods.fiber, fiberKnown: foods.fiberKnown })
         .from(recipeIngredients)
         .innerJoin(foods, eq(foods.id, recipeIngredients.foodId))
         .where(eq(recipeIngredients.recipeId, id))

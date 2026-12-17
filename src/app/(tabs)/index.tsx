@@ -30,6 +30,7 @@ export default function Today() {
     const current = useDbQuery((d) => currentTargets(d, today));
     const entries = useDbQuery((d) => entriesForDate(d, today));
     const eaten = totalOf(entries);
+    const fiberGaps = entries.filter((e) => e.fiberPartial).length;
     const kind = dayKind(today);
     const done = useDbQuery((d) => doneSlots(d, today, today));
     const pending = useDbQuery((d) => getPattern(d, kind)).filter((slot) => inPattern(slot) && !done.has(`${today}|${slot.meal}`));
@@ -71,6 +72,17 @@ export default function Today() {
                         <MacroBar label={t('today.protein')} eaten={eaten.protein} target={current.targets.protein} color={colors.protein} track={colors.proteinTrack} />
                         <MacroBar label={t('today.carbs')} eaten={eaten.carbs} target={current.targets.carbs} color={colors.carbs} track={colors.carbsTrack} />
                         <MacroBar label={t('today.fat')} eaten={eaten.fat} target={current.targets.fat} color={colors.fat} track={colors.fatTrack} />
+                        <MacroBar
+                            label={t('today.fiber')}
+                            eaten={eaten.fiber}
+                            target={current.targets.fiber}
+                            color={colors.fiber}
+                            track={colors.fiberTrack}
+                            atLeast={eaten.fiberPartial}
+                        />
+                        <AppText variant="caption" secondary>
+                            {fiberGaps === 0 ? t('today.fiberHint') : fiberGaps === 1 ? t('today.fiberGapsOne') : t('today.fiberGaps', { n: fiberGaps })}
+                        </AppText>
                     </Card>
                 </>
             ) : (

@@ -35,6 +35,8 @@ export type Theme = {
         carbsTrack: string;
         fat: string;
         fatTrack: string;
+        fiber: string;
+        fiberTrack: string;
     };
 };
 
@@ -66,6 +68,9 @@ export const lightTheme: Theme = {
         carbsTrack: p.saffronSoft,
         fat: p.accentFill,
         fatTrack: p.line,
+        // A thin bar, so the dark olive is allowed here (strokes, not large fills).
+        fiber: p.oliveText,
+        fiberTrack: p.oliveSoft,
     },
 };
 
@@ -97,6 +102,8 @@ export const darkTheme: Theme = {
         carbsTrack: p.darkSaffronSoft,
         fat: p.accentFill,
         fatTrack: p.darkAccentSoft,
+        fiber: p.oliveSoft,
+        fiberTrack: p.darkLine,
     },
 };
 

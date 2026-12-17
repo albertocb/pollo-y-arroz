@@ -32,6 +32,8 @@ export type Targets = {
     protein: number;
     carbs: number;
     fat: number;
+    /** Minimum of fibre in g, a guide rather than a limit (EVIDENCIA §9). */
+    fiber: number;
     /** The target was raised to the resting expenditure (EVIDENCIA §7). */
     floored: boolean;
     rateOutsideBand: boolean;
@@ -50,6 +52,14 @@ export const CUT_PROTEIN_PER_KG = 2.2;
 /** Share of kcal from fat (Helms 2014: 15–30 %), with a floor in g/kg (Iraki 2019: 0.5–1.5). */
 export const FAT_SHARE = 0.25;
 export const FAT_MIN_PER_KG = 0.5;
+/** g of fibre per 1000 kcal eaten (IOM 2005), never below the adult adequate intake of 25 g/day (EFSA 2010). */
+export const FIBER_PER_1000_KCAL = 14;
+export const FIBER_MIN = 25;
+
+/** The day's fibre to aim for at least, for a kcal target (EVIDENCIA §9). */
+export function fiberTarget(kcal: number): number {
+    return Math.max(FIBER_MIN, Math.round((FIBER_PER_1000_KCAL * kcal) / 1000));
+}
 
 const round10 = (n: number) => Math.round(n / 10) * 10;
 
@@ -92,6 +102,7 @@ export function computeTargets(input: TargetInput): Targets {
         protein: Math.round(protein),
         carbs: Math.round(carbs),
         fat: Math.round(fat),
+        fiber: fiberTarget(round10(kcal)),
         floored,
         rateOutsideBand: isRateOutsideBand(phase, ratePctPerWeek),
     };

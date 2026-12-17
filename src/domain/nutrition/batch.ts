@@ -4,14 +4,23 @@
  * Water lost or gained while cooking does not matter.
  */
 
-/** Nutrients per 100 g. */
-export type Per100g = { kcal: number; protein: number; carbs: number; fat: number; fiber?: number };
+/** Nutrients per 100 g. Fibre without data (`fiber` null or `fiberKnown` false) counts as 0 and marks the result as partial. */
+export type Per100g = { kcal: number; protein: number; carbs: number; fat: number; fiber?: number | null; fiberKnown?: boolean };
 
-export type Nutrients = { kcal: number; protein: number; carbs: number; fat: number; fiber: number };
+/**
+ * Absolute nutrients. `fiberPartial` says some part had no fibre data, so
+ * `fiber` is only what is known: the real amount is higher.
+ */
+export type Nutrients = { kcal: number; protein: number; carbs: number; fat: number; fiber: number; fiberPartial: boolean };
 
 export type BatchIngredient = { rawGrams: number; per100g: Per100g };
 
-export const ZERO: Nutrients = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+export const ZERO: Nutrients = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, fiberPartial: false };
+
+/** True when the food's fibre is known (0 included); false when its label or source had none. */
+export function hasFiber(per100g: Per100g): boolean {
+    return per100g.fiber != null && per100g.fiberKnown !== false;
+}
 
 export function scale(per100g: Per100g, grams: number): Nutrients {
     if (!(grams >= 0)) throw new RangeError('grams must be zero or more');
@@ -22,6 +31,7 @@ export function scale(per100g: Per100g, grams: number): Nutrients {
         carbs: per100g.carbs * f,
         fat: per100g.fat * f,
         fiber: (per100g.fiber ?? 0) * f,
+        fiberPartial: !hasFiber(per100g),
     };
 }
 
@@ -32,6 +42,7 @@ export function add(a: Nutrients, b: Nutrients): Nutrients {
         carbs: a.carbs + b.carbs,
         fat: a.fat + b.fat,
         fiber: a.fiber + b.fiber,
+        fiberPartial: a.fiberPartial || b.fiberPartial,
     };
 }
 
@@ -51,6 +62,7 @@ export function portionByWeight(total: Nutrients, cookedBatchGrams: number, port
         carbs: total.carbs * share,
         fat: total.fat * share,
         fiber: total.fiber * share,
+        fiberPartial: total.fiberPartial,
     };
 }
 
@@ -68,6 +80,7 @@ export function rounded(n: Nutrients): Nutrients {
         carbs: Math.round(n.carbs),
         fat: Math.round(n.fat),
         fiber: Math.round(n.fiber),
+        fiberPartial: n.fiberPartial,
     };
 }
 

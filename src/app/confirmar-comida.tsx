@@ -22,7 +22,7 @@ import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 type Line = DraftLine & { typed: string; removed: boolean };
 
-const times = (n: Nutrients, k: number): Nutrients => ({ kcal: n.kcal * k, protein: n.protein * k, carbs: n.carbs * k, fat: n.fat * k, fiber: n.fiber * k });
+const times = (n: Nutrients, k: number): Nutrients => ({ kcal: n.kcal * k, protein: n.protein * k, carbs: n.carbs * k, fat: n.fat * k, fiber: n.fiber * k, fiberPartial: n.fiberPartial });
 
 /**
  * Goes through one meal of the pattern before it is logged. The usual amounts

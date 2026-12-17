@@ -43,3 +43,25 @@ test('v0.2 adds recipes and barcodes to a v0.1 phone, keeping its batches', asyn
   client.raw.exec('DELETE FROM recipes');
   assert.equal(client.raw.prepare('SELECT recipe_id FROM batches').get().recipe_id, null);
 });
+
+test('updating marks the old empty fibre of foods with carbohydrates as no data', async () => {
+  const client = openDatabaseSync();
+  client.execSync('PRAGMA foreign_keys = ON;');
+  const db = drizzle(client);
+  await migrate(db, 6);
+  client.raw.exec(`INSERT INTO foods (name, state, kcal, protein, carbs, fat, fiber, source) VALUES
+      ('Pan', 'ready', 250, 9, 45, 3, 0, 'user'),
+      ('Pollo', 'raw', 106, 24, 0, 1.1, 0, 'user'),
+      ('Avena', 'raw', 370, 13, 60, 7, 10, 'user');
+    INSERT INTO foods (generic_key, name, state, kcal, protein, carbs, fat, fiber, source) VALUES ('egg_white_raw', 'Clara', 'raw', 43, 10.8, 0.5, 0, 0, 'CoFID');
+    INSERT INTO batches (name, cooked_grams, kcal, protein, carbs, fat, fiber, cooked_on) VALUES ('Bocadillo', 300, 600, 40, 90, 6, 0, '2026-12-14');
+    INSERT INTO batch_ingredients (batch_id, food_id, raw_grams) VALUES (1, 1, 200), (1, 2, 100);
+    INSERT INTO log_entries (date, meal, food_id, name, grams, kcal, protein, carbs, fat, fiber) VALUES ('2026-12-14', 'lunch', 2, 'Pollo', 100, 106, 24, 0, 1.1, 0);
+    INSERT INTO log_entries (date, meal, batch_id, name, grams, kcal, protein, carbs, fat, fiber) VALUES ('2026-12-14', 'dinner', 1, 'Bocadillo', 150, 300, 20, 45, 3, 0);`);
+  await migrate(db);
+  const known = Object.fromEntries(client.raw.prepare('SELECT name, fiber_known FROM foods').all().map((r) => [r.name, r.fiber_known]));
+  assert.deepEqual(known, { Pan: 0, Pollo: 1, Avena: 1, Clara: 1 });
+  assert.equal(client.raw.prepare('SELECT fiber_partial FROM batches').get().fiber_partial, 1);
+  const entries = client.raw.prepare('SELECT name, fiber_partial FROM log_entries ORDER BY id').all().map((r) => [r.name, r.fiber_partial]);
+  assert.deepEqual(entries, [['Pollo', 0], ['Bocadillo', 1]]);
+});

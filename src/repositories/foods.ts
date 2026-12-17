@@ -1,12 +1,13 @@
-import { desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { foods, logEntries } from '../db/schema';
+import { scale } from '../domain/nutrition/batch';
 import { matchesQuery } from '../domain/common/text';
 import type { Language } from '../i18n';
 import { GENERIC_FOODS, SOURCE_NAMES, type FoodState } from '../sources/genericFoods';
 import type { Db } from './types';
 
 export type Food = typeof foods.$inferSelect;
-export type NewFood = { name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; fiber?: number; barcode?: string | null; brand?: string | null; source?: string };
+export type NewFood = { name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; /** null or left out: the label gave no fibre ("no data", not 0). */ fiber?: number | null; barcode?: string | null; brand?: string | null; source?: string };
 
 export const USER_SOURCE = 'user';
 
@@ -17,7 +18,7 @@ export const USER_SOURCE = 'user';
 export function seedGenericFoods(db: Db, language: Language): void {
     db.transaction((tx) => {
         for (const g of GENERIC_FOODS) {
-            const values = { name: g.name[language], state: g.state, kcal: g.kcal, protein: g.protein, carbs: g.carbs, fat: g.fat, fiber: g.fiber, source: SOURCE_NAMES[g.source] };
+            const values = { name: g.name[language], state: g.state, kcal: g.kcal, protein: g.protein, carbs: g.carbs, fat: g.fat, fiber: g.fiber, fiberKnown: true, source: SOURCE_NAMES[g.source] };
             tx.insert(foods)
                 .values({ ...values, genericKey: g.key })
                 .onConflictDoUpdate({ target: foods.genericKey, set: values })
@@ -31,7 +32,7 @@ export function createFood(db: Db, food: NewFood): number {
     if (!name) throw new RangeError('a food needs a name');
     for (const n of [food.kcal, food.protein, food.carbs, food.fat, food.fiber ?? 0]) if (!(n >= 0)) throw new RangeError('nutrients must be zero or more');
     if (food.protein + food.carbs + food.fat > 100) throw new RangeError('more than 100 g of macros in 100 g');
-    const values = { ...food, name, fiber: food.fiber ?? 0, source: food.source ?? USER_SOURCE, barcode: food.barcode || null, brand: food.brand?.trim() || null };
+    const values = { ...food, name, fiber: food.fiber ?? 0, fiberKnown: food.fiber != null, source: food.source ?? USER_SOURCE, barcode: food.barcode || null, brand: food.brand?.trim() || null };
     // Scanning a known barcode again corrects that food instead of adding a second one.
     const row = db
         .insert(foods)
@@ -40,6 +41,26 @@ export function createFood(db: Db, food: NewFood): number {
         .returning({ id: foods.id })
         .get();
     return row.id;
+}
+
+/**
+ * Fills in the fibre of a food that had none. Entries of that food already
+ * logged without it get it too: the rest of what was logged stays as it was.
+ */
+export function setFoodFiber(db: Db, foodId: number, fiber: number): void {
+    if (!(fiber >= 0)) throw new RangeError('fibre must be zero or more');
+    db.transaction((tx) => {
+        tx.update(foods).set({ fiber, fiberKnown: true }).where(eq(foods.id, foodId)).run();
+        const entries = tx
+            .select({ id: logEntries.id, grams: logEntries.grams })
+            .from(logEntries)
+            .where(and(eq(logEntries.foodId, foodId), eq(logEntries.fiberPartial, true)))
+            .all();
+        for (const e of entries) {
+            const n = scale({ kcal: 0, protein: 0, carbs: 0, fat: 0, fiber }, e.grams);
+            tx.update(logEntries).set({ fiber: n.fiber, fiberPartial: false }).where(eq(logEntries.id, e.id)).run();
+        }
+    });
 }
 
 /** The food saved for a barcode, if it was scanned before. */
