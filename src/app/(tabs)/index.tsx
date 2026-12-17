@@ -38,7 +38,13 @@ export default function Today() {
     const confirmSaveDay = () =>
         Alert.alert(t('today.pattern.saveDay', { kind: kindName }), t('today.pattern.saveDayBody', { kind: kindName }), [
             { text: t('common.cancel'), style: 'cancel' },
-            { text: t('today.pattern.save'), onPress: () => saveDayAsPattern(db, today) },
+            {
+                text: t('today.pattern.save'),
+                onPress: () => {
+                    saveDayAsPattern(db, today);
+                    Alert.alert(t('today.pattern.saveDayDone'), t('today.pattern.saveDayDoneBody', { kind: kindName }));
+                },
+            },
         ]);
 
     const confirmDelete = (entry: LogEntry) =>
@@ -156,10 +162,11 @@ function Hero({ target, eaten, low, high }: { target: number; eaten: number; low
 /** A meal of today's pattern not logged yet: it is only logged after going through it. */
 function PendingSlot({ slot, today }: { slot: PatternSlot; today: string }) {
     const { colors } = useTheme();
+    const name = slot.label || t(`meal.${slot.meal}`);
     return (
         <Card style={{ gap: spacing.s, borderColor: colors.primary, borderStyle: 'dashed', borderWidth: 1.5 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <AppText variant="heading">{slot.label || t(`meal.${slot.meal}`)}</AppText>
+                <AppText variant="heading">{name}</AppText>
                 <AppText variant="label" secondary style={{ fontVariant: ['tabular-nums'] }}>
                     {slot.time}
                 </AppText>
@@ -169,7 +176,16 @@ function PendingSlot({ slot, today }: { slot: PatternSlot; today: string }) {
             </AppText>
             <View style={{ flexDirection: 'row', gap: spacing.s }}>
                 <Button label={t('today.pattern.confirm')} style={{ flex: 1 }} onPress={() => router.push({ pathname: '/confirmar-comida', params: { date: today, meal: slot.meal } })} />
-                <Button label={t('today.pattern.skip')} kind="quiet" onPress={() => setSkipped(db, today, slot.meal, true)} />
+                <Button
+                    label={t('today.pattern.skip')}
+                    kind="quiet"
+                    onPress={() =>
+                        Alert.alert(t('today.pattern.skipTitle', { meal: name.toLowerCase() }), t('today.pattern.skipBody'), [
+                            { text: t('common.cancel'), style: 'cancel' },
+                            { text: t('today.pattern.skip'), onPress: () => setSkipped(db, today, slot.meal, true) },
+                        ])
+                    }
+                />
             </View>
         </Card>
     );

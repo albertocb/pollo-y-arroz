@@ -239,7 +239,6 @@ export const es: Messages = {
     'pattern.kind.weekend': 'Fin de semana',
     'pattern.time': 'Hora',
     'pattern.label': 'Nombre (opcional)',
-    'pattern.labelPlaceholder': 'Batido post-entreno',
     'pattern.enabled': 'En el patrón',
     'pattern.off': 'Desactivada',
     'pattern.emptySlot': 'Aún vacía. Apunta esta comida un día y guárdala desde Hoy.',
@@ -284,4 +283,7 @@ export const es: Messages = {
     'unclosed.body': 'Confírmalas o márcalas como no hechas. Un día a medias no entra en el cálculo del mantenimiento, pero es mejor cerrarlo que dejarlo en el aire.',
     'unclosed.action': 'Cerrar ahora',
     'confirm.skip': 'No la hice',
+    'today.pattern.skipTitle': '¿No hiciste {meal} hoy?',
+    'today.pattern.skipBody': 'Queda marcada como no hecha. Puedes apuntarla después desde su punto en la semana.',
+    'today.pattern.saveDayDoneBody': 'Lo verás en Hoy cada {kind}, listo para repasar y confirmar.',
 };

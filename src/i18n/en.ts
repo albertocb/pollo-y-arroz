@@ -237,7 +237,6 @@ export const en = {
     'pattern.kind.weekend': 'Weekend',
     'pattern.time': 'Time',
     'pattern.label': 'Name (optional)',
-    'pattern.labelPlaceholder': 'Post-workout shake',
     'pattern.enabled': 'In the pattern',
     'pattern.off': 'Off',
     'pattern.emptySlot': 'Nothing yet. Log this meal one day and save it from Today.',
@@ -282,6 +281,9 @@ export const en = {
     'unclosed.body': 'Confirm them or mark them as not had. A half-logged day is left out of the maintenance estimate, but closing it is better than leaving it open.',
     'unclosed.action': 'Close now',
     'confirm.skip': 'I did not have it',
+    'today.pattern.skipTitle': 'Did you skip {meal} today?',
+    'today.pattern.skipBody': 'It is marked as not had. You can still log it later from its dot in the week.',
+    'today.pattern.saveDayDoneBody': 'You will see it in Today every {kind}, ready to go through and confirm.',
 };
 
 export type MessageKey = keyof typeof en;

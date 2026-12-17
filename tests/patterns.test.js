@@ -118,7 +118,7 @@ test('the week shows pending, logged, skipped and meals out of the pattern', asy
   const week = R.weekStates(db, '2026-12-17');
   assert.equal(week.days[0], '2026-12-14');
   const snack = week.rows.find((r) => r.meal === 'snack').states;
-  assert.deepEqual(snack, ['logged', 'skipped', 'pending', 'pending', 'pending', 'none', 'none']);
+  assert.deepEqual(snack, ['logged', 'skipped', 'pending', 'pending', 'none', 'none', 'none'], 'days to come are not pending yet');
   assert.equal(week.rows.find((r) => r.meal === 'dinner').states[2], 'extra');
   assert.equal(week.rows.find((r) => r.meal === 'breakfast'), undefined, 'empty rows are left out');
 
@@ -151,6 +151,9 @@ test('slot times and names are saved; bad times are refused', async () => {
   R.saveSlot(db, 'weekday', { meal: 'snack', time: '12.30', label: ' Batido post-entreno ', enabled: true });
   R.saveSlot(db, 'weekday', { meal: 'snack', time: '13:00', label: 'Batido post-entreno', enabled: false });
   const snack = R.getPattern(db, 'weekday').find((s) => s.meal === 'snack');
+  const banana = byKey(db, 'banana');
+  logFood(db, { date: '2026-12-16', meal: 'snack', foodId: banana.id, grams: 100 });
+  assert.equal(R.weekStates(db, '2026-12-19').rows.find((r) => r.meal === 'snack').label, 'Batido post-entreno', 'the week uses the slot name, also on a weekend');
   assert.deepEqual([snack.time, snack.label, snack.enabled], ['13:00', 'Batido post-entreno', false]);
   assert.throws(() => R.saveSlot(db, 'weekday', { meal: 'lunch', time: '25:00', label: null, enabled: true }));
 });

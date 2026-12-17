@@ -49,8 +49,8 @@ export function WeekCard({ week, today }: { week: Week; today: string }) {
             </View>
             {week.rows.map((row) => (
                 <View key={row.meal} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 32 }}>
-                    <AppText variant="caption" secondary numberOfLines={1} style={{ width: 84 }}>
-                        {t(`meal.${row.meal}`)}
+                    <AppText variant="caption" secondary numberOfLines={2} style={{ width: 84 }}>
+                        {row.label || t(`meal.${row.meal}`)}
                     </AppText>
                     {row.states.map((state, i) => {
                         const date = week.days[i];
@@ -60,7 +60,7 @@ export function WeekCard({ week, today }: { week: Week; today: string }) {
                                 key={date}
                                 disabled={!open}
                                 accessibilityRole={open ? 'button' : undefined}
-                                accessibilityLabel={`${t(`meal.${row.meal}`)} ${letters[i]}: ${state === 'none' ? '' : t(`week.${state}`)}`}
+                                accessibilityLabel={`${row.label || t(`meal.${row.meal}`)} ${letters[i]}: ${state === 'none' ? '' : t(`week.${state}`)}`}
                                 onPress={() => router.push({ pathname: '/confirmar-comida', params: { date, meal: row.meal } })}
                                 style={{ flex: 1, height: 32, alignItems: 'center', justifyContent: 'center' }}
                             >

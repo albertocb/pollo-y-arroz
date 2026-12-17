@@ -86,7 +86,7 @@ function SlotCard({ kind, slot }: { kind: DayKind; slot: PatternSlot }) {
                 <View style={{ width: 96 }}>
                     <Field label={t('pattern.time')} keyboardType="numbers-and-punctuation" value={time} onChangeText={setTime} onEndEditing={saveTime} error={timeError} placeholder="16:30" />
                 </View>
-                <Field label={t('pattern.label')} value={label} onChangeText={setLabel} onEndEditing={() => save({ label })} placeholder={t('pattern.labelPlaceholder')} />
+                <Field label={t('pattern.label')} value={label} onChangeText={setLabel} onEndEditing={() => save({ label })} placeholder={t(`meal.${slot.meal}`)} />
             </View>
             <Chips
                 options={[

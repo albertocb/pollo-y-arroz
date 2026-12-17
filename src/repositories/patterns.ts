@@ -158,10 +158,10 @@ export function doneSlots(db: Db, from: string, to: string): Set<string> {
     return new Set([...logged, ...skipped].map((r) => `${r.date}|${r.meal}`));
 }
 
-export type WeekRow = { meal: Meal; states: SlotState[] };
+export type WeekRow = { meal: Meal; label: string | null; states: SlotState[] };
 export type Week = { days: string[]; rows: WeekRow[] };
 
-/** Monday to Sunday of the week of `date`: the state of each meal on each day. */
+/** Monday to Sunday of the week of `date` (today): the state of each meal on each day. Days to come are never pending. */
 export function weekStates(db: Db, date: string): Week {
     const days = weekOf(date);
     const [from, to] = [days[0], days[6]];
@@ -182,11 +182,14 @@ export function weekStates(db: Db, date: string): Week {
             .map((r) => `${r.date}|${r.meal}`),
     );
     const patterns: Record<DayKind, PatternSlot[]> = { weekday: getPattern(db, 'weekday'), weekend: getPattern(db, 'weekend') };
+    const named = (kind: DayKind, meal: Meal) => patterns[kind].find((s) => s.meal === meal)?.label ?? null;
+    const other: DayKind = dayKind(date) === 'weekday' ? 'weekend' : 'weekday';
     const rows = MEALS.map((meal) => ({
         meal,
+        label: named(dayKind(date), meal) ?? named(other, meal),
         states: days.map((d) => {
             const slot = patterns[dayKind(d)].find((s) => s.meal === meal)!;
-            return slotState({ inPattern: expectedOn(slot, d), logged: logged.has(`${d}|${meal}`), skipped: skipped.has(`${d}|${meal}`) });
+            return slotState({ inPattern: d <= date && expectedOn(slot, d), logged: logged.has(`${d}|${meal}`), skipped: skipped.has(`${d}|${meal}`) });
         }),
     }));
     // A meal that is never in a pattern nor logged this week takes no room.
