@@ -125,10 +125,10 @@ export default function Today() {
             {incomplete ? (
                 <Card style={{ gap: spacing.s, backgroundColor: colors.accentSoft, borderWidth: 0 }}>
                     <AppText style={{ color: colors.text }}>{t('day.markedToday')}</AppText>
-                    <Button label={t('day.unmarkConfirm')} kind="quiet" onPress={() => confirmIncompleteDay(today, t('tab.today').toLowerCase(), true)} />
+                    <Button label={t('day.unmarkConfirm')} kind="quiet" onPress={() => confirmIncompleteDay(today, null, true)} />
                 </Card>
             ) : (
-                <Button label={t('day.markIncomplete')} kind="quiet" onPress={() => confirmIncompleteDay(today, t('tab.today').toLowerCase(), false)} />
+                <Button label={t('day.markIncomplete')} kind="quiet" onPress={() => confirmIncompleteDay(today, null, false)} />
             )}
         </Screen>
     );
