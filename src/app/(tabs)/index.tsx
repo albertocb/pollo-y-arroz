@@ -3,6 +3,7 @@ import { Alert, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { confirmIncompleteDay } from '../../components/confirmIncompleteDay';
 import { Divider, ListRow } from '../../components/ListRow';
 import { MacroBar } from '../../components/MacroBar';
 import { ProgressRing } from '../../components/ProgressRing';
@@ -15,6 +16,7 @@ import { formatNumber } from '../../domain/common/numbers';
 import { MEALS } from '../../domain/nutrition/meals';
 import { dayKind } from '../../domain/patterns/patterns';
 import { t } from '../../i18n';
+import { isDayIncomplete } from '../../repositories/incompleteDays';
 import { deleteEntry, entriesForDate, totalOf, type LogEntry } from '../../repositories/log';
 import { doneSlots, getPattern, inPattern, saveDayAsPattern, setSkipped, unclosedMeals, weekStates, type PatternSlot } from '../../repositories/patterns';
 import { currentTargets } from '../../repositories/targets';
@@ -46,6 +48,7 @@ export default function Today() {
                 },
             },
         ]);
+    const incomplete = useDbQuery((d) => isDayIncomplete(d, today));
 
     const confirmDelete = (entry: LogEntry) =>
         Alert.alert(t('today.deleteTitle', { name: entry.name }), undefined, [
@@ -119,6 +122,14 @@ export default function Today() {
             <Button label={t('today.add')} onPress={() => router.navigate('/anadir')} />
             <WeekCard week={week} today={today} />
             {entries.length > 0 ? <Button label={t('today.pattern.saveDay', { kind: kindName })} kind="quiet" onPress={confirmSaveDay} /> : null}
+            {incomplete ? (
+                <Card style={{ gap: spacing.s, backgroundColor: colors.accentSoft, borderWidth: 0 }}>
+                    <AppText style={{ color: colors.text }}>{t('day.markedToday')}</AppText>
+                    <Button label={t('day.unmarkConfirm')} kind="quiet" onPress={() => confirmIncompleteDay(today, t('tab.today').toLowerCase(), true)} />
+                </Card>
+            ) : (
+                <Button label={t('day.markIncomplete')} kind="quiet" onPress={() => confirmIncompleteDay(today, t('tab.today').toLowerCase(), false)} />
+            )}
         </Screen>
     );
 }

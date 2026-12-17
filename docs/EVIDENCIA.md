@@ -76,7 +76,30 @@ esteroides, fuera del alcance de esta app.
   ingesta registrada + **tendencia** del peso (media móvil exponencial, no
   pesadas sueltas). Es la forma de detectar a quien cree estar en volumen y
   en realidad está en mantenimiento.
-- Días marcados como incompletos no entran en el cálculo.
+- **Cómo lo hace la app** (`src/domain/energy/adaptive.ts`). Es balance
+  energético aplicado; las cifras concretas son **juicio práctico**, no
+  salen de un estudio:
+  - Mantenimiento = ingesta media de los días registrados − (cambio de la
+    tendencia × 7700 kcal/kg) ÷ días, sobre una ventana de **21 días**.
+  - Se recalcula **cada lunes** con las 3 semanas hasta el domingo. Hace
+    falta un mínimo de **14 días registrados** y **8 pesadas** en la ventana;
+    si no, se mantiene la estimación anterior.
+  - La fórmula es el punto de partida y cada semana la estimación se mueve
+    hacia lo medido **como mucho 150 kcal/día**, para que una semana rara
+    (retención de agua, un viaje) no dispare el objetivo.
+  - Un valor medido por debajo del gasto en reposo o por encima de 2,5 veces
+    ese gasto se recorta: eso indica registros incompletos, no el cuerpo.
+  - Con datos propios el rango mostrado pasa de ±10 % a **±5 %** (sigue
+    habiendo error de registro, de etiquetas y de la regla de 7700 kcal/kg).
+- Los días **sin nada registrado no cuentan como cero**: se dejan fuera y la
+  app avisa de cuántos hay. Los días con menos del **40 %** del gasto
+  estimado registrado se tratan como incompletos y también se dejan fuera
+  (juicio práctico: un día así casi siempre es un registro a medias).
+- El usuario puede **marcar un día como incompleto** (desde Hoy o desde los
+  últimos 7 días en Progreso, con una confirmación). Ese día se queda en el
+  diario pero no entra en el cálculo. La app **no bloquea** el registro de
+  días siguientes por un hueco: bloquear invita a rellenar con cifras
+  inventadas, y un dato falso engaña al cálculo más que un hueco.
 - 1 kg de cambio de peso ≈ 7700 kcal es una aproximación grosera; usar
   ventanas largas y mostrar rangos, no falsa precisión.
 

@@ -174,3 +174,11 @@ export const skippedSlots = sqliteTable(
     },
     (t) => [primaryKey({ columns: [t.date, t.meal] })],
 );
+
+/**
+ * Days the user marked as half logged: they stay in the diary but do not
+ * count when measuring maintenance (docs/EVIDENCIA.md §4).
+ */
+export const incompleteDays = sqliteTable('incomplete_days', {
+    date: text('date').primaryKey(), // YYYY-MM-DD
+});
