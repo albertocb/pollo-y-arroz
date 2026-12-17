@@ -2,6 +2,18 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## Sin publicar
+
+### Patrones de comidas
+
+- Dos patrones, lunes a viernes y fin de semana, con la hora y el nombre de
+  cada comida y sus cantidades habituales. Se crean guardando un día apuntado.
+- En Hoy, cada comida del patrón aún sin apuntar se puede repasar (cantidades
+  ya puestas, corregibles) y confirmar, o marcar como "hoy no la hice". Nada
+  se apunta sin confirmar.
+- Vista de la semana con un punto por comida y día.
+- Avisos opcionales si una comida del patrón sigue sin apuntar.
+
 ## v0.2.0 — 2026-12-16
 
 Primera versión publicada. Incluye todo lo de la v0.1, que no llegó a publicarse por separado.

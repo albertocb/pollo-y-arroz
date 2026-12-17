@@ -80,6 +80,8 @@ src/app/                Pantallas y rutas (Expo Router)
   (tabs)/anadir.tsx     Añadir: recientes, lotes, código de barras, buscar
   (tabs)/lotes.tsx      Lotes de batch cooking y recetas
   escanear.tsx          Código de barras (cámara o a mano)
+  patrones.tsx          Patrones de comidas (lunes a viernes / fin de semana) y avisos
+  confirmar-comida.tsx  Repasar y confirmar una comida del patrón (nunca se apunta sola)
   receta/[id].tsx       Receta; receta-editar.tsx la crea o edita
   (tabs)/progreso.tsx   Peso en tendencia, gasto, ritmo real vs objetivo
   (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar
@@ -87,6 +89,7 @@ src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   energy/               Tendencia de peso, gasto adaptativo, fórmulas de arranque
   targets/              Fases, ritmos, proteína, suelos de seguridad
   nutrition/            Lotes, raciones, crudo/cocinado
+  patterns/             Patrones de comidas, estado semanal, plan de avisos
   allergens/            Los 14 alérgenos UE
 src/db/                 Esquema Drizzle y cliente
 src/repositories/       Acceso a datos
@@ -94,6 +97,7 @@ src/sources/            Open Food Facts, alimentos genéricos (CoFID, USDA)
 src/components/         Componentes reutilizables
 src/store/              Stores de Zustand (borradores de lote y de receta)
 src/media/              Fotos de recetas (solo en la carpeta de la app)
+src/notifications/      Avisos locales de comidas (expo-notifications)
 src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta "Azafrán · rellenos suaves")
 src/theme/theme.ts      Tokens semánticos (claro/oscuro), tipografía, espaciado
 src/i18n/               es.ts (principal) y en.ts; todo texto nuevo en ambos

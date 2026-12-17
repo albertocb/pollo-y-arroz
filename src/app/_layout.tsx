@@ -1,6 +1,8 @@
 import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black, useFonts } from '@expo-google-fonts/nunito';
-import { Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { addDatabaseChangeListener } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 import { Appearance, Text } from 'react-native';
@@ -8,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { db } from '../db/client';
 import { useRunMigrations } from '../db/migrations';
 import { deviceLanguage } from '../i18n';
+import { syncReminders } from '../notifications/reminders';
 import { seedGenericFoods } from '../repositories/foods';
 import { useAppearance } from '../store/appearance';
 import { useTheme } from '../theme/theme';
@@ -41,6 +44,8 @@ export default function RootLayout() {
         if (ready) SplashScreen.hideAsync();
     }, [ready]);
 
+    useMealReminders(ready && success && !error);
+
     if (!ready) return null;
     // Without its tables the app cannot work: show why instead of a blank screen.
     if (error) return <Text style={{ margin: 32, color: theme.colors.overText }}>{error.message}</Text>;
@@ -51,4 +56,34 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }} />
         </SafeAreaProvider>
     );
+}
+
+/**
+ * Keeps meal reminders in step with the log: rescheduled at start and a moment
+ * after any change, so a meal confirmed or skipped loses its reminder. Tapping
+ * a reminder opens that meal to go through and confirm.
+ */
+function useMealReminders(dbReady: boolean) {
+    const response = Notifications.useLastNotificationResponse();
+
+    useEffect(() => {
+        if (!dbReady) return;
+        syncReminders(db);
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const subscription = addDatabaseChangeListener(() => {
+            clearTimeout(timer);
+            timer = setTimeout(() => syncReminders(db), 1500);
+        });
+        return () => {
+            clearTimeout(timer);
+            subscription.remove();
+        };
+    }, [dbReady]);
+
+    useEffect(() => {
+        if (!dbReady || !response) return;
+        const { date, meal } = response.notification.request.content.data as { date?: string; meal?: string };
+        Notifications.clearLastNotificationResponse();
+        if (date && meal) router.push({ pathname: '/confirmar-comida', params: { date, meal } });
+    }, [dbReady, response]);
 }

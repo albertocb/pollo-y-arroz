@@ -54,6 +54,13 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#F2C662",
+          "enableRemoteNotifications": false
+        }
+      ],
       "./plugins/withReleaseSigning"
     ],
     "experiments": {

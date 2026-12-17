@@ -1,0 +1,1 @@
+ALTER TABLE `pattern_items` ADD `since` text;

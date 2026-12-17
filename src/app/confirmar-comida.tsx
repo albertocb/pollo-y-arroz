@@ -1,0 +1,111 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { AppText } from '../components/AppText';
+import { Button } from '../components/Button';
+import { Card } from '../components/Card';
+import { dayName } from '../components/dayName';
+import { Field } from '../components/Field';
+import { Header } from '../components/Header';
+import { NutrientsCard } from '../components/NutrientsCard';
+import { Screen } from '../components/Screen';
+import { db } from '../db/client';
+import { isValidDate, localDate } from '../domain/common/dates';
+import { formatNumber, parseDecimal } from '../domain/common/numbers';
+import { add, ZERO, type Nutrients } from '../domain/nutrition/batch';
+import { MEALS, type Meal } from '../domain/nutrition/meals';
+import { dayKind } from '../domain/patterns/patterns';
+import { t } from '../i18n';
+import { confirmMeal, getPattern, setSkipped, suggestMeal, type DraftLine } from '../repositories/patterns';
+import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
+
+type Line = DraftLine & { typed: string; removed: boolean };
+
+const times = (n: Nutrients, k: number): Nutrients => ({ kcal: n.kcal * k, protein: n.protein * k, carbs: n.carbs * k, fat: n.fat * k, fiber: n.fiber * k });
+
+/**
+ * Goes through one meal of the pattern before it is logged. The usual amounts
+ * are filled in, but nothing reaches the log until the user confirms: the
+ * pattern saves typing, never stands in for what was eaten.
+ */
+export default function ConfirmMeal() {
+    const params = useLocalSearchParams<{ date?: string; meal?: string }>();
+    const date = params.date && isValidDate(params.date) ? params.date : localDate();
+    const meal: Meal = MEALS.includes(params.meal as Meal) ? (params.meal as Meal) : 'breakfast';
+    const { colors } = useTheme();
+    const [lines, setLines] = useState<Line[]>(() => suggestMeal(db, date, meal).map((l) => ({ ...l, typed: formatNumber(l.grams, l.grams % 1 ? 1 : 0).replace('.', ''), removed: false })));
+    const slot = getPattern(db, dayKind(date)).find((s) => s.meal === meal);
+    const title = slot?.label || t(`meal.${meal}`);
+
+    const update = (key: string, change: Partial<Line>) => setLines((all) => all.map((l) => (l.key === key ? { ...l, ...change } : l)));
+
+    const chosen = lines.filter((l) => !l.removed && l.source && l.perGram);
+    const amounts = chosen.map((l) => parseDecimal(l.typed));
+    const valid = chosen.length > 0 && amounts.every((g) => g != null && g > 0);
+    const total = chosen.reduce((sum, l, i) => (amounts[i] && amounts[i]! > 0 ? add(sum, times(l.perGram!, amounts[i]!)) : sum), ZERO);
+
+    const save = () => {
+        if (!valid) return;
+        confirmMeal(
+            db,
+            date,
+            meal,
+            chosen.map((l, i) => ({ source: l.source!, grams: amounts[i]! })),
+        );
+        router.back();
+    };
+
+    return (
+        <Screen pushed footer={<Button label={chosen.length > 1 ? t('confirm.saveN', { n: chosen.length }) : t('confirm.save')} disabled={!valid} onPress={save} />}>
+            <Header title={t('confirm.title', { meal: title, date: dayName(date) })} />
+            {lines.length === 0 ? (
+                <AppText secondary>{t('confirm.empty')}</AppText>
+            ) : (
+                <>
+                    <AppText variant="caption" secondary>
+                        {t('confirm.hint')}
+                    </AppText>
+                    <Card style={{ gap: spacing.m }}>
+                        {lines.map((l) => {
+                            const usable = !!(l.source && l.perGram);
+                            const off = l.removed || !usable;
+                            return (
+                                <View key={l.key} style={{ gap: spacing.xs, opacity: off ? 0.5 : 1 }}>
+                                    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
+                                        <Field label={l.name} suffix="g" numeric editable={!off} value={l.typed} onChangeText={(typed) => update(l.key, { typed })} selectTextOnFocus />
+                                        {usable ? (
+                                            <Pressable
+                                                accessibilityRole="button"
+                                                accessibilityLabel={t(l.removed ? 'confirm.restore' : 'confirm.remove', { name: l.name })}
+                                                onPress={() => update(l.key, { removed: !l.removed })}
+                                                style={{ width: TOUCH_TARGET, height: TOUCH_TARGET + 4, alignItems: 'center', justifyContent: 'center' }}
+                                            >
+                                                <Ionicons name={l.removed ? 'arrow-undo' : 'close'} size={22} color={colors.textSecondary} />
+                                            </Pressable>
+                                        ) : null}
+                                    </View>
+                                    {!usable ? (
+                                        <AppText variant="caption" style={{ color: colors.overText }}>
+                                            {t('confirm.unavailable')}
+                                        </AppText>
+                                    ) : null}
+                                </View>
+                            );
+                        })}
+                    </Card>
+                </>
+            )}
+            <Button
+                label={t('confirm.skip')}
+                kind="quiet"
+                onPress={() => {
+                    setSkipped(db, date, meal, true);
+                    router.back();
+                }}
+            />
+            {date === localDate() ? <Button label={t('confirm.addOther')} kind="quiet" onPress={() => router.navigate('/anadir')} /> : null}
+            {chosen.length > 0 ? <NutrientsCard title={t('confirm.adds')} n={total} /> : null}
+        </Screen>
+    );
+}
