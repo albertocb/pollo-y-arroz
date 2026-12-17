@@ -122,6 +122,24 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
 - **Menú semanal: sencillo y más adelante.** Sugerencias a partir de las
   recetas propias y los objetivos, no un generador automático completo.
 
+### Patrones de comidas (decidido con Alberto el 2026-12-17)
+
+- **Dos patrones fijos**: lunes a viernes y fin de semana. Cada uno tiene
+  sus huecos (desayuno, comida, merienda, cena) con hora, nombre opcional
+  ("Batido post-entreno") y alimentos habituales en gramos. Se llenan
+  guardando un día ya apuntado desde Hoy. Patrones por día concreto: más
+  adelante.
+- **Nunca se registra solo.** El patrón rellena las cantidades, pero cada
+  comida se repasa y se confirma con un toque; hasta entonces no cuenta. Así
+  el recálculo del gasto se alimenta solo de lo que de verdad se comió.
+- Un lote del patrón que se acaba se sustituye por el lote más nuevo de la
+  misma receta (cocina por lotes: la misma comida se repite la semana).
+- **Vista semanal**: 7 columnas, un punto por comida (apuntada, pendiente,
+  "no la hice" o fuera de patrón). Un mes no cabe en la pantalla.
+- **Avisos** opcionales 30 min después de cada hueco del patrón que siga
+  vacío; se reprograman cada vez que cambia el registro.
+- El recálculo del gasto no depende del patrón: usa la media semanal.
+
 ## Datos de alimentos y licencias
 
 Orden de preferencia (Alberto, 2026-12-15): **agencias españolas, luego

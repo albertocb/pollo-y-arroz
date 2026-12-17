@@ -7,13 +7,16 @@ import { Divider, ListRow } from '../../components/ListRow';
 import { MacroBar } from '../../components/MacroBar';
 import { ProgressRing } from '../../components/ProgressRing';
 import { Screen } from '../../components/Screen';
+import { WeekCard } from '../../components/WeekCard';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
 import { localDate } from '../../domain/common/dates';
 import { formatNumber } from '../../domain/common/numbers';
 import { MEALS } from '../../domain/nutrition/meals';
+import { dayKind } from '../../domain/patterns/patterns';
 import { t } from '../../i18n';
 import { deleteEntry, entriesForDate, totalOf, type LogEntry } from '../../repositories/log';
+import { doneSlots, getPattern, inPattern, saveDayAsPattern, setSkipped, weekStates, type PatternSlot } from '../../repositories/patterns';
 import { currentTargets } from '../../repositories/targets';
 import { spacing, useTheme } from '../../theme/theme';
 
@@ -25,6 +28,17 @@ export default function Today() {
     const current = useDbQuery((d) => currentTargets(d, today));
     const entries = useDbQuery((d) => entriesForDate(d, today));
     const eaten = totalOf(entries);
+    const kind = dayKind(today);
+    const done = useDbQuery((d) => doneSlots(d, today, today));
+    const pending = useDbQuery((d) => getPattern(d, kind)).filter((slot) => inPattern(slot) && !done.has(`${today}|${slot.meal}`));
+    const week = useDbQuery((d) => weekStates(d, today));
+    const kindName = t(`pattern.kind.${kind}`).toLowerCase();
+
+    const confirmSaveDay = () =>
+        Alert.alert(t('today.pattern.saveDay', { kind: kindName }), t('today.pattern.saveDayBody', { kind: kindName }), [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('today.pattern.save'), onPress: () => saveDayAsPattern(db, today) },
+        ]);
 
     const confirmDelete = (entry: LogEntry) =>
         Alert.alert(t('today.deleteTitle', { name: entry.name }), undefined, [
@@ -59,8 +73,12 @@ export default function Today() {
                 </Card>
             )}
 
+            {pending.map((slot) => (
+                <PendingSlot key={slot.meal} slot={slot} today={today} />
+            ))}
+
             {entries.length === 0 ? (
-                <AppText secondary>{t('today.empty')}</AppText>
+                pending.length === 0 ? <AppText secondary>{t('today.empty')}</AppText> : null
             ) : (
                 MEALS.map((meal) => {
                     const items = entries.filter((e) => e.meal === meal);
@@ -90,6 +108,8 @@ export default function Today() {
                 })
             )}
             <Button label={t('today.add')} onPress={() => router.navigate('/anadir')} />
+            <WeekCard week={week} today={today} />
+            {entries.length > 0 ? <Button label={t('today.pattern.saveDay', { kind: kindName })} kind="quiet" onPress={confirmSaveDay} /> : null}
         </Screen>
     );
 }
@@ -126,6 +146,28 @@ function Hero({ target, eaten, low, high }: { target: number; eaten: number; low
             <AppText variant="caption" style={{ color: colors.onFill }}>
                 {t('today.range', { low: formatNumber(low), high: formatNumber(high) })}
             </AppText>
+        </Card>
+    );
+}
+
+/** A meal of today's pattern not logged yet: it is only logged after going through it. */
+function PendingSlot({ slot, today }: { slot: PatternSlot; today: string }) {
+    const { colors } = useTheme();
+    return (
+        <Card style={{ gap: spacing.s, borderColor: colors.primary, borderStyle: 'dashed', borderWidth: 1.5 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <AppText variant="heading">{slot.label || t(`meal.${slot.meal}`)}</AppText>
+                <AppText variant="label" secondary style={{ fontVariant: ['tabular-nums'] }}>
+                    {slot.time}
+                </AppText>
+            </View>
+            <AppText variant="caption" secondary numberOfLines={2}>
+                {t('today.pattern.pending')}: {slot.items.map((i) => i.name).join(', ')}
+            </AppText>
+            <View style={{ flexDirection: 'row', gap: spacing.s }}>
+                <Button label={t('today.pattern.confirm')} style={{ flex: 1 }} onPress={() => router.push({ pathname: '/confirmar-comida', params: { date: today, meal: slot.meal } })} />
+                <Button label={t('today.pattern.skip')} kind="quiet" onPress={() => setSkipped(db, today, slot.meal, true)} />
+            </View>
         </Card>
     );
 }
