@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pollo y Arroz",
     "slug": "pollo-y-arroz",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "polloyarroz",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.albertocb.polloyarroz",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#FBF6EE",
         "foregroundImage": "./assets/android-icon-foreground.png",
