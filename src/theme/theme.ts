@@ -1,4 +1,5 @@
 import { useColorScheme } from 'react-native';
+import { useAppearance } from '../store/appearance';
 import { palette as p } from './palette';
 
 export type Theme = {
@@ -122,6 +123,10 @@ export const typography = {
 /** Minimum touch target (Material guidance). */
 export const TOUCH_TARGET = 48;
 
+/** The theme the user chose in Profile: light by default, dark, or the phone's. */
 export function useTheme(): Theme {
-    return useColorScheme() === 'dark' ? darkTheme : lightTheme;
+    const mode = useAppearance((s) => s.mode);
+    const system = useColorScheme();
+    const dark = mode === 'system' ? system === 'dark' : mode === 'dark';
+    return dark ? darkTheme : lightTheme;
 }

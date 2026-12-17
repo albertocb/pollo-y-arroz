@@ -5,13 +5,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { addDatabaseChangeListener } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
-import { Text } from 'react-native';
+import { Appearance, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { db } from '../db/client';
 import { useRunMigrations } from '../db/migrations';
 import { deviceLanguage } from '../i18n';
 import { syncReminders } from '../notifications/reminders';
 import { seedGenericFoods } from '../repositories/foods';
+import { useAppearance } from '../store/appearance';
 import { useTheme } from '../theme/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -27,6 +28,11 @@ function seed(): Error | null {
 
 export default function RootLayout() {
     const theme = useTheme();
+    const themeMode = useAppearance((s) => s.mode);
+    // Native parts (keyboard, system dialogs) follow the chosen theme too.
+    useEffect(() => {
+        Appearance.setColorScheme(themeMode === 'system' ? 'unspecified' : themeMode);
+    }, [themeMode]);
     const [fontsLoaded] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
     const { success, error: migrationError } = useRunMigrations();
     // The bundled foods go in once the tables exist; it is fast and safe to repeat.

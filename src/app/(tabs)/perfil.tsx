@@ -16,6 +16,7 @@ import { PHASE_RATES, type Phase } from '../../domain/targets/phases';
 import { computeTargets } from '../../domain/targets/targets';
 import { t } from '../../i18n';
 import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
+import { THEME_MODES, useAppearance } from '../../store/appearance';
 import { listWeighIns, saveWeighIn } from '../../repositories/weighIns';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../../theme/theme';
 
@@ -44,6 +45,8 @@ export default function ProfileScreen() {
     const [method, setMethod] = useState<Method | null>(saved?.bodyFatMethod ?? null);
     const [justSaved, setJustSaved] = useState(false);
     const [showErrors, setShowErrors] = useState(false);
+    const themeMode = useAppearance((s) => s.mode);
+    const setThemeMode = useAppearance((s) => s.setMode);
 
     const heightCm = parseDecimal(height);
     const kg = parseDecimal(weight);
@@ -196,6 +199,14 @@ export default function ProfileScreen() {
             ) : null}
 
             <Button label={justSaved ? t('profile.saved') : t('profile.save')} onPress={save} />
+
+            <AppText variant="heading">{t('profile.appearance')}</AppText>
+            <View style={{ gap: spacing.xs }}>
+                <Chips options={THEME_MODES.map((m) => ({ value: m, label: t(`theme.${m}`) }))} value={themeMode} onChange={setThemeMode} />
+                <AppText variant="caption" secondary>
+                    {t('profile.appearanceHint')}
+                </AppText>
+            </View>
             <AppText variant="caption" secondary>
                 {t('profile.disclaimer')}
             </AppText>
