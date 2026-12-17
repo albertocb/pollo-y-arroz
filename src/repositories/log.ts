@@ -54,3 +54,14 @@ export function proteinByDay(db: Db, from: string, to: string): { date: string; 
         .orderBy(asc(logEntries.date))
         .all();
 }
+
+/** kcal eaten on each logged day from `from` to `to` (both included); days with nothing logged are left out. */
+export function kcalByDay(db: Db, from: string, to: string): { date: string; kcal: number }[] {
+    return db
+        .select({ date: logEntries.date, kcal: sql<number>`sum(${logEntries.kcal})` })
+        .from(logEntries)
+        .where(and(gte(logEntries.date, from), lte(logEntries.date, to)))
+        .groupBy(logEntries.date)
+        .orderBy(asc(logEntries.date))
+        .all();
+}

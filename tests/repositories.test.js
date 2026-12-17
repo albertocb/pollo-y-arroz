@@ -170,3 +170,40 @@ test('targets wait for a complete profile and a weigh-in, then use the trend wei
   assert.ok(Math.abs(current.trendKg - 80.2) < 1e-9);
   assert.equal(current.targets.protein, Math.round(1.8 * 80.2));
 });
+
+test('after 3 weeks of logs and weigh-ins, targets use the measured maintenance', async () => {
+  const { currentTargets } = require('../.tmp-test/repositories/targets');
+  const { addDays } = require('../.tmp-test/domain/common/dates');
+  const { kcalByDay } = require('../.tmp-test/repositories/log');
+  const db = await freshDb();
+  seedGenericFoods(db, 'es');
+  const oil = byKey(db, 'olive_oil');
+  saveProfile(db, { sex: 'male', birthDate: '1996-06-15', heightCm: 178, activity: 'moderate', phase: 'maintain', ratePctPerWeek: 0 });
+  // 2026-11-02 is a Monday: 3 weeks of the same intake and a stable weight, measured on 2026-11-23.
+  for (let i = 0; i < 21; i++) {
+    const date = addDays('2026-11-02', i);
+    saveWeighIn(db, date, 80);
+    logFood(db, { date, meal: 'lunch', foodId: oil.id, grams: 300 });
+  }
+  const perDay = kcalByDay(db, '2026-11-02', '2026-11-02')[0].kcal;
+  const before = currentTargets(db, '2026-11-22');
+  assert.equal(before.targets.maintenanceSource, 'formula');
+  assert.equal(before.adaptive.recent.missingDays, 0);
+  const after = currentTargets(db, '2026-11-23');
+  assert.equal(after.targets.maintenanceSource, 'data');
+  const step = Math.max(-150, Math.min(150, perDay - before.adaptive.kcal));
+  assert.equal(after.targets.maintenance, Math.round((before.adaptive.kcal + step) / 10) * 10);
+});
+
+test('a day marked as incomplete can be counted again', async () => {
+  const { setDayIncomplete, isDayIncomplete, listIncompleteDays } = require('../.tmp-test/repositories/incompleteDays');
+  const db = await freshDb();
+  setDayIncomplete(db, '2026-12-14', true);
+  setDayIncomplete(db, '2026-12-14', true); // twice is still once
+  setDayIncomplete(db, '2026-12-16', true);
+  assert.equal(isDayIncomplete(db, '2026-12-14'), true);
+  assert.deepEqual(listIncompleteDays(db), ['2026-12-14', '2026-12-16']);
+  assert.deepEqual(listIncompleteDays(db, '2026-12-15', '2026-12-31'), ['2026-12-16']);
+  setDayIncomplete(db, '2026-12-14', false);
+  assert.equal(isDayIncomplete(db, '2026-12-14'), false);
+});

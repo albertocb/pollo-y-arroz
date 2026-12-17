@@ -13,10 +13,10 @@ import { formatNumber, parseDecimal } from '../../domain/common/numbers';
 import type { ActivityLevel, Sex } from '../../domain/energy/bootstrap';
 import { trendWeights } from '../../domain/energy/trend';
 import { PHASE_RATES, type Phase } from '../../domain/targets/phases';
-import { computeTargets } from '../../domain/targets/targets';
 import { t } from '../../i18n';
 import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
 import { THEME_MODES, useAppearance } from '../../store/appearance';
+import { targetsWithData } from '../../repositories/targets';
 import { listWeighIns, saveWeighIn } from '../../repositories/weighIns';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../../theme/theme';
 
@@ -61,10 +61,12 @@ export default function ProfileScreen() {
 
     // The trend weight once there are weigh-ins, like Today; what was typed otherwise.
     const trendKg = weighIns.length ? trendWeights(weighIns).at(-1)!.kg : kg;
-    const preview =
+    // Measured maintenance once the logs and weigh-ins allow it, like Today.
+    const preview = useDbQuery((d) =>
         complete && trendKg
-            ? computeTargets({ sex: sex!, birthDate, heightCm: heightCm!, activity: activity!, phase, ratePctPerWeek: rate, kg: trendKg, bodyFatPct: fat, today })
-            : null;
+            ? targetsWithData(d, { sex: sex!, birthDate, heightCm: heightCm!, activity: activity!, phase, ratePctPerWeek: rate, kg: trendKg, bodyFatPct: fat, today }).targets
+            : null,
+    );
 
     const edit = <T,>(setter: (v: T) => void) => (v: T) => {
         setter(v);
@@ -180,10 +182,10 @@ export default function ProfileScreen() {
                     <AppText variant="title">{formatNumber(preview.kcal)} kcal</AppText>
                     <AppText variant="caption">{t('common.macros', { protein: preview.protein, carbs: preview.carbs, fat: preview.fat })}</AppText>
                     <AppText variant="caption" secondary>
-                        {t('profile.maintenance', { kcal: formatNumber(preview.maintenance), low: formatNumber(Math.round((preview.maintenance * 0.9) / 10) * 10), high: formatNumber(Math.round((preview.maintenance * 1.1) / 10) * 10) })}
+                        {t('profile.maintenance', { kcal: formatNumber(preview.maintenance), low: formatNumber(preview.maintenanceLow), high: formatNumber(preview.maintenanceHigh) })}
                     </AppText>
                     <AppText variant="caption" secondary>
-                        {t('profile.estimateNote')}
+                        {t(preview.maintenanceSource === 'data' ? 'profile.estimateNoteData' : 'profile.estimateNote')}
                     </AppText>
                     {preview.rateOutsideBand ? (
                         <AppText variant="caption" style={{ color: colors.overText }}>

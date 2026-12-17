@@ -71,3 +71,18 @@ test('carbs fill what protein and fat leave, never below 0', () => {
   const t = computeTargets(base);
   assert.ok(Math.abs(t.protein * 4 + t.fat * 9 + t.carbs * 4 - t.kcal) < 15);
 });
+
+test('a measured maintenance replaces the formula and narrows the band', () => {
+  const formula = computeTargets(base);
+  assert.equal(formula.maintenanceSource, 'formula');
+  assert.ok(Math.abs(formula.kcalHigh - formula.kcal * 1.1) <= 10);
+  const measured = computeTargets({ ...base, measuredMaintenance: 3000 });
+  assert.equal(measured.maintenanceSource, 'data');
+  assert.equal(measured.maintenance, 3000);
+  assert.equal(measured.kcal, 3000);
+  assert.equal(measured.kcalLow, 2850);
+  assert.equal(measured.kcalHigh, 3150);
+  // The floor at resting expenditure still holds.
+  const low = computeTargets({ ...base, phase: 'cut', ratePctPerWeek: -1, measuredMaintenance: 1900 });
+  assert.equal(low.floored, true);
+});
