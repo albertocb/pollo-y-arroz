@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /** One row (id 1): body data, phase and rate. Nutrients and targets are derived, never stored here. */
 export const profile = sqliteTable('profile', {
@@ -121,4 +121,54 @@ export const logEntries = sqliteTable(
         createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
     },
     (t) => [index('log_entries_date_idx').on(t.date), index('log_entries_batch_idx').on(t.batchId)],
+);
+
+/** The two fixed day patterns: Monday to Friday, and Saturday and Sunday. */
+export const DAY_KINDS = ['weekday', 'weekend'] as const;
+
+/**
+ * A meal slot of a day pattern: when it usually happens and an optional name
+ * ("Batido post-entreno"). A slot without a row here uses the default time.
+ */
+export const patternSlots = sqliteTable(
+    'pattern_slots',
+    {
+        id: integer('id').primaryKey({ autoIncrement: true }),
+        kind: text('kind', { enum: DAY_KINDS }).notNull(),
+        meal: text('meal', { enum: ['breakfast', 'lunch', 'snack', 'dinner'] }).notNull(),
+        time: text('time').notNull(), // HH:MM
+        label: text('label'),
+        enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    },
+    (t) => [uniqueIndex('pattern_slots_kind_meal_idx').on(t.kind, t.meal)],
+);
+
+/**
+ * What a slot usually holds. Only a suggestion: nothing reaches the log until
+ * the user goes through it and confirms it. A batch item remembers its recipe,
+ * so a newer batch of the same dish can take the place of a finished one.
+ */
+export const patternItems = sqliteTable(
+    'pattern_items',
+    {
+        id: integer('id').primaryKey({ autoIncrement: true }),
+        kind: text('kind', { enum: DAY_KINDS }).notNull(),
+        meal: text('meal', { enum: ['breakfast', 'lunch', 'snack', 'dinner'] }).notNull(),
+        foodId: integer('food_id').references(() => foods.id, { onDelete: 'cascade' }),
+        batchId: integer('batch_id').references(() => batches.id, { onDelete: 'set null' }),
+        recipeId: integer('recipe_id').references(() => recipes.id, { onDelete: 'set null' }),
+        name: text('name').notNull(),
+        grams: real('grams').notNull(),
+    },
+    (t) => [index('pattern_items_kind_meal_idx').on(t.kind, t.meal)],
+);
+
+/** A slot the user said they did not have that day, so it is not pending nor reminded. */
+export const skippedSlots = sqliteTable(
+    'skipped_slots',
+    {
+        date: text('date').notNull(), // YYYY-MM-DD
+        meal: text('meal', { enum: ['breakfast', 'lunch', 'snack', 'dinner'] }).notNull(),
+    },
+    (t) => [primaryKey({ columns: [t.date, t.meal] })],
 );
