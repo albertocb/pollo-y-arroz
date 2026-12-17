@@ -84,7 +84,7 @@ src/app/                Pantallas y rutas (Expo Router)
   confirmar-comida.tsx  Repasar y confirmar una comida del patrón (nunca se apunta sola)
   receta/[id].tsx       Receta; receta-editar.tsx la crea o edita
   (tabs)/progreso.tsx   Peso en tendencia, gasto, ritmo real vs objetivo
-  (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar
+  (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar, actualizaciones
 src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   energy/               Tendencia de peso, gasto adaptativo, fórmulas de arranque
   targets/              Fases, ritmos, proteína, suelos de seguridad
@@ -93,9 +93,9 @@ src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   allergens/            Los 14 alérgenos UE
 src/db/                 Esquema Drizzle y cliente
 src/repositories/       Acceso a datos
-src/sources/            Open Food Facts, alimentos genéricos (CoFID, USDA)
+src/sources/            Open Food Facts, alimentos genéricos (CoFID, USDA), versiones nuevas (GitHub Releases)
 src/components/         Componentes reutilizables
-src/store/              Stores de Zustand (borradores de lote y de receta)
+src/store/              Stores de Zustand (borradores, apariencia, aviso de actualizaciones)
 src/media/              Fotos de recetas (solo en la carpeta de la app)
 src/notifications/      Avisos locales de comidas (expo-notifications)
 src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta "Azafrán · rellenos suaves")

@@ -8,6 +8,7 @@ import { Divider, ListRow } from '../../components/ListRow';
 import { MacroBar } from '../../components/MacroBar';
 import { ProgressRing } from '../../components/ProgressRing';
 import { Screen } from '../../components/Screen';
+import { UpdateCard } from '../../components/UpdateCard';
 import { WeekCard } from '../../components/WeekCard';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
@@ -20,6 +21,7 @@ import { isDayIncomplete } from '../../repositories/incompleteDays';
 import { deleteEntry, entriesForDate, totalOf, type LogEntry } from '../../repositories/log';
 import { doneSlots, getPattern, inPattern, saveDayAsPattern, setSkipped, unclosedMeals, weekStates, type PatternSlot } from '../../repositories/patterns';
 import { currentTargets } from '../../repositories/targets';
+import { useAvailableUpdate, useUpdates } from '../../store/updates';
 import { spacing, useTheme } from '../../theme/theme';
 
 const kcal10 = (n: number) => formatNumber(Math.round(n / 10) * 10);
@@ -36,6 +38,9 @@ export default function Today() {
     const week = useDbQuery((d) => weekStates(d, today));
     const unclosed = useDbQuery((d) => unclosedMeals(d, today));
     const kindName = t(`pattern.kind.${kind}`).toLowerCase();
+    const update = useAvailableUpdate();
+    const dismissed = useUpdates((s) => s.dismissed);
+    const dismissUpdate = useUpdates((s) => s.dismiss);
 
     const confirmSaveDay = () =>
         Alert.alert(t('today.pattern.saveDay', { kind: kindName }), t('today.pattern.saveDayBody', { kind: kindName }), [
@@ -82,6 +87,8 @@ export default function Today() {
                     <Button label={t('today.setup.action')} kind="quiet" onPress={() => router.navigate('/perfil')} style={{ borderColor: colors.onFill, marginTop: spacing.s }} />
                 </Card>
             )}
+
+            {update && update.version !== dismissed ? <UpdateCard release={update} onDismiss={() => dismissUpdate(update.version)} /> : null}
 
             {unclosed.length > 0 ? <UnclosedBanner days={unclosed} today={today} /> : null}
 

@@ -5,7 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { addDatabaseChangeListener } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
-import { Appearance, Text } from 'react-native';
+import { Appearance, AppState, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { db } from '../db/client';
 import { useRunMigrations } from '../db/migrations';
@@ -13,6 +13,7 @@ import { deviceLanguage } from '../i18n';
 import { syncReminders } from '../notifications/reminders';
 import { seedGenericFoods } from '../repositories/foods';
 import { useAppearance } from '../store/appearance';
+import { useUpdates } from '../store/updates';
 import { useTheme } from '../theme/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -45,6 +46,7 @@ export default function RootLayout() {
     }, [ready]);
 
     useMealReminders(ready && success && !error);
+    useDailyUpdateCheck();
 
     if (!ready) return null;
     // Without its tables the app cannot work: show why instead of a blank screen.
@@ -86,4 +88,18 @@ function useMealReminders(dbReady: boolean) {
         Notifications.clearLastNotificationResponse();
         if (date && meal) router.push({ pathname: '/confirmar-comida', params: { date, meal } });
     }, [dbReady, response]);
+}
+
+/**
+ * Looks for a new version when the app opens or comes back to the front, at
+ * most once a day and only if the user has not turned it off in Profile.
+ */
+function useDailyUpdateCheck() {
+    useEffect(() => {
+        useUpdates.getState().checkIfDue();
+        const subscription = AppState.addEventListener('change', (state) => {
+            if (state === 'active') useUpdates.getState().checkIfDue();
+        });
+        return () => subscription.remove();
+    }, []);
 }

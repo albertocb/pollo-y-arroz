@@ -50,3 +50,18 @@ para probarlo. `ABIS=arm64-v8a,x86_64` también compila para el emulador.
 Ver la sección "Git y publicación" de `AGENTS.md`: al cerrar cada hito de la
 hoja de ruta y, entre hitos, cuando se acumulen arreglos útiles. Cada versión
 anota sus cambios en `CHANGELOG.md`.
+
+## Aviso de versión nueva en la app
+
+La app consulta `releases/latest` de la API pública de GitHub al abrirse (como
+mucho una vez al día, desactivable en Perfil) y con el botón «Buscar
+actualizaciones» de Perfil. Compara la etiqueta `vX.Y.Z` con su `version` de
+`app.json` y, si es mayor, muestra en Hoy las notas de la release y un botón
+que abre el APK en el navegador. Por eso:
+
+- La etiqueta debe ser `vX.Y.Z` y la release no puede ser borrador ni
+  pre-release, o la app no la ve.
+- El APK debe ir adjunto con extensión `.apk`; si falta, el botón abre la
+  página de la release.
+- Lo que escribas en la release, hasta «What's Changed», es lo que el usuario
+  lee en el aviso: escríbelo para él.
