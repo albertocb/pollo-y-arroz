@@ -181,6 +181,7 @@ export default function ProfileScreen() {
                     </AppText>
                     <AppText variant="title">{formatNumber(preview.kcal)} kcal</AppText>
                     <AppText variant="caption">{t('common.macros', { protein: preview.protein, carbs: preview.carbs, fat: preview.fat })}</AppText>
+                    <AppText variant="caption">{t('profile.fiberTarget', { fiber: preview.fiber })}</AppText>
                     <AppText variant="caption" secondary>
                         {t('profile.maintenance', { kcal: formatNumber(preview.maintenance), low: formatNumber(preview.maintenanceLow), high: formatNumber(preview.maintenanceHigh) })}
                     </AppText>

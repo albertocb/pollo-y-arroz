@@ -28,8 +28,8 @@ test('a portion can be a fraction of the batch', () => {
 });
 
 test('display rounding: kcal to 10, grams to 1', () => {
-  assert.deepEqual(rounded({ kcal: 633.04, protein: 53.4, carbs: 79.2, fat: 9.6, fiber: 1.3 }), {
-    kcal: 630, protein: 53, carbs: 79, fat: 10, fiber: 1,
+  assert.deepEqual(rounded({ kcal: 633.04, protein: 53.4, carbs: 79.2, fat: 9.6, fiber: 1.3, fiberPartial: false }), {
+    kcal: 630, protein: 53, carbs: 79, fat: 10, fiber: 1, fiberPartial: false,
   });
 });
 

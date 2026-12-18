@@ -26,6 +26,10 @@ export const palette = {
     oliveSoft: '#E6EAD3',
     oliveText: '#5E6B2F',
 
+    // Sage: fibre bar, soft like the other macro bars and apart from protein's olive
+    sageFill: '#A9C2A0',
+    sageSoft: '#E3ECDF',
+
     // Over target
     overFill: '#EBA68D',
     overText: '#B4472B',
@@ -45,4 +49,5 @@ export const palette = {
     darkSaffronSoft: '#4A3A1A',
     darkOliveSoft: '#3A3F27',
     darkAccentSoft: '#4A2F25',
+    darkSageSoft: '#2F3A2C',
 } as const;

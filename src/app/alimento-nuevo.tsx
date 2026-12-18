@@ -67,15 +67,18 @@ export default function NewFood() {
         const protein = parseDecimal(values.protein);
         const carbs = parseDecimal(values.carbs);
         const fat = parseDecimal(values.fat);
-        const fiber = values.fiber.trim() ? parseDecimal(values.fiber) : 0;
-        if (!name.trim() || kcal == null || protein == null || carbs == null || fat == null || fiber == null) return setError(t('food.errorRequired'));
+        // Empty fibre is "no data", not 0: the day's fibre then shows as a lower bound.
+        const fiberText = values.fiber.trim();
+        const fiber = fiberText ? parseDecimal(fiberText) : null;
+        if (!name.trim() || kcal == null || protein == null || carbs == null || fat == null) return setError(t('food.errorRequired'));
+        if (fiberText && fiber == null) return setError(t('food.errorFiber'));
         if (protein + carbs + fat > 100) return setError(t('food.errorMacros'));
         // Values the user corrected are theirs, not Open Food Facts'.
         const source = fromOff && !edited ? OFF_SOURCE : undefined;
         const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source });
         if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id } });
         const food = getFood(db, id)!;
-        addToDraft(target, { foodId: id, name: food.name, state: food.state, kcal, protein, carbs, fat, fiber });
+        addToDraft(target, { foodId: id, name: food.name, state: food.state, kcal, protein, carbs, fat, fiber: food.fiber });
         router.back();
     };
 
@@ -143,9 +146,12 @@ export default function NewFood() {
                     <Field label={t('food.fat')} suffix="g" numeric value={values.fat} onChangeText={set('fat')} />
                 </View>
                 <View style={{ flexDirection: 'row', gap: spacing.m }}>
-                    <Field label={t('food.fiber')} suffix="g" numeric value={values.fiber} onChangeText={set('fiber')} />
+                    <Field label={t('food.fiber')} suffix="g" numeric value={values.fiber} onChangeText={set('fiber')} placeholder={t('food.fiberNoData')} />
                     <View style={{ flex: 1 }} />
                 </View>
+                <AppText variant="caption" secondary>
+                    {t('food.fiberHint')}
+                </AppText>
                 {fromOff ? (
                     <AppText variant="caption" secondary>
                         {t('scan.attribution')}

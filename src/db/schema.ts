@@ -33,6 +33,8 @@ export const foods = sqliteTable(
         carbs: real('carbs').notNull(),
         fat: real('fat').notNull(),
         fiber: real('fiber').notNull().default(0),
+        /** False when the label or source gave no fibre: `fiber` is then 0 but means "no data", not "none". */
+        fiberKnown: integer('fiber_known', { mode: 'boolean' }).notNull().default(true),
         /** Where the values come from, shown to the user (licences: docs/PRODUCTO.md). */
         source: text('source').notNull(),
         /** EAN/UPC of a packaged food, so scanning it again finds it without the network. */
@@ -83,6 +85,8 @@ export const batches = sqliteTable('batches', {
     carbs: real('carbs').notNull(),
     fat: real('fat').notNull(),
     fiber: real('fiber').notNull(),
+    /** Some ingredient had no fibre data: `fiber` is what is known, the real total is higher. */
+    fiberPartial: integer('fiber_partial', { mode: 'boolean' }).notNull().default(false),
     cookedOn: text('cooked_on').notNull(), // YYYY-MM-DD
     finishedAt: text('finished_at'),
     /** The recipe it was cooked from, if any; the batch keeps its own amounts. */
@@ -118,6 +122,8 @@ export const logEntries = sqliteTable(
         carbs: real('carbs').notNull(),
         fat: real('fat').notNull(),
         fiber: real('fiber').notNull(),
+        /** Copied from the food or batch: the fibre logged is a lower bound. */
+        fiberPartial: integer('fiber_partial', { mode: 'boolean' }).notNull().default(false),
         createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
     },
     (t) => [index('log_entries_date_idx').on(t.date), index('log_entries_batch_idx').on(t.batchId)],

@@ -20,6 +20,9 @@ export function NutrientsCard({ title, n }: { title: string; n: Nutrients }) {
             <AppText variant="caption" secondary>
                 {t('common.macros', { protein: r.protein, carbs: r.carbs, fat: r.fat })}
             </AppText>
+            <AppText variant="caption" secondary>
+                {t(r.fiberPartial ? 'common.fiberAtLeast' : 'common.fiber', { fiber: r.fiber })}
+            </AppText>
         </Card>
     );
 }

@@ -35,6 +35,8 @@ export type Theme = {
         carbsTrack: string;
         fat: string;
         fatTrack: string;
+        fiber: string;
+        fiberTrack: string;
     };
 };
 
@@ -66,6 +68,8 @@ export const lightTheme: Theme = {
         carbsTrack: p.saffronSoft,
         fat: p.accentFill,
         fatTrack: p.line,
+        fiber: p.sageFill,
+        fiberTrack: p.sageSoft,
     },
 };
 
@@ -97,6 +101,8 @@ export const darkTheme: Theme = {
         carbsTrack: p.darkSaffronSoft,
         fat: p.accentFill,
         fatTrack: p.darkAccentSoft,
+        fiber: p.sageFill,
+        fiberTrack: p.darkSageSoft,
     },
 };
 

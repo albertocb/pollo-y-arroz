@@ -161,6 +161,32 @@ Los datos de `src/sources/genericFoods.ts` se generan de la hoja oficial de
 CoFID (tabla 1.3, Proximates); un test comprueba que las kcal de cada alimento
 de CoFID salen de sus macros con esos factores.
 
+## 9. Fibra
+
+La fibra no es un macro "opcional": comer más se asocia a menos mortalidad,
+enfermedad cardiovascular, diabetes tipo 2 y cáncer colorrectal, con una
+relación dosis-respuesta (Reynolds 2019: metaanálisis de 185 estudios
+prospectivos y 58 ensayos; el mayor beneficio entre 25 y 29 g/día y quizá más
+por encima). La evidencia sobre enfermedad es **observacional**; los ensayos
+sí muestran mejoras en peso, presión arterial y colesterol.
+
+**Objetivo de la app (mínimo orientativo, no límite):**
+- **14 g por cada 1000 kcal** del objetivo del día (ingesta adecuada del
+  IOM 2005, que escala con lo que se come).
+- **Nunca menos de 25 g/día**, la ingesta adecuada para adultos de la EFSA
+  (2010).
+- Pasarse no se marca como exceso. Con mucha fibra conviene subir poco a
+  poco y beber agua, pero no hay un máximo establecido.
+
+**Dato que falta ≠ 0 g.** Si un alimento no trae la fibra (etiqueta sin ella,
+producto de Open Food Facts incompleto), se guarda como "sin dato". La fibra
+del día se muestra entonces como "≥ X g" y se dice cuántos alimentos no la
+tienen. Al apuntar uno de ellos se puede completar desde la etiqueta.
+Al actualizar a esta versión, los alimentos propios con 0 g de fibra y al
+menos 1 g de carbohidratos pasan a "sin dato" (antes un campo vacío se
+guardaba como 0); los que no tienen carbohidratos (carne, pescado, huevo,
+aceite) conservan su 0.
+
 ## Fuentes
 
 - Iraki J, Fitschen P, Espinar S, Helms E. *Nutrition Recommendations for Bodybuilders in the Off-Season.* Sports 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710
@@ -181,3 +207,6 @@ de CoFID salen de sus macros con esos factores.
 - Public Health England / OHID. *McCance and Widdowson's The Composition of Foods Integrated Dataset 2021.* Open Government Licence v3.0. https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
 - AESAN/BEDCA. *Base de Datos Española de Composición de Alimentos v1.0 (2010)* y condiciones de uso. https://www.bedca.net/bdpub/UsoBD.pdf
 - Reglamento (UE) 1169/2011, anexo XIV (factores de conversión para el valor energético).
+- Reynolds A, Mann J, Cummings J et al. *Carbohydrate quality and human health: a series of systematic reviews and meta-analyses.* Lancet 2019;393:434–445. https://pubmed.ncbi.nlm.nih.gov/30638909/
+- EFSA Panel on Dietetic Products, Nutrition and Allergies. *Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre.* EFSA Journal 2010;8(3):1462. https://www.efsa.europa.eu/en/efsajournal/pub/1462
+- Institute of Medicine. *Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids.* National Academies Press, 2005. https://nap.nationalacademies.org/catalog/10490

@@ -17,7 +17,7 @@ import { portionByWeight, scale, type Nutrients } from '../domain/nutrition/batc
 import { mealForHour, MEALS, type Meal } from '../domain/nutrition/meals';
 import { t } from '../i18n';
 import { getBatch } from '../repositories/batches';
-import { getFood } from '../repositories/foods';
+import { getFood, setFoodFiber } from '../repositories/foods';
 import { logBatchPortion, logFood } from '../repositories/log';
 import { spacing } from '../theme/theme';
 
@@ -30,17 +30,23 @@ export default function LogScreen() {
     const [mode, setMode] = useState<'weight' | 'portions'>(batch?.portions ? 'portions' : 'weight');
     const [grams, setGrams] = useState('');
     const [portions, setPortions] = useState(1);
+    const [fiber, setFiber] = useState('');
 
     if (!food && !batch) return <Screen pushed><Header title={t('log.title')} /></Screen>;
 
     let gramsEaten: number | null = parseDecimal(grams);
     if (batch && mode === 'portions' && batch.portions) gramsEaten = (batch.cookedGrams * portions) / batch.portions;
+    // A food without fibre data can get it here, from its label, before it is logged.
+    const askFiber = !!food && !food.fiberKnown;
+    const fiberTyped = askFiber && fiber.trim() ? parseDecimal(fiber) : null;
+    const fiberInvalid = askFiber && !!fiber.trim() && fiberTyped == null;
     let preview: Nutrients | null = null;
-    if (gramsEaten && gramsEaten > 0) preview = food ? scale(food, gramsEaten) : portionByWeight(batch!, batch!.cookedGrams, gramsEaten);
+    if (gramsEaten && gramsEaten > 0) preview = food ? scale(fiberTyped != null ? { ...food, fiber: fiberTyped, fiberKnown: true } : food, gramsEaten) : portionByWeight(batch!, batch!.cookedGrams, gramsEaten);
 
     const save = () => {
-        if (!gramsEaten || !(gramsEaten > 0)) return;
+        if (!gramsEaten || !(gramsEaten > 0) || fiberInvalid) return;
         const date = localDate();
+        if (food && fiberTyped != null) setFoodFiber(db, food.id, fiberTyped);
         if (food) logFood(db, { date, meal, foodId: food.id, grams: gramsEaten });
         else logBatchPortion(db, { date, meal, batchId: batch!.id, grams: gramsEaten });
         router.dismissTo('/');
@@ -52,7 +58,7 @@ export default function LogScreen() {
     else if (food) hint = '';
 
     return (
-        <Screen pushed footer={<Button label={t('log.save')} disabled={!preview} onPress={save} />}>
+        <Screen pushed footer={<Button label={t('log.save')} disabled={!preview || fiberInvalid} onPress={save} />}>
             <Header title={food?.name ?? batch!.name} />
             {food ? <AppText secondary>{foodDetail(food)}</AppText> : null}
             {batch ? <AppText secondary>{t('log.leftInBatch', { grams: formatNumber(batch.leftGrams) })}</AppText> : null}
@@ -88,6 +94,18 @@ export default function LogScreen() {
                 </AppText>
                 <Chips options={MEALS.map((m) => ({ value: m, label: t(`meal.${m}`) }))} value={meal} onChange={setMeal} />
             </View>
+
+            {askFiber ? (
+                <View style={{ gap: spacing.xs }}>
+                    <View style={{ flexDirection: 'row', gap: spacing.m }}>
+                        <Field label={t('log.fiber')} suffix="g" numeric value={fiber} onChangeText={setFiber} placeholder={t('food.fiberNoData')} error={fiberInvalid ? t('food.errorFiber') : null} />
+                        <View style={{ flex: 1 }} />
+                    </View>
+                    <AppText variant="caption" secondary>
+                        {t('log.fiberHint')}
+                    </AppText>
+                </View>
+            ) : null}
 
             {preview ? <NutrientsCard title={t('log.adds')} n={preview} /> : null}
         </Screen>
