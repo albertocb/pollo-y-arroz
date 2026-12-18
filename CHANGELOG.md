@@ -2,6 +2,33 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.4.0 — 2026-12-18
+
+### Fibra
+
+- Hoy muestra la fibra junto a proteína, carbohidratos y grasa, con un mínimo
+  orientativo de 14 g por cada 1000 kcal del objetivo y nunca menos de 25 g.
+  Pasarse no cuenta como exceso.
+- Un alimento sin dato de fibra ya no cuenta como 0 g: si falta el dato de
+  algún alimento del día, Hoy lo dice («≥ X g») y al apuntarlo se puede
+  completar.
+- Los alimentos propios o escaneados que tenían 0 g de fibra y llevan
+  carbohidratos pasan a «sin dato». Carne, pescado, huevo y aceite conservan
+  su 0.
+
+### Avisos de versión nueva
+
+- Al abrir la app, como mucho una vez al día, comprueba si hay una versión
+  nueva en GitHub y avisa en Hoy con sus novedades y un botón para
+  descargarla. Nada bloquea.
+- En Perfil › Actualizaciones: la versión instalada, el botón «Buscar
+  actualizaciones» y la opción de comprobar solo a mano.
+
+### Icono y pantalla de carga
+
+- Icono propio y pantalla de carga con un cuenco de arroz y un muslo de
+  pollo, en los colores de la app.
+
 ## v0.3.0 — 2026-12-17
 
 ### Mantenimiento con tus datos reales
