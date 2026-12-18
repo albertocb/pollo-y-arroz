@@ -2,6 +2,14 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.4.1 — 2026-12-18
+
+### App más ligera
+
+- La descarga pasa de unos 75 MB a bastante menos: el APK lleva solo lo que
+  usa un móvil (arm64) y solo las fuentes e iconos que la app enseña.
+- Nada cambia en el uso: tus datos, la letra y los iconos siguen igual.
+
 ## v0.4.0 — 2026-12-18
 
 ### Fibra
