@@ -193,6 +193,7 @@ export const es: Messages = {
     'update.check': 'Buscar actualizaciones',
     'update.checking': 'Buscando…',
     'update.upToDate': 'Estás al día: no hay ninguna versión más nueva.',
+    'update.busy': 'GitHub no responde ahora porque se han hecho demasiadas consultas desde tu red (pasa con algunas VPN). Inténtalo dentro de una hora.',
     'update.offline': 'No se ha podido consultar GitHub. Revisa la conexión o inténtalo más tarde.',
     'update.auto': 'Comprobar al abrir la app',
     'update.autoOn': 'Una vez al día',

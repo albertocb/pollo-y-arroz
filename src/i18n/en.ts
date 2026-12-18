@@ -191,6 +191,7 @@ export const en = {
     'update.check': 'Check for updates',
     'update.checking': 'Checking…',
     'update.upToDate': 'You are up to date: there is no newer version.',
+    'update.busy': 'GitHub is not answering now because too many checks came from your network (it happens with some VPNs). Try again in an hour.',
     'update.offline': 'Could not reach GitHub. Look at the connection or try again later.',
     'update.auto': 'Check when the app opens',
     'update.autoOn': 'Once a day',

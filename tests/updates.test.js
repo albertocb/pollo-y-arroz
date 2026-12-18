@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { autoCheckDue, AUTO_CHECK_EVERY_MS, checkForUpdate, cleanNotes, isNewer, parseRelease, parseVersion, plainNotes, RELEASES_PAGE } = require('../.tmp-test/sources/updates');
+const { autoCheckDue, AUTO_CHECK_EVERY_MS, AUTO_RETRY_AFTER_MS, checkForUpdate, cleanNotes, isNewer, parseRelease, parseVersion, plainNotes, RELEASES_PAGE } = require('../.tmp-test/sources/updates');
 
 const release = {
   tag_name: 'v0.4.0',
@@ -31,7 +31,7 @@ test('release notes keep what was written, not GitHub\'s pull request list', () 
   assert.ok(notes.startsWith('### Avisos de versión'));
   assert.ok(!notes.includes('What\'s Changed'));
   assert.ok(!notes.includes('Full Changelog'));
-  assert.equal(plainNotes(notes), 'Avisos de versión\n- La app avisa cuando hay una versión nueva.');
+  assert.equal(plainNotes(notes), 'Avisos de versión\n• La app avisa cuando hay una versión nueva.');
 });
 
 test('the APK of the release is what gets downloaded', () => {
@@ -62,6 +62,14 @@ test('the automatic check runs at most once a day', () => {
   assert.equal(autoCheckDue(now + 3 * AUTO_CHECK_EVERY_MS, now), true);
 });
 
+test('after a failed check it waits an hour, however often the app opens', () => {
+  const now = Date.UTC(2026, 11, 17, 22);
+  assert.equal(autoCheckDue(null, now, now - 60 * 1000), false);
+  assert.equal(autoCheckDue(null, now, now - AUTO_RETRY_AFTER_MS), true);
+  // A failure does not bring forward a check already done today.
+  assert.equal(autoCheckDue(now - 1000, now, now - AUTO_RETRY_AFTER_MS), false);
+});
+
 const answer = (status, body) => async () => ({ status, ok: status >= 200 && status < 300, json: async () => body });
 
 test('checking compares GitHub\'s latest release with the installed version', async () => {
@@ -70,6 +78,7 @@ test('checking compares GitHub\'s latest release with the installed version', as
   assert.equal(found.release.version, '0.4.0');
   assert.deepEqual(await checkForUpdate('0.4.0', answer(200, release)), { kind: 'up_to_date' });
   assert.deepEqual(await checkForUpdate('0.3.0', answer(404, {})), { kind: 'up_to_date' });
-  assert.deepEqual(await checkForUpdate('0.3.0', answer(403, {})), { kind: 'offline' });
+  assert.deepEqual(await checkForUpdate('0.3.0', answer(403, {})), { kind: 'busy' });
+  assert.deepEqual(await checkForUpdate('0.3.0', answer(500, {})), { kind: 'offline' });
   assert.deepEqual(await checkForUpdate('0.3.0', async () => { throw new Error('sin red'); }), { kind: 'offline' });
 });

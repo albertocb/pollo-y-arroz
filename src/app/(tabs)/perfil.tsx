@@ -239,16 +239,16 @@ function Updates() {
                 <AppText variant="label" secondary>
                     {t('update.installed', { version: INSTALLED_VERSION ?? '?' })}
                 </AppText>
-                {update ? <UpdateCard release={update} /> : null}
+                {update ? <UpdateCard release={update} style={{ marginVertical: spacing.s }} /> : null}
                 <Button label={t(checking ? 'update.checking' : 'update.check')} kind={update ? 'quiet' : 'main'} disabled={checking} onPress={() => void check()} />
                 {!update && status === 'up_to_date' ? (
                     <AppText variant="caption" style={{ color: colors.onTargetText }}>
                         {t('update.upToDate')}
                     </AppText>
                 ) : null}
-                {status === 'offline' ? (
+                {status === 'offline' || status === 'busy' ? (
                     <AppText variant="caption" style={{ color: colors.overText }}>
-                        {t('update.offline')}
+                        {t(status === 'busy' ? 'update.busy' : 'update.offline')}
                     </AppText>
                 ) : null}
                 <AppText variant="label" secondary>

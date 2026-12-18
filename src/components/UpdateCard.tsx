@@ -1,4 +1,4 @@
-import { Linking, View } from 'react-native';
+import { Linking, StyleProp, View, ViewStyle } from 'react-native';
 import { t } from '../i18n';
 import { plainNotes, type Release } from '../sources/updates';
 import { spacing, useTheme } from '../theme/theme';
@@ -11,11 +11,11 @@ import { Card } from './Card';
  * the browser. Android then asks the user to confirm the install, as always.
  * With `onDismiss` (Today) it can be closed until the next version.
  */
-export function UpdateCard({ release, onDismiss }: { release: Release; onDismiss?: () => void }) {
+export function UpdateCard({ release, onDismiss, style }: { release: Release; onDismiss?: () => void; style?: StyleProp<ViewStyle> }) {
     const { colors } = useTheme();
     const notes = plainNotes(release.notes);
     return (
-        <Card style={{ gap: spacing.s, backgroundColor: colors.primarySoft, borderWidth: 0 }}>
+        <Card style={[{ gap: spacing.s, backgroundColor: colors.primarySoft, borderWidth: 0 }, style]}>
             <AppText variant="heading" style={{ color: colors.text }}>
                 {t('update.available', { version: release.version })}
             </AppText>

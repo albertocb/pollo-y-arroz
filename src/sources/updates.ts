@@ -14,6 +14,8 @@ const USER_AGENT = 'PolloYArroz (Android; https://github.com/albertocb/pollo-y-a
 
 /** At most one automatic check a day; the button in Profile checks whenever it is pressed. */
 export const AUTO_CHECK_EVERY_MS = 24 * 60 * 60 * 1000;
+/** After a failed automatic check, wait this long before trying again, however often the app opens. */
+export const AUTO_RETRY_AFTER_MS = 60 * 60 * 1000;
 
 export type Release = {
     /** Without the leading "v": "0.4.0". */
@@ -50,6 +52,7 @@ export function cleanNotes(body: string): string {
 export function plainNotes(notes: string): string {
     return notes
         .replace(/^#+\s*/gm, '')
+        .replace(/^[ \t]*[-*][ \t]+/gm, '• ')
         .replace(/\n[ \t]+(?=\S)/g, ' ')
         .replace(/\n{2,}/g, '\n')
         .trim();
@@ -71,12 +74,17 @@ export function parseRelease(body: unknown): Release | null {
     };
 }
 
-/** True when the daily automatic check is due. */
-export function autoCheckDue(lastCheckedAt: number | null, now: number): boolean {
-    return lastCheckedAt == null || now - lastCheckedAt >= AUTO_CHECK_EVERY_MS || now < lastCheckedAt;
+/**
+ * True when the daily automatic check is due: a day after the last check that
+ * worked, and never sooner than an hour after the last attempt that failed.
+ */
+export function autoCheckDue(lastCheckedAt: number | null, now: number, lastFailedAt: number | null = null): boolean {
+    const since = (t: number | null, ms: number) => t == null || now - t >= ms || now < t;
+    return since(lastCheckedAt, AUTO_CHECK_EVERY_MS) && since(lastFailedAt, AUTO_RETRY_AFTER_MS);
 }
 
-export type UpdateCheck = { kind: 'available'; release: Release } | { kind: 'up_to_date' } | { kind: 'offline' };
+/** `busy`: GitHub refused because too many checks came from the same network (60 an hour without an account). */
+export type UpdateCheck = { kind: 'available'; release: Release } | { kind: 'up_to_date' } | { kind: 'busy' } | { kind: 'offline' };
 
 /** Asks GitHub for the latest release and compares it with `installed`. Any network trouble is `offline`. */
 export async function checkForUpdate(installed: string | null | undefined, fetchImpl: typeof fetch = fetch, timeoutMs = 8000): Promise<UpdateCheck> {
@@ -89,6 +97,7 @@ export async function checkForUpdate(installed: string | null | undefined, fetch
         });
         // 404: no release published yet, so nothing newer than this one.
         if (response.status === 404) return { kind: 'up_to_date' };
+        if (response.status === 403 || response.status === 429) return { kind: 'busy' };
         if (!response.ok) return { kind: 'offline' };
         const release = parseRelease(await response.json());
         return release && isNewer(release.version, installed) ? { kind: 'available', release } : { kind: 'up_to_date' };

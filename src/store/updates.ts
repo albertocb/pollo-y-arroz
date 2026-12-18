@@ -7,12 +7,14 @@ import { autoCheckDue, checkForUpdate, isNewer, type Release } from '../sources/
 /** The version this build was made with (app.json `version`). */
 export const INSTALLED_VERSION: string | null = Constants.expoConfig?.version ?? null;
 
-type Status = 'idle' | 'checking' | 'up_to_date' | 'offline';
+type Status = 'idle' | 'checking' | 'up_to_date' | 'busy' | 'offline';
 
 type Updates = {
     /** Check once a day when the app opens. On by default; off in Profile. */
     autoCheck: boolean;
     lastCheckedAt: number | null;
+    /** Last attempt that failed, so the automatic check waits before trying again. */
+    lastFailedAt: number | null;
     /** The newer release last found, kept so the notice survives a restart without internet. */
     available: Release | null;
     /** A version the user closed the notice for in Today: not shown there again. */
@@ -38,6 +40,7 @@ export const useUpdates = create<Updates>()(
         (set, get) => ({
             autoCheck: true,
             lastCheckedAt: null,
+            lastFailedAt: null,
             available: null,
             dismissed: null,
             status: 'idle',
@@ -47,25 +50,26 @@ export const useUpdates = create<Updates>()(
                 if (get().status === 'checking') return;
                 set({ status: 'checking' });
                 const result = await checkForUpdate(INSTALLED_VERSION);
-                if (result.kind === 'offline') {
-                    set({ status: 'offline' });
+                if (result.kind === 'offline' || result.kind === 'busy') {
+                    set({ status: result.kind, lastFailedAt: Date.now() });
                     return;
                 }
                 set({
                     status: result.kind === 'available' ? 'idle' : 'up_to_date',
                     available: result.kind === 'available' ? result.release : null,
                     lastCheckedAt: Date.now(),
+                    lastFailedAt: null,
                 });
             },
             checkIfDue: () => {
-                const { autoCheck, lastCheckedAt, check } = get();
-                if (autoCheck && autoCheckDue(lastCheckedAt, Date.now())) void check();
+                const { autoCheck, lastCheckedAt, lastFailedAt, check } = get();
+                if (autoCheck && autoCheckDue(lastCheckedAt, Date.now(), lastFailedAt)) void check();
             },
         }),
         {
             name: 'settings.updates',
             storage,
-            partialize: ({ autoCheck, lastCheckedAt, available, dismissed }) => ({ autoCheck, lastCheckedAt, available, dismissed }),
+            partialize: ({ autoCheck, lastCheckedAt, lastFailedAt, available, dismissed }) => ({ autoCheck, lastCheckedAt, lastFailedAt, available, dismissed }),
         },
     ),
 );
