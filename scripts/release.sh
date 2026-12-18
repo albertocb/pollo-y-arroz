@@ -7,7 +7,8 @@
 #
 # Needs the release key (see plugins/withReleaseSigning.js), JDK 17, the
 # Android SDK and a logged-in `gh`. Optional environment:
-#   ABIS=arm64-v8a           CPU architectures to build for (x86_64 for the emulator)
+#   ABIS=arm64-v8a           CPU architectures to build for; x86_64 (emulator) only
+#                            with --build-only, as it adds ~33 MB to the APK
 #   GRADLE_WORKERS=4         parallel Gradle workers; fewer uses less memory
 #   JAVA_HOME_17=...         JDK 17 (default /usr/lib/jvm/java-17-openjdk)
 #   ANDROID_HOME=...         Android SDK (default ~/Android/Sdk)
@@ -34,6 +35,12 @@ for arg in "$@"; do
         *) die "unknown argument: $arg" ;;
     esac
 done
+
+# Phones only need arm64-v8a. Adding x86_64 for the emulator doubles the native
+# libraries (v0.4.0 shipped at 78 MB instead of 45 MB), so it never gets published.
+if [[ "$BUILD_ONLY" == false && "$ABIS" != "arm64-v8a" ]]; then
+    die "releases are arm64-v8a only (ABIS=$ABIS): use --build-only for an emulator APK"
+fi
 
 json() { node -p "require('./app.json').expo.$1"; }
 CURRENT_VERSION="$(json version)"

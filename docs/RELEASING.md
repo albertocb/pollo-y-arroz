@@ -43,7 +43,10 @@ clave en `scripts/release-signing.sha256`); y crea el commit, la etiqueta y
 la release en GitHub con el APK.
 
 `npm run release -- --build-only` solo compila `dist/polloyarroz-<versión>.apk`
-para probarlo. `ABIS=arm64-v8a,x86_64` también compila para el emulador.
+para probarlo. `ABIS=arm64-v8a,x86_64` también compila para el emulador, pero
+solo con `--build-only`: las releases se publican siempre solo para arm64, que
+es lo que usan los móviles. Con x86_64 las librerías nativas ocupan el doble
+(la v0.4.0 salió con 78 MB en vez de 45 MB), y el script se niega a publicarlo.
 
 ## Cuándo publicar
 
