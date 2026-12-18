@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<g transform="translate(512 500) scale(0.86) translate(-512 -490)">
+  <!-- drumstick behind the rice -->
+  <g transform="rotate(-32 620 460)">
+    <g stroke="#2B2118" stroke-width="28" fill="#2B2118">
+      <circle cx="596" cy="190" r="32"/><circle cx="644" cy="190" r="32"/>
+      <rect x="598" y="190" width="44" height="200" rx="22"/>
+    </g>
+    <g fill="#FFF8EA">
+      <circle cx="596" cy="190" r="32"/><circle cx="644" cy="190" r="32"/>
+      <rect x="598" y="190" width="44" height="200" rx="22"/>
+    </g>
+    <path d="M620 300 C 520 330, 500 470, 550 540 C 585 590, 655 590, 690 540 C 740 470, 720 330, 620 300 Z" fill="#EFB49E" stroke="#2B2118" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M572 400 C 578 370, 595 350, 615 340" fill="none" stroke="#FBE3D8" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <!-- rice dome -->
+  <path d="M262 560 C 262 420, 380 380, 450 400 C 500 360, 600 370, 640 430 C 720 420, 770 490, 762 560 Z" fill="#FFFDF8" stroke="#2B2118" stroke-width="14" stroke-linejoin="round"/>
+  <g fill="#EDE3D3">
+    <ellipse cx="360" cy="480" rx="16" ry="8" transform="rotate(-20 360 480)"/>
+    <ellipse cx="430" cy="450" rx="16" ry="8" transform="rotate(15 430 450)"/>
+    <ellipse cx="500" cy="500" rx="16" ry="8" transform="rotate(-10 500 500)"/>
+    <ellipse cx="580" cy="470" rx="16" ry="8" transform="rotate(25 580 470)"/>
+    <ellipse cx="660" cy="510" rx="16" ry="8" transform="rotate(-25 660 510)"/>
+    <ellipse cx="320" cy="530" rx="16" ry="8" transform="rotate(10 320 530)"/>
+    <ellipse cx="420" cy="530" rx="16" ry="8" transform="rotate(-30 420 530)"/>
+    <ellipse cx="710" cy="545" rx="14" ry="7" transform="rotate(5 710 545)"/>
+  </g>
+  <!-- bowl -->
+  <path d="M232 560 L792 560 C 792 690, 680 780, 512 780 C 344 780, 232 690, 232 560 Z" fill="#F2C662" stroke="#2B2118" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M300 610 C 330 680, 400 720, 470 730" fill="none" stroke="#FBEBC4" stroke-width="18" stroke-linecap="round"/>
+  <rect x="430" y="776" width="164" height="30" rx="12" fill="#E0A21B" stroke="#2B2118" stroke-width="14" stroke-linejoin="round"/>
+</g>
+</svg>
