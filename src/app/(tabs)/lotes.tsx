@@ -12,6 +12,7 @@ import { per100gCooked, rounded } from '../../domain/nutrition/batch';
 import { t } from '../../i18n';
 import { listActiveBatches, type BatchWithLeft } from '../../repositories/batches';
 import { listRecipes, type RecipeSummary } from '../../repositories/recipes';
+import { listShopping } from '../../repositories/shopping';
 import { leftLabel } from '../../components/batchLabels';
 import { useBatchDraft, useRecipeDraft } from '../../store/batchDraft';
 import { radius, spacing, useTheme } from '../../theme/theme';
@@ -19,6 +20,7 @@ import { radius, spacing, useTheme } from '../../theme/theme';
 export default function Batches() {
     const batches = useDbQuery(listActiveBatches);
     const recipes = useDbQuery(listRecipes);
+    const shopCount = useDbQuery((d) => listShopping(d).length);
     return (
         <Screen>
             <AppText variant="title">{t('batches.title')}</AppText>
@@ -37,6 +39,7 @@ export default function Batches() {
                 }}
             />
             <Button label={t('quick.button')} kind="quiet" onPress={() => router.push({ pathname: '/ingrediente', params: { for: 'quick' } })} />
+            <Button label={shopCount > 0 ? t('shop.open', { n: shopCount }) : t('shop.scanAll')} kind="quiet" onPress={() => router.push(shopCount > 0 ? '/compra' : '/escanear-compra')} />
 
             <AppText variant="title" style={{ marginTop: spacing.m }}>
                 {t('recipes.title')}

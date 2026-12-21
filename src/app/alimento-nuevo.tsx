@@ -12,6 +12,7 @@ import { db } from '../db/client';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { deviceLanguage, t } from '../i18n';
 import { createFood, getFood } from '../repositories/foods';
+import { addToShopping } from '../repositories/shopping';
 import { COFID_ATTRIBUTION, suggestFoods, type Suggestion } from '../sources/cofid';
 import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/genericFoods';
 import { contributeUrl, isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
@@ -109,6 +110,11 @@ export default function NewFood() {
         // The pack weight is saved with the food: a quick batch starts from it, now and next time.
         if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id } });
         if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: id } });
+        // Scanning the whole shop: onto the list and back to the camera for the next pack.
+        if (target === 'shopping') {
+            addToShopping(db, id);
+            return router.back();
+        }
         if (target === 'supplement') {
             useSupplementFood.getState().pick(id);
             return router.back();
