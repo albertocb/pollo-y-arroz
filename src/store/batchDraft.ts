@@ -190,8 +190,12 @@ export const useRecipeDraft = create<RecipeDraft>()(
     ),
 );
 
-/** Where a scanned or newly created food goes. */
-export type FoodTarget = 'log' | 'batch' | 'recipe';
+/**
+ * Where a scanned or newly created food goes: logging it, the batch or
+ * recipe being written, a quick batch of it alone, or the screen that asks
+ * what it is for (`choose`, scanning from Add).
+ */
+export type FoodTarget = 'log' | 'batch' | 'recipe' | 'quick' | 'choose';
 
 export function addToDraft(target: FoodTarget, food: PickedFood): void {
     if (target === 'batch') useBatchDraft.getState().addIngredient(food);

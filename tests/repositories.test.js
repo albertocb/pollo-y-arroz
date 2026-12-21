@@ -7,7 +7,7 @@ const { drizzle } = require('drizzle-orm/expo-sqlite');
 const schema = require('../.tmp-test/db/schema');
 const { getProfile, saveProfile } = require('../.tmp-test/repositories/profile');
 const { saveWeighIn, listWeighIns, deleteWeighIn } = require('../.tmp-test/repositories/weighIns');
-const { seedGenericFoods, createFood, searchFoods, recentFoods } = require('../.tmp-test/repositories/foods');
+const { seedGenericFoods, createFood, searchFoods, recentFoods, getGenericFood } = require('../.tmp-test/repositories/foods');
 const { createBatch, listActiveBatches, getBatch, finishBatch } = require('../.tmp-test/repositories/batches');
 const { logFood, logBatchPortion, entriesForDate, deleteEntry, totalOf, proteinByDay } = require('../.tmp-test/repositories/log');
 const { GENERIC_FOODS } = require('../.tmp-test/sources/genericFoods');
@@ -56,6 +56,9 @@ test('generic foods are seeded once and refreshed in the phone language', async 
   assert.equal(byKey(db, 'banana').name, 'Banana');
   seedGenericFoods(db, 'es');
   assert.equal(byKey(db, 'banana').name, 'Plátano');
+  // The quick batch offers this oil by its key.
+  assert.equal(getGenericFood(db, 'olive_oil').name, 'Aceite de oliva');
+  assert.equal(getGenericFood(db, 'nope'), undefined);
 });
 
 test('every generic food is coherent: macros fit in 100 g and roughly explain the kcal', () => {

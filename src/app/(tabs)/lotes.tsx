@@ -36,6 +36,7 @@ export default function Batches() {
                     router.push('/lote-nuevo');
                 }}
             />
+            <Button label={t('quick.button')} kind="quiet" onPress={() => router.push({ pathname: '/ingrediente', params: { for: 'quick' } })} />
 
             <AppText variant="title" style={{ marginTop: spacing.m }}>
                 {t('recipes.title')}

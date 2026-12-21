@@ -16,13 +16,14 @@ import { addToDraft, type FoodTarget } from '../store/batchDraft';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 /**
- * Picks one ingredient for the batch or recipe being written. The search box
+ * Picks one ingredient for the batch or recipe being written, or the food
+ * of a quick batch. The search box
  * stays at the top and the results scroll under it, so the keyboard never
  * hides them.
  */
 export default function PickIngredient() {
     const params = useLocalSearchParams<{ for?: FoodTarget }>();
-    const target: Exclude<FoodTarget, 'log'> = params.for === 'recipe' ? 'recipe' : 'batch';
+    const target: 'batch' | 'recipe' | 'quick' = params.for === 'recipe' || params.for === 'quick' ? params.for : 'batch';
     const { colors } = useTheme();
     const [query, setQuery] = useState('');
     const results = useDbQuery((d) => (query.trim() ? searchFoods(d, query, 40) : []));
@@ -31,7 +32,7 @@ export default function PickIngredient() {
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
             <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
                 <View style={{ padding: spacing.m, paddingBottom: spacing.s, gap: spacing.m }}>
-                    <Header title={t('batchNew.searchIngredient')} />
+                    <Header title={target === 'quick' ? t('quick.pickTitle') : t('batchNew.searchIngredient')} />
                     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
                         <Field label={t('add.search')} placeholder={t('add.searchPlaceholder')} value={query} onChangeText={setQuery} autoCorrect={false} autoFocus />
                         <Pressable
@@ -55,6 +56,8 @@ export default function PickIngredient() {
                             title={f.name}
                             detail={foodDetail(f)}
                             onPress={() => {
+                                // A quick batch is of this one food: on to its own screen.
+                                if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: f.id } });
                                 addToDraft(target, { foodId: f.id, name: f.name, state: f.state, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, fiber: f.fiber });
                                 router.back();
                             }}

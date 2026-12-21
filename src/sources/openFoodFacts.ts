@@ -14,7 +14,8 @@ export const OFF_SOURCE = 'Open Food Facts';
 /** OFF asks every app to name itself, so a broken client can be contacted. */
 export const OFF_USER_AGENT = 'PolloYArroz/0.2 (Android; https://github.com/albertocb/pollo-y-arroz)';
 
-const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments';
+// `quantity` must be asked for too: without it OFF leaves out `product_quantity`.
+const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit';
 
 /**
  * Where Alberto shops (2026-12-21): the United Kingdom. Chain-internal codes
@@ -38,6 +39,8 @@ export type OffProduct = {
     fiber: number | null;
     /** Countries OFF says it is sold in, as OFF tags ("en:united-kingdom"); empty when unknown. */
     countries: string[];
+    /** Net weight of the pack in grams, when OFF has it in g or kg (a drink in ml is left out). */
+    packGrams: number | null;
 };
 
 const KJ_PER_KCAL = 4.184;
@@ -49,6 +52,19 @@ function number(value: unknown): number | null {
 
 function text(value: unknown): string | null {
     return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+/**
+ * The pack's net weight in grams, from OFF's `product_quantity` (a number
+ * in the unit of `product_quantity_unit`, grams when it is missing).
+ */
+export function packGrams(quantity: unknown, unit: unknown): number | null {
+    const n = number(quantity);
+    if (n == null || n === 0) return null;
+    const u = typeof unit === 'string' ? unit.trim().toLowerCase() : 'g';
+    if (u === 'g' || u === '') return Math.round(n);
+    if (u === 'kg') return Math.round(n * 1000);
+    return null;
 }
 
 /**
@@ -76,6 +92,7 @@ export function parseProduct(code: string, body: unknown): OffProduct | null {
         fat: number(n['fat_100g']),
         fiber: number(n['fiber_100g']),
         countries,
+        packGrams: packGrams(product.product_quantity, product.product_quantity_unit),
     };
 }
 

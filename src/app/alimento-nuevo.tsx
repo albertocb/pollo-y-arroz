@@ -16,6 +16,7 @@ import { COFID_ATTRIBUTION, suggestFoods, type Suggestion } from '../sources/cof
 import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/genericFoods';
 import { isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
+import { useScanPrefs } from '../store/scanPrefs';
 import { spacing, useTheme } from '../theme/theme';
 
 type Values = { kcal: string; protein: string; carbs: string; fat: string; fiber: string };
@@ -28,7 +29,7 @@ const show = (n: number | null) => (n == null ? '' : formatNumber(n, n % 1 ? 1 :
  * A food per 100 g, typed from its label or filled from Open Food Facts when
  * it comes from a scanned barcode. When Open Food Facts lacks the product or
  * its values, the closest foods of CoFID (the UK table) are offered by name. `for` says where it goes next: logging it,
- * or the batch or recipe being written.
+ * the batch or recipe being written, a quick batch, or the screen that asks what it is for.
  */
 export default function NewFood() {
     const params = useLocalSearchParams<{ name?: string; for?: FoodTarget; barcode?: string }>();
@@ -37,7 +38,9 @@ export default function NewFood() {
     const { colors } = useTheme();
     const [name, setName] = useState(params.name ?? '');
     const [brand, setBrand] = useState('');
-    const [state, setState] = useState<FoodState>(target === 'log' ? 'ready' : 'raw');
+    // Ingredients come raw as sold; only what is eaten as it is starts as "ready".
+    const eatsIt = target === 'log' || (target === 'choose' && useScanPrefs.getState().destination === 'eat');
+    const [state, setState] = useState<FoodState>(eatsIt ? 'ready' : 'raw');
     const [values, setValues] = useState<Values>(EMPTY);
     const [lookup, setLookup] = useState<Lookup | 'loading' | null>(barcode ? 'loading' : null);
     const [valuesFrom, setValuesFrom] = useState<ValuesFrom>(null);
@@ -98,6 +101,10 @@ export default function NewFood() {
         const source = valuesFrom === 'off' ? OFF_SOURCE : valuesFrom ? SOURCE_NAMES[valuesFrom] : undefined;
         const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source });
         if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id } });
+        // The pack weight from Open Food Facts fills in the raw grams of a quick batch.
+        const pack = fromOff && lookup.product.packGrams ? String(lookup.product.packGrams) : undefined;
+        if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id, packGrams: pack } });
+        if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: id, packGrams: pack } });
         const food = getFood(db, id)!;
         addToDraft(target, { foodId: id, name: food.name, state: food.state, kcal, protein, carbs, fat, fiber: food.fiber });
         router.back();

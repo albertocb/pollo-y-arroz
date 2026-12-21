@@ -1,4 +1,5 @@
 import { desc, eq, sql } from 'drizzle-orm';
+import { createBatch } from './batches';
 import { batches, batchIngredients, foods, recipeIngredients, recipes, type FREEZES } from '../db/schema';
 import { batchTotal, type Nutrients } from '../domain/nutrition/batch';
 import type { FoodState } from '../sources/genericFoods';
@@ -114,5 +115,52 @@ export function recipeFromBatch(db: Db, batchId: number): number {
         const id = createRecipe(tx as unknown as Db, { name: batch.name, ingredients });
         tx.update(batches).set({ recipeId: id }).where(eq(batches.id, batchId)).run();
         return id;
+    });
+}
+
+/** Recipes that use a food, the most recently cooked first: "another batch of…" after scanning it. */
+export function recipesWithFood(db: Db, foodId: number): RecipeSummary[] {
+    const ids = new Set(
+        db
+            .select({ recipeId: recipeIngredients.recipeId })
+            .from(recipeIngredients)
+            .where(eq(recipeIngredients.foodId, foodId))
+            .all()
+            .map((r) => r.recipeId),
+    );
+    return listRecipes(db).filter((r) => ids.has(r.id));
+}
+
+export type QuickBatch = {
+    name: string;
+    foodId: number;
+    rawGrams: number;
+    /** Cooking oil, weighed like any ingredient (docs/PRODUCTO.md: the oil goes in whole). */
+    oil?: { foodId: number; grams: number } | null;
+    cookedGrams: number;
+    portions?: number | null;
+    cookedOn: string;
+    /** Keep it as a recipe, so the same pack can be cooked again in one tap. */
+    saveAsRecipe: boolean;
+};
+
+/**
+ * A batch of one food (and its oil): a tray of chicken breasts grilled for
+ * two or three meals. Saved as a recipe of the same name, or linked to the
+ * one that already exists, so it is offered again next time.
+ */
+export function createQuickBatch(db: Db, batch: QuickBatch): { batchId: number; recipeId: number | null } {
+    const ingredients = [{ foodId: batch.foodId, rawGrams: batch.rawGrams }];
+    if (batch.oil && batch.oil.grams > 0) ingredients.push({ foodId: batch.oil.foodId, rawGrams: batch.oil.grams });
+    return db.transaction((tx) => {
+        const d = tx as unknown as Db;
+        let recipeId: number | null = null;
+        if (batch.saveAsRecipe) {
+            const name = batch.name.trim().toLocaleLowerCase('es');
+            const same = recipesWithFood(d, batch.foodId).find((r) => r.name.trim().toLocaleLowerCase('es') === name);
+            recipeId = same?.id ?? createRecipe(d, { name: batch.name, ingredients });
+        }
+        const batchId = createBatch(d, { name: batch.name, cookedGrams: batch.cookedGrams, portions: batch.portions, cookedOn: batch.cookedOn, recipeId, ingredients });
+        return { batchId, recipeId };
     });
 }
