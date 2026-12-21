@@ -140,6 +140,20 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   compra en ráfaga y una sección «De tu compra» al elegir ingredientes, sin
   llevar la cuenta de gramos de despensa.
 
+### Agua, cafeína y suplementos (decidido con Alberto el 2026-12-21)
+
+- **Tarjeta en Hoy** con un botón por cosa: un toque apunta la dosis habitual,
+  con «Deshacer»; mantener pulsado cambia cantidad u hora. Nada se apunta solo.
+- **Lo que tiene calorías es comida.** El batido (y el colágeno, si se enlaza
+  su alimento) crea su entrada en el diario y su toma a la vez, se apunte desde
+  el botón, desde Añadir o desde un patrón. Lo demás va en su propia tabla.
+- **Tomar algo con su botón no cierra una comida del patrón**, salvo que esa
+  comida sea solo eso («Batido post-entreno»).
+- **Colágeno: se registra con un aviso y no se sugiere nunca**, tampoco por
+  molestias anotadas en EarnBurn (EVIDENCIA §10).
+- **Después**: compartir los totales con EarnBurn mediante
+  `shared_health_contract`; aviso de cafeína según la hora de dormir.
+
 ### Patrones de comidas (decidido con Alberto el 2026-12-17)
 
 - **Dos patrones fijos**: lunes a viernes y fin de semana. Cada uno tiene

@@ -33,6 +33,7 @@ test('Monday to Friday is one pattern, Saturday and Sunday the other', () => {
 test('times are read the way people type them', () => {
   assert.equal(P.parseTime('16:30'), '16:30');
   assert.equal(P.parseTime('8.05'), '08:05');
+  assert.equal(P.parseTime('18,30'), '18:30');
   assert.equal(P.parseTime('2230'), '22:30');
   assert.equal(P.parseTime('22h30'), '22:30');
   assert.equal(P.parseTime('24:00'), null);

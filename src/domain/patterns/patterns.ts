@@ -34,7 +34,7 @@ export function weekOf(date: string): string[] {
 
 /** "8:5", "08:05" or "0805" read as "08:05"; null if it is not a time of day. */
 export function parseTime(text: string): string | null {
-    const match = /^\s*(\d{1,2})\s*[:.h]?\s*(\d{2})\s*$/.exec(text);
+    const match = /^\s*(\d{1,2})\s*[:.,h]?\s*(\d{2})\s*$/.exec(text);
     if (!match) return null;
     const [h, m] = [Number(match[1]), Number(match[2])];
     if (h > 23 || m > 59) return null;

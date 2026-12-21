@@ -4,6 +4,7 @@ import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { confirmIncompleteDay } from '../../components/confirmIncompleteDay';
+import { IntakeToday } from '../../components/IntakeToday';
 import { Divider, ListRow } from '../../components/ListRow';
 import { MacroBar } from '../../components/MacroBar';
 import { ProgressRing } from '../../components/ProgressRing';
@@ -18,6 +19,7 @@ import { MEALS } from '../../domain/nutrition/meals';
 import { dayKind } from '../../domain/patterns/patterns';
 import { t } from '../../i18n';
 import { isDayIncomplete } from '../../repositories/incompleteDays';
+import { isFromIntake } from '../../repositories/intakes';
 import { deleteEntry, entriesForDate, totalOf, type LogEntry } from '../../repositories/log';
 import { doneSlots, getPattern, inPattern, saveDayAsPattern, setSkipped, unclosedMeals, weekStates, type PatternSlot } from '../../repositories/patterns';
 import { currentTargets } from '../../repositories/targets';
@@ -57,7 +59,7 @@ export default function Today() {
     const incomplete = useDbQuery((d) => isDayIncomplete(d, today));
 
     const confirmDelete = (entry: LogEntry) =>
-        Alert.alert(t('today.deleteTitle', { name: entry.name }), undefined, [
+        Alert.alert(t('today.deleteTitle', { name: entry.name }), isFromIntake(db, entry.id) ? t('today.deleteIntake') : undefined, [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('common.delete'), style: 'destructive', onPress: () => deleteEntry(db, entry.id) },
         ]);
@@ -99,6 +101,8 @@ export default function Today() {
                     <Button label={t('today.setup.action')} kind="quiet" onPress={() => router.navigate('/perfil')} style={{ borderColor: colors.onFill, marginTop: spacing.s }} />
                 </Card>
             )}
+
+            <IntakeToday today={today} />
 
             {update && update.version !== dismissed ? <UpdateCard release={update} onDismiss={() => dismissUpdate(update.version)} /> : null}
 

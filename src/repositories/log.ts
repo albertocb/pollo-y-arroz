@@ -1,22 +1,44 @@
-import { and, asc, eq, gte, lte, sql } from 'drizzle-orm';
-import { batches, foods, logEntries } from '../db/schema';
+import { and, asc, eq, gte, isNull, lte, sql } from 'drizzle-orm';
+import { batches, foods, intakeItems, intakes, logEntries } from '../db/schema';
+import { localDate, localTime } from '../domain/common/dates';
+import { scaleAmounts } from '../domain/intake/intake';
 import { add, portionByWeight, scale, ZERO, type Nutrients } from '../domain/nutrition/batch';
 import type { Meal } from '../domain/nutrition/meals';
 import type { Db } from './types';
 
 export type LogEntry = typeof logEntries.$inferSelect;
 
-/** Logs grams of a food; the nutrients are copied so later edits of the food do not rewrite the day. */
-export function logFood(db: Db, entry: { date: string; meal: Meal; foodId: number; grams: number }): number {
+/**
+ * Logs grams of a food; the nutrients are copied so later edits of the food do
+ * not rewrite the day. When the food is behind a supplement (a shake), its
+ * intake is noted too, whichever screen it was logged from. `fromButton` says
+ * it came from the supplement's own button and not as part of a meal.
+ */
+export function logFood(db: Db, entry: { date: string; meal: Meal; foodId: number; grams: number; time?: string | null; fromButton?: boolean }): number {
     if (!(entry.grams > 0)) throw new RangeError('grams must be more than 0');
     const food = db.select().from(foods).where(eq(foods.id, entry.foodId)).get();
     if (!food) throw new RangeError(`food ${entry.foodId} does not exist`);
     const n = scale(food, entry.grams);
-    return db
-        .insert(logEntries)
-        .values({ date: entry.date, meal: entry.meal, foodId: food.id, name: food.name, grams: entry.grams, ...n })
-        .returning({ id: logEntries.id })
-        .get().id;
+    return db.transaction((tx) => {
+        const id = tx
+            .insert(logEntries)
+            .values({ date: entry.date, meal: entry.meal, foodId: food.id, name: food.name, grams: entry.grams, ...n })
+            .returning({ id: logEntries.id })
+            .get().id;
+        const item = tx
+            .select()
+            .from(intakeItems)
+            .where(and(eq(intakeItems.foodId, food.id), isNull(intakeItems.archivedAt)))
+            .get();
+        if (item?.foodGrams) {
+            const doses = entry.grams / item.foodGrams;
+            const time = entry.time !== undefined ? entry.time : entry.date === localDate() ? localTime() : null;
+            tx.insert(intakes)
+                .values({ date: entry.date, time, itemId: item.id, name: item.name, doses, ...scaleAmounts(item, doses), logEntryId: id, fromButton: entry.fromButton ?? false })
+                .run();
+        }
+        return id;
+    });
 }
 
 /** Logs a weighed portion of a cooked batch: its share of the cooked weight. */

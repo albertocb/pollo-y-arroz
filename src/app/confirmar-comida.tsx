@@ -34,7 +34,7 @@ export default function ConfirmMeal() {
     const date = params.date && isValidDate(params.date) ? params.date : localDate();
     const meal: Meal = MEALS.includes(params.meal as Meal) ? (params.meal as Meal) : 'breakfast';
     const { colors } = useTheme();
-    const [lines, setLines] = useState<Line[]>(() => suggestMeal(db, date, meal).map((l) => ({ ...l, typed: formatNumber(l.grams, l.grams % 1 ? 1 : 0).replace('.', ''), removed: false })));
+    const [lines, setLines] = useState<Line[]>(() => suggestMeal(db, date, meal).map((l) => ({ ...l, typed: formatNumber(l.grams, l.grams % 1 ? 1 : 0).replace('.', ''), removed: l.alreadyTaken })));
     const slot = getPattern(db, dayKind(date)).find((s) => s.meal === meal);
     const title = slot?.label || t(`meal.${meal}`);
 
@@ -71,8 +71,8 @@ export default function ConfirmMeal() {
                             const usable = !!(l.source && l.perGram);
                             const off = l.removed || !usable;
                             return (
-                                <View key={l.key} style={{ gap: spacing.xs, opacity: off ? 0.5 : 1 }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
+                                <View key={l.key} style={{ gap: spacing.xs }}>
+                                    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s, opacity: off ? 0.5 : 1 }}>
                                         <Field label={l.name} suffix="g" numeric editable={!off} value={l.typed} onChangeText={(typed) => update(l.key, { typed })} selectTextOnFocus />
                                         {usable ? (
                                             <Pressable
@@ -85,6 +85,11 @@ export default function ConfirmMeal() {
                                             </Pressable>
                                         ) : null}
                                     </View>
+                                    {usable && l.alreadyTaken ? (
+                                        <AppText variant="caption" secondary>
+                                            {t('confirm.alreadyTaken')}
+                                        </AppText>
+                                    ) : null}
                                     {!usable ? (
                                         <AppText variant="caption" style={{ color: colors.overText }}>
                                             {t('confirm.unavailable')}

@@ -17,6 +17,7 @@ import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/gen
 import { contributeUrl, isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
 import { useScanPrefs } from '../store/scanPrefs';
+import { useSupplementFood } from '../store/supplementFood';
 import { spacing, useTheme } from '../theme/theme';
 
 type Values = { kcal: string; protein: string; carbs: string; fat: string; fiber: string };
@@ -39,7 +40,7 @@ export default function NewFood() {
     const [name, setName] = useState(params.name ?? '');
     const [brand, setBrand] = useState('');
     // Ingredients come raw as sold; only what is eaten as it is starts as "ready".
-    const eatsIt = target === 'log' || (target === 'choose' && useScanPrefs.getState().destination === 'eat');
+    const eatsIt = target === 'log' || target === 'supplement' || (target === 'choose' && useScanPrefs.getState().destination === 'eat');
     const [state, setState] = useState<FoodState>(eatsIt ? 'ready' : 'raw');
     const [values, setValues] = useState<Values>(EMPTY);
     const [lookup, setLookup] = useState<Lookup | 'loading' | null>(barcode ? 'loading' : null);
@@ -108,6 +109,10 @@ export default function NewFood() {
         // The pack weight is saved with the food: a quick batch starts from it, now and next time.
         if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id } });
         if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: id } });
+        if (target === 'supplement') {
+            useSupplementFood.getState().pick(id);
+            return router.back();
+        }
         const food = getFood(db, id)!;
         addToDraft(target, { foodId: id, name: food.name, state: food.state, kcal, protein, carbs, fat, fiber: food.fiber });
         router.back();

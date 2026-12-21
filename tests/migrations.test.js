@@ -65,3 +65,16 @@ test('updating marks the old empty fibre of foods with carbohydrates as no data'
   const entries = client.raw.prepare('SELECT name, fiber_partial FROM log_entries ORDER BY id').all().map((r) => [r.name, r.fiber_partial]);
   assert.deepEqual(entries, [['Pollo', 0], ['Bocadillo', 1]]);
 });
+
+test('updating from v0.4 adds the intake tables and keeps the diary and the profile', async () => {
+  const client = openDatabaseSync();
+  client.execSync('PRAGMA foreign_keys = ON;');
+  const db = drizzle(client);
+  await migrate(db, 7);
+  client.raw.exec(`INSERT INTO profile (id, sex, height_cm) VALUES (1, 'male', 180);
+    INSERT INTO log_entries (date, meal, name, grams, kcal, protein, carbs, fat, fiber) VALUES ('2026-12-14', 'lunch', 'Pollo', 100, 106, 24, 0, 1.1, 0);`);
+  await migrate(db);
+  assert.deepEqual({ ...client.raw.prepare('SELECT height_cm, water_target_ml, caffeine_limit_mg FROM profile').get() }, { height_cm: 180, water_target_ml: null, caffeine_limit_mg: null });
+  assert.equal(client.raw.prepare('SELECT count(*) AS n FROM log_entries').get().n, 1);
+  assert.equal(client.raw.prepare('SELECT count(*) AS n FROM intakes').get().n, 0);
+});

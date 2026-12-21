@@ -10,6 +10,7 @@ import m0005 from './0005_patterns_since.sql';
 import m0006 from './0006_incomplete_days.sql';
 import m0007 from './0007_fiber.sql';
 import m0008 from './0008_pack_grams.sql';
+import m0009 from './0009_intakes.sql';
 
   export default {
     journal,
@@ -22,7 +23,8 @@ m0004,
 m0005,
 m0006,
 m0007,
-m0008
+m0008,
+m0009
     }
   }
   

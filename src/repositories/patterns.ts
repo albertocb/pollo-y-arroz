@@ -1,5 +1,5 @@
-import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
-import { batches, foods, logEntries, patternItems, patternSlots, skippedSlots } from '../db/schema';
+import { and, asc, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
+import { batches, foods, intakes, logEntries, patternItems, patternSlots, skippedSlots } from '../db/schema';
 import { addDays, localDate } from '../domain/common/dates';
 import { portionByWeight, scale, type Nutrients } from '../domain/nutrition/batch';
 import { MEALS, type Meal } from '../domain/nutrition/meals';
@@ -84,6 +84,8 @@ export type DraftLine = {
     source: { foodId: number } | { batchId: number } | null;
     /** Nutrients of 1 g, to preview any amount typed. */
     perGram: Nutrients | null;
+    /** Already taken that day with its supplement button: left out unless the user puts it back. */
+    alreadyTaken: boolean;
 };
 
 /** What the pattern of that day suggests for a meal. Nothing is logged here. */
@@ -96,6 +98,15 @@ export function suggestMeal(db: Db, date: string, meal: Meal): DraftLine[] {
         .orderBy(asc(patternItems.id))
         .all();
     const active = listActiveBatches(db);
+    const taken = new Set(
+        db
+            .select({ foodId: logEntries.foodId })
+            .from(intakes)
+            .innerJoin(logEntries, eq(logEntries.id, intakes.logEntryId))
+            .where(and(eq(intakes.date, date), eq(intakes.fromButton, true)))
+            .all()
+            .map((r) => r.foodId),
+    );
     return items.map((item) => {
         const source = resolveSource(item, active);
         let perGram: Nutrients | null = null;
@@ -111,7 +122,7 @@ export function suggestMeal(db: Db, date: string, meal: Meal): DraftLine[] {
             perGram = portionByWeight(batch, batch.cookedGrams, 1);
             name = batch.name;
         }
-        return { key: String(item.id), name, grams: item.grams, source: perGram ? source : null, perGram };
+        return { key: String(item.id), name, grams: item.grams, source: perGram ? source : null, perGram, alreadyTaken: item.foodId != null && taken.has(item.foodId) };
     });
 }
 
@@ -134,6 +145,16 @@ export function confirmMeal(db: Db, date: string, meal: Meal, lines: { source: {
     });
 }
 
+/**
+ * The meal still pending that day that is only this food ("Batido
+ * post-entreno"): taking it with its button is having that meal.
+ */
+export function pendingMealOf(db: Db, date: string, foodId: number): Meal | null {
+    const done = doneSlots(db, date, date);
+    const slot = getPattern(db, dayKind(date)).find((s) => inPattern(s) && !done.has(`${date}|${s.meal}`) && s.items.every((i) => i.foodId === foodId));
+    return slot?.meal ?? null;
+}
+
 /** Marks a slot as not had that day (or clears the mark). */
 export function setSkipped(db: Db, date: string, meal: Meal, skipped: boolean): void {
     if (skipped) db.insert(skippedSlots).values({ date, meal }).onConflictDoNothing().run();
@@ -143,13 +164,22 @@ export function setSkipped(db: Db, date: string, meal: Meal, skipped: boolean): 
             .run();
 }
 
-/** "date|meal" of each slot that has something logged or was skipped, from `from` to `to`. */
-export function doneSlots(db: Db, from: string, to: string): Set<string> {
-    const logged = db
+/**
+ * Meals with something logged. A supplement taken with its own button does
+ * not count: a mid-morning shake is not having had breakfast.
+ */
+function loggedMeals(db: Db, from: string, to: string): { date: string; meal: Meal }[] {
+    return db
         .selectDistinct({ date: logEntries.date, meal: logEntries.meal })
         .from(logEntries)
-        .where(and(gte(logEntries.date, from), lte(logEntries.date, to)))
+        .leftJoin(intakes, and(eq(intakes.logEntryId, logEntries.id), eq(intakes.fromButton, true)))
+        .where(and(gte(logEntries.date, from), lte(logEntries.date, to), isNull(intakes.id)))
         .all();
+}
+
+/** "date|meal" of each slot that has something logged or was skipped, from `from` to `to`. */
+export function doneSlots(db: Db, from: string, to: string): Set<string> {
+    const logged = loggedMeals(db, from, to);
     const skipped = db
         .select()
         .from(skippedSlots)
@@ -165,14 +195,7 @@ export type Week = { days: string[]; rows: WeekRow[] };
 export function weekStates(db: Db, date: string): Week {
     const days = weekOf(date);
     const [from, to] = [days[0], days[6]];
-    const logged = new Set(
-        db
-            .selectDistinct({ date: logEntries.date, meal: logEntries.meal })
-            .from(logEntries)
-            .where(and(gte(logEntries.date, from), lte(logEntries.date, to)))
-            .all()
-            .map((r) => `${r.date}|${r.meal}`),
-    );
+    const logged = new Set(loggedMeals(db, from, to).map((r) => `${r.date}|${r.meal}`));
     const skipped = new Set(
         db
             .select()
