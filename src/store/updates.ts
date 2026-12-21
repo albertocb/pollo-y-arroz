@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { autoCheckDue, checkForUpdate, isNewer, type Release } from '../sources/updates';
+import { autoCheckDue, checkForUpdate, isNewer, versionStatus, type Release, type VersionStatus } from '../sources/updates';
 
 /** The version this build was made with (app.json `version`). */
 export const INSTALLED_VERSION: string | null = Constants.expoConfig?.version ?? null;
@@ -78,4 +78,11 @@ export const useUpdates = create<Updates>()(
 export function useAvailableUpdate(): Release | null {
     const available = useUpdates((s) => s.available);
     return available && isNewer(available.version, INSTALLED_VERSION) ? available : null;
+}
+
+/** Whether the installed version is the latest, from the last check that worked (saved, so it shows after a restart). */
+export function useVersionStatus(): VersionStatus {
+    const available = useUpdates((s) => s.available);
+    const lastCheckedAt = useUpdates((s) => s.lastCheckedAt);
+    return versionStatus(INSTALLED_VERSION, available, lastCheckedAt);
 }
