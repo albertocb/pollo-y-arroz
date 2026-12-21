@@ -2,6 +2,20 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.5.0 — sin publicar
+
+### Agua, cafeína y suplementos
+
+- Nueva tarjeta en Hoy: apunta agua, café, creatina, vitaminas, colágeno o tu
+  batido con un toque, y deshazlo si te equivocas. Mantén pulsado un botón para
+  cambiar la cantidad o la hora.
+- El batido suma sus calorías y su proteína, y no se cuenta dos veces si
+  también está en tu patrón de comidas.
+- En Perfil → Mis suplementos eliges qué tomas, tu objetivo de agua y tu
+  límite de cafeína. «Ver tomas» permite corregir días anteriores.
+- Avisos si te acercas al límite de cafeína o pasas del máximo de vitamina D,
+  y una nota sobre lo que se sabe (y lo que no) del colágeno.
+
 ## v0.4.5 — 2026-12-21
 
 ### Productos que faltan y peso del paquete

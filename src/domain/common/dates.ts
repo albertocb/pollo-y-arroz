@@ -6,6 +6,11 @@ export function localDate(d: Date = new Date()): string {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** HH:MM on the phone's clock. */
+export function localTime(d: Date = new Date()): string {
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export function addDays(date: string, days: number): string {
     const [y, m, d] = date.split('-').map(Number);
     return localDate(new Date(y, m - 1, d + days));

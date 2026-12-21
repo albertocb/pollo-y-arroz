@@ -206,6 +206,44 @@ menos 1 g de carbohidratos pasan a "sin dato" (antes un campo vacío se
 guardaba como 0); los que no tienen carbohidratos (carne, pescado, huevo,
 aceite) conservan su 0.
 
+## 10. Agua, cafeína y suplementos
+
+La app **registra** lo que se toma; no recomienda suplementos.
+
+| Sustancia | Valor en la app | Fuente |
+|---|---|---|
+| Agua | Objetivo de **bebida**: 2,0 L/día (hombre) o 1,6 L/día (mujer), editable. Es el 80 % del agua total adecuada (2,5 y 2,0 L); el 20 % restante suele venir de la comida. Pasarse no se marca | EFSA 2010 (agua) |
+| Cafeína | **Límite**, no objetivo: 400 mg/día y 200 mg por toma en adultos sanos. El usuario puede bajarlo, no subirlo. En embarazo o lactancia, 200 mg/día | EFSA 2015 (cafeína) |
+| Un café | 107 mg por 250 ml, editable | Gardiner et al. 2023 |
+| Creatina monohidrato | 5 g por toma por defecto; bastan 3–5 g/día y la fase de carga no es necesaria | Antonio et al. 2021 |
+| Vitamina D | La dosis del usuario. Aviso por encima de 100 µg/día (4000 UI; 1 µg = 40 UI). Referencia: 15 µg/día, menos con sol | EFSA 2023 (máximo tolerable); EFSA 2016 (ingesta adecuada) |
+| Vitamina C | La dosis del usuario. Referencia: 110 mg/día (hombre) y 95 mg/día (mujer), contando la dieta | EFSA 2013 |
+| Colágeno | La dosis del usuario, **sin objetivo y sin sugerirlo nunca** | Ver abajo |
+
+- **Solo se conoce lo que viene de suplementos**, no las vitaminas de la
+  comida: la app no dice nunca que "falta" una vitamina.
+- **Creatina y peso.** Al empezar puede haber retención de agua, sobre todo
+  dentro del músculo (Antonio 2021). Como el mantenimiento se calcula con el
+  peso (§4), puede salir algo más bajo de lo real unas semanas. Se avisa al
+  dar de alta la creatina; el cálculo no se toca.
+- **Cafeína y sueño.** Para no perder sueño, 8,8 h entre un café (107 mg) y
+  acostarse, y 13,2 h con un preentreno (217,5 mg) (Gardiner 2023). La app aún
+  no avisa de esto.
+
+### Colágeno: por qué lleva un aviso
+
+La app dice que "no está demostrado" que sirva para lo que se suele tomar, no
+que "no haya estudios": los hay, pero débiles.
+
+| Para qué | Qué se sabe | Fuente |
+|---|---|---|
+| Tendones | Tendón algo más grueso, sin mejora de sus propiedades mecánicas; certeza muy baja | Metaanálisis, Sports Med 2024 |
+| Piel | Sin beneficio en los ensayos de alta calidad ni en los que no pagó la industria (23 ensayos) | Myung y Park 2025, leído en un resumen |
+| Uñas | Un estudio de 2017 con 25 personas y sin grupo de control: no permite concluir nada | Resumen de ZOE |
+| Articulaciones sanas | Relación causa-efecto no establecida | EFSA 2011 |
+| Artrosis de rodilla | Algo menos de dolor, pero todos los ensayos con alto riesgo de sesgo | Metaanálisis, 2023 |
+| Músculo | Estimula la síntesis de proteína muscular menos que el suero o la lactoalbúmina | Oikawa 2020, en la revisión de 2021 |
+
 ## Fuentes
 
 - Iraki J, Fitschen P, Espinar S, Helms E. *Nutrition Recommendations for Bodybuilders in the Off-Season.* Sports 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710
@@ -229,3 +267,16 @@ aceite) conservan su 0.
 - Reynolds A, Mann J, Cummings J et al. *Carbohydrate quality and human health: a series of systematic reviews and meta-analyses.* Lancet 2019;393:434–445. https://pubmed.ncbi.nlm.nih.gov/30638909/
 - EFSA Panel on Dietetic Products, Nutrition and Allergies. *Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre.* EFSA Journal 2010;8(3):1462. https://www.efsa.europa.eu/en/efsajournal/pub/1462
 - Institute of Medicine. *Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids.* National Academies Press, 2005. https://nap.nationalacademies.org/catalog/10490
+- EFSA. *Scientific Opinion on Dietary Reference Values for water.* EFSA Journal 2010. https://core.ac.uk/download/13780775.pdf
+- EFSA. *Scientific Opinion on the safety of caffeine.* EFSA Journal 2015;13(5):4102. https://www.efsa.europa.eu/en/topics/topic/caffeine
+- Gardiner C et al. *The effect of caffeine on subsequent sleep: a systematic review and meta-analysis.* Sleep Med Rev 2023. https://pubmed.ncbi.nlm.nih.gov/36870101/
+- Antonio J et al. *Common questions and misconceptions about creatine supplementation.* JISSN 2021. https://pmc.ncbi.nlm.nih.gov/articles/PMC7871530
+- EFSA. *Scientific opinion on the tolerable upper intake level for vitamin D.* EFSA Journal 2023. https://pmc.ncbi.nlm.nih.gov/articles/PMC10407748
+- EFSA. *Dietary reference values for vitamin D.* EFSA Journal 2016;4547. https://efsa.europa.eu/en/efsajournal/pub/4547
+- EFSA. *Scientific Opinion on Dietary Reference Values for vitamin C.* EFSA Journal 2013. https://orbit.dtu.dk/en/publications/efsa-nda-panel-efsa-panel-on-dietetic-products-nutrition-and-alle-83/
+- Metaanálisis de péptidos de colágeno en tendón, músculo y fuerza. Sports Med 2024. https://link.springer.com/article/10.1007/s40279-024-02079-0
+- Metaanálisis de colágeno y piel (Myung y Park 2025): https://pubmed.ncbi.nlm.nih.gov/40761858/ ; resumen: https://sciencedaily.com/releases/2026/01/260129080443.htm
+- Uñas, resumen del estudio de 2017: https://zoe.com/learn/collagen-products-skin-hair-nails
+- EFSA. *Collagen hydrolysate and maintenance of joints.* EFSA Journal 2011;2291. https://doaj.org/article/5d89c3866a4f4f969b4efa3e031435f2
+- *Analgesic efficacy of collagen peptide in knee osteoarthritis: a meta-analysis of randomized controlled trials.* 2023. https://pmc.ncbi.nlm.nih.gov/articles/PMC10505327/
+- Revisión de 2021 sobre péptidos de colágeno (incluye Oikawa 2020), tabla 4. https://pmc.ncbi.nlm.nih.gov/articles/PMC8521576/table/Tab4

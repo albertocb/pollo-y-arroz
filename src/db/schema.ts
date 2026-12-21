@@ -12,6 +12,10 @@ export const profile = sqliteTable('profile', {
     ratePctPerWeek: real('rate_pct_per_week'), // signed: +0.25 gains, −0.5 loses
     bodyFatPct: real('body_fat_pct'),
     bodyFatMethod: text('body_fat_method', { enum: ['bioimpedance', 'skinfolds', 'dexa', 'visual'] }),
+    /** Null means the default for the sex (docs/EVIDENCIA.md §10). */
+    waterTargetMl: real('water_target_ml'),
+    /** Null means the default limit; never above it. */
+    caffeineLimitMg: real('caffeine_limit_mg'),
 });
 
 export const weighIns = sqliteTable('weigh_ins', {
@@ -190,3 +194,55 @@ export const skippedSlots = sqliteTable(
 export const incompleteDays = sqliteTable('incomplete_days', {
     date: text('date').primaryKey(), // YYYY-MM-DD
 });
+
+export const INTAKE_KINDS = ['caffeine', 'creatine', 'protein', 'collagen', 'vitamin_d', 'vitamin_c', 'other'] as const;
+
+/** What one dose gives. Null means unknown or not applicable, never zero. */
+const intakeAmounts = {
+    waterMl: real('water_ml'),
+    caffeineMg: real('caffeine_mg'),
+    creatineG: real('creatine_g'),
+    collagenG: real('collagen_g'),
+    vitaminCMg: real('vitamin_c_mg'),
+    vitaminDUg: real('vitamin_d_ug'),
+};
+
+/** A drink or supplement the user takes: one button on Today. */
+export const intakeItems = sqliteTable('intake_items', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    kind: text('kind', { enum: INTAKE_KINDS }).notNull(),
+    /** Daily doses that count as done; caffeine has none to reach. */
+    dosesPerDay: integer('doses_per_day').notNull().default(1),
+    ...intakeAmounts,
+    /** The food behind a product with calories (shake, collagen) and the grams of it in one dose. */
+    foodId: integer('food_id').references(() => foods.id, { onDelete: 'set null' }),
+    foodGrams: real('food_grams'),
+    /** Removed from the buttons; what was taken stays. */
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
+});
+
+/**
+ * Water, caffeine and supplements taken. Apart from `log_entries` because a
+ * glass of water is not a meal: it must not close a slot of the pattern nor
+ * make an empty day look logged. Amounts are copied, so history never changes.
+ */
+export const intakes = sqliteTable(
+    'intakes',
+    {
+        id: integer('id').primaryKey({ autoIncrement: true }),
+        date: text('date').notNull(), // YYYY-MM-DD
+        time: text('time'), // HH:MM, null when logged for another day without saying when
+        itemId: integer('item_id').references(() => intakeItems.id, { onDelete: 'set null' }),
+        name: text('name').notNull(),
+        doses: real('doses').notNull().default(1),
+        ...intakeAmounts,
+        /** The meal entry that holds its calories; deleting it deletes this too. */
+        logEntryId: integer('log_entry_id').references(() => logEntries.id, { onDelete: 'cascade' }),
+        /** Logged with its button, on its own: its entry does not count as having had that meal. */
+        fromButton: integer('from_button', { mode: 'boolean' }).notNull().default(false),
+        createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
+    },
+    (t) => [index('intakes_date_idx').on(t.date), index('intakes_log_entry_idx').on(t.logEntryId)],
+);

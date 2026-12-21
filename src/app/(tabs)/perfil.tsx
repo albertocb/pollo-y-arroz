@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from '../../components/AppText';
@@ -212,6 +213,14 @@ export default function ProfileScreen() {
             ) : null}
 
             <Button label={justSaved ? t('profile.saved') : t('profile.save')} onPress={save} />
+
+            <AppText variant="heading">{t('supplements.title')}</AppText>
+            <View style={{ gap: spacing.xs }}>
+                <Button label={t('supplements.open')} kind="quiet" onPress={() => router.push('/suplementos')} />
+                <AppText variant="caption" secondary>
+                    {t('supplements.profileHint')}
+                </AppText>
+            </View>
 
             <AppText variant="heading">{t('profile.appearance')}</AppText>
             <View style={{ gap: spacing.xs }}>
