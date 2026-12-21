@@ -2,6 +2,11 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.5.1 — sin publicar
+
+- La creatina aparece como «Creatina monohidrato» al añadirla. Si ya la tenías,
+  conserva el nombre que le pusiste.
+
 ## v0.5.0 — 2026-12-21
 
 ### Agua, cafeína y suplementos
