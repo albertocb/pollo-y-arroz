@@ -2,7 +2,7 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## v0.5.0 — sin publicar
+## v0.5.0 — 2026-12-21
 
 ### Agua, cafeína y suplementos
 
