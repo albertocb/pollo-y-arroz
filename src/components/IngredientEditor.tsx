@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { t } from '../i18n';
-import type { FoodTarget, IngredientDraft } from '../store/batchDraft';
+import type { IngredientDraft } from '../store/batchDraft';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -13,7 +13,7 @@ import { Field } from './Field';
  * The raw ingredients of a batch or recipe: grams for each, plus three ways
  * to add one: search the foods (on its own screen), scan a pack, or type a label.
  */
-export function IngredientEditor({ draft, target }: { draft: IngredientDraft; target: Exclude<FoodTarget, 'log'> }) {
+export function IngredientEditor({ draft, target }: { draft: IngredientDraft; target: 'batch' | 'recipe' }) {
     const { colors } = useTheme();
 
     return (

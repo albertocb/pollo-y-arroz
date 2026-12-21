@@ -80,6 +80,8 @@ src/app/                Pantallas y rutas (Expo Router)
   (tabs)/anadir.tsx     Añadir: recientes, lotes, código de barras, buscar
   (tabs)/lotes.tsx      Lotes de batch cooking y recetas
   escanear.tsx          Código de barras (cámara o a mano)
+  escaneado.tsx         Para qué es lo escaneado (para cocinar por defecto)
+  lote-rapido.tsx       Lote de un ingrediente y su aceite, guardado como receta
   patrones.tsx          Patrones de comidas (lunes a viernes / fin de semana) y avisos
   confirmar-comida.tsx  Repasar y confirmar una comida del patrón (nunca se apunta sola)
   receta/[id].tsx       Receta; receta-editar.tsx la crea o edita

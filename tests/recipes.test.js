@@ -7,7 +7,7 @@ const { drizzle } = require('drizzle-orm/expo-sqlite');
 const schema = require('../.tmp-test/db/schema');
 const { createFood, findFoodByBarcode, searchFoods } = require('../.tmp-test/repositories/foods');
 const { createBatch, getBatch } = require('../.tmp-test/repositories/batches');
-const { createRecipe, updateRecipe, setRecipeAmounts, getRecipe, listRecipes, deleteRecipe, recipeFromBatch } = require('../.tmp-test/repositories/recipes');
+const { createRecipe, updateRecipe, setRecipeAmounts, getRecipe, listRecipes, deleteRecipe, recipeFromBatch, recipesWithFood, createQuickBatch } = require('../.tmp-test/repositories/recipes');
 const { changesFromRecipe, scaleAmounts } = require('../.tmp-test/domain/nutrition/recipe');
 const { OFF_SOURCE } = require('../.tmp-test/sources/openFoodFacts');
 
@@ -138,4 +138,48 @@ test('a scanned product is found by its barcode, and scanning it again corrects 
   createFood(db, { name: 'Sin código', state: 'raw', kcal: 1, protein: 0, carbs: 0, fat: 0 });
   assert.equal(searchFoods(db, 'sin codigo').length, 2);
   assert.equal(searchFoods(db, 'hacendado')[0].id, id, 'the brand is searchable');
+});
+
+test('recipes that use a scanned food are found, the most recently cooked first', async () => {
+  const db = await freshDb();
+  const f = pantry(db);
+  const stew = createRecipe(db, { name: 'Garbanzos con pollo', ingredients: [{ foodId: f.chickpeas, rawGrams: 500 }, { foodId: f.chicken, rawGrams: 600 }] });
+  const grilled = createRecipe(db, { name: 'Pechuga a la plancha', ingredients: [{ foodId: f.chicken, rawGrams: 600 }] });
+  createRecipe(db, { name: 'Zanahorias', ingredients: [{ foodId: f.carrot, rawGrams: 300 }] });
+  createBatch(db, { name: 'Pechuga a la plancha', cookedGrams: 450, cookedOn: '2026-12-10', recipeId: grilled, ingredients: [{ foodId: f.chicken, rawGrams: 600 }] });
+  createBatch(db, { name: 'Garbanzos con pollo', cookedGrams: 1500, cookedOn: '2026-12-20', recipeId: stew, ingredients: [{ foodId: f.chicken, rawGrams: 600 }] });
+  assert.deepEqual(recipesWithFood(db, f.chicken).map((r) => r.id), [stew, grilled]);
+  assert.deepEqual(recipesWithFood(db, f.oil), []);
+});
+
+test('a quick batch of one food and its oil is saved as a recipe and offered again', async () => {
+  const db = await freshDb();
+  const f = pantry(db);
+  const first = createQuickBatch(db, { name: 'Pechuga a la plancha', foodId: f.chicken, rawGrams: 650, oil: { foodId: f.oil, grams: 10 }, cookedGrams: 480, portions: 3, cookedOn: '2026-12-21', saveAsRecipe: true });
+  const batch = getBatch(db, first.batchId);
+  assert.equal(batch.recipeId, first.recipeId);
+  assert.equal(batch.portions, 3);
+  assert.deepEqual(batch.ingredients.map((i) => [i.foodId, i.rawGrams]), [[f.chicken, 650], [f.oil, 10]]);
+  // 650 g × 120 kcal/100 g + 10 g × 884 kcal/100 g
+  assert.ok(Math.abs(batch.kcal - (780 + 88.4)) < 1e-9);
+  assert.deepEqual(recipesWithFood(db, f.chicken).map((r) => r.name), ['Pechuga a la plancha']);
+
+  // The same name next week reuses the recipe instead of making a second one.
+  const second = createQuickBatch(db, { name: ' pechuga a la PLANCHA ', foodId: f.chicken, rawGrams: 500, oil: null, cookedGrams: 370, portions: 2, cookedOn: '2026-12-28', saveAsRecipe: true });
+  assert.equal(second.recipeId, first.recipeId);
+  assert.equal(listRecipes(db).length, 1);
+  assert.equal(getRecipe(db, first.recipeId).timesCooked, 2);
+  assert.deepEqual(getBatch(db, second.batchId).ingredients.map((i) => i.rawGrams), [500]);
+});
+
+test('a quick batch can skip the recipe and the oil', async () => {
+  const db = await freshDb();
+  const f = pantry(db);
+  const { batchId, recipeId } = createQuickBatch(db, { name: 'Pollo', foodId: f.chicken, rawGrams: 400, oil: { foodId: f.oil, grams: 0 }, cookedGrams: 300, cookedOn: '2026-12-21', saveAsRecipe: false });
+  assert.equal(recipeId, null);
+  assert.equal(listRecipes(db).length, 0);
+  assert.deepEqual(getBatch(db, batchId).ingredients.map((i) => i.foodId), [f.chicken]);
+  assert.throws(() => createQuickBatch(db, { name: 'Pollo', foodId: f.chicken, rawGrams: 400, cookedGrams: 0, cookedOn: '2026-12-21', saveAsRecipe: true }), RangeError);
+  // Nothing half saved when the batch is refused.
+  assert.equal(listRecipes(db).length, 0);
 });

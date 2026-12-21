@@ -18,6 +18,7 @@ import { PHASE_RATES, type Phase } from '../../domain/targets/phases';
 import { t } from '../../i18n';
 import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
 import { THEME_MODES, useAppearance } from '../../store/appearance';
+import { SCAN_DESTINATIONS, useScanPrefs } from '../../store/scanPrefs';
 import { INSTALLED_VERSION, useAvailableUpdate, useUpdates, useVersionStatus } from '../../store/updates';
 import { targetsWithData } from '../../repositories/targets';
 import { listWeighIns, saveWeighIn } from '../../repositories/weighIns';
@@ -51,6 +52,8 @@ export default function ProfileScreen() {
     const versionStatus = useVersionStatus();
     const themeMode = useAppearance((s) => s.mode);
     const setThemeMode = useAppearance((s) => s.setMode);
+    const scanDestination = useScanPrefs((s) => s.destination);
+    const setScanDestination = useScanPrefs((s) => s.setDestination);
 
     const heightCm = parseDecimal(height);
     const kg = parseDecimal(weight);
@@ -215,6 +218,13 @@ export default function ProfileScreen() {
                 <Chips options={THEME_MODES.map((m) => ({ value: m, label: t(`theme.${m}`) }))} value={themeMode} onChange={setThemeMode} />
                 <AppText variant="caption" secondary>
                     {t('profile.appearanceHint')}
+                </AppText>
+            </View>
+            <AppText variant="heading">{t('profile.scan')}</AppText>
+            <View style={{ gap: spacing.xs }}>
+                <Chips options={SCAN_DESTINATIONS.map((d) => ({ value: d, label: t(`scanDestination.${d}`) }))} value={scanDestination} onChange={setScanDestination} />
+                <AppText variant="caption" secondary>
+                    {t('profile.scanHint')}
                 </AppText>
             </View>
             <Updates />

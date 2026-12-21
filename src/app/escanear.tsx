@@ -16,7 +16,8 @@ import { addToDraft, type FoodTarget } from '../store/batchDraft';
 import { radius, spacing, useTheme } from '../theme/theme';
 
 /**
- * Reads the barcode of a pack. A product scanned before is found on the
+ * Reads the barcode of a pack. From Add it goes on to ask what the product
+ * is for (to cook, by default); from a batch or recipe it becomes an ingredient. A product scanned before is found on the
  * phone; a new one is looked up in Open Food Facts on the next screen.
  * The code can also be typed, for a crumpled label or a phone without a camera.
  */
@@ -36,6 +37,8 @@ export default function Scan() {
         handled.current = true;
         const known = findFoodByBarcode(db, code);
         if (!known) return router.replace({ pathname: '/alimento-nuevo', params: { barcode: code, for: target } });
+        if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: known.id } });
+        if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: known.id } });
         if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: known.id } });
         addToDraft(target, { foodId: known.id, name: known.name, state: known.state, kcal: known.kcal, protein: known.protein, carbs: known.carbs, fat: known.fat, fiber: known.fiber });
         router.back();

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseProduct, isComplete, lookupBarcode, productUrl } = require('../.tmp-test/sources/openFoodFacts');
+const { packGrams, parseProduct, isComplete, lookupBarcode, productUrl } = require('../.tmp-test/sources/openFoodFacts');
 const { isValidBarcode, normalizeBarcode } = require('../.tmp-test/domain/nutrition/barcode');
 
 // Trimmed from a real answer of the OFF v2 API (fields as requested by the app).
@@ -17,7 +17,7 @@ const yogurt = {
 
 test('a product gives its Spanish name, first brand and values per 100 g', () => {
   const p = parseProduct('8480000123459', yogurt);
-  assert.deepEqual(p, { barcode: '8480000123459', name: 'Yogur griego natural', brand: 'Hacendado', kcal: 121, protein: 3.5, carbs: 5.2, fat: 9.6, fiber: 0, countries: [] });
+  assert.deepEqual(p, { barcode: '8480000123459', name: 'Yogur griego natural', brand: 'Hacendado', kcal: 121, protein: 3.5, carbs: 5.2, fat: 9.6, fiber: 0, countries: [], packGrams: null });
   assert.ok(isComplete(p));
 });
 
@@ -61,4 +61,16 @@ test('barcodes: EAN-13, EAN-8 and UPC-A check digits', () => {
   assert.ok(!isValidBarcode('12345'));
   assert.ok(!isValidBarcode('abc'));
   assert.equal(normalizeBarcode(' 4006381 333931\n'), '4006381333931');
+});
+
+test('the pack weight is read in grams, and a drink in ml is left out', () => {
+  assert.equal(packGrams(500, 'g'), 500);
+  assert.equal(packGrams('1', 'kg'), 1000);
+  assert.equal(packGrams('2,5', 'KG'), 2500);
+  assert.equal(packGrams(300, undefined), 300);
+  assert.equal(packGrams(330, 'ml'), null);
+  assert.equal(packGrams(0, 'g'), null);
+  assert.equal(packGrams(undefined, 'g'), null);
+  const p = parseProduct('5', { status: 1, product: { product_name: 'Chicken breast fillets', product_quantity: '650', product_quantity_unit: 'g', nutriments: {} } });
+  assert.equal(p.packGrams, 650);
 });

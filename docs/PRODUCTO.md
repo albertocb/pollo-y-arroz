@@ -122,6 +122,24 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
 - **Menú semanal: sencillo y más adelante.** Sugerencias a partir de las
   recetas propias y los objetivos, no un generador automático completo.
 
+### Escaneo para cocinar y lote rápido (decidido con Alberto el 2026-12-21)
+
+- La compra semanal es casi toda ingredientes para tandas: al escanear desde
+  Añadir, la app pregunta para qué es. **«Para cocinar»** viene marcado
+  (añadir a la tanda en preparación, otra tanda de una receta que ya lo
+  usa, lote rápido o tanda nueva); **«Me lo como ahora»** hay que elegirlo
+  adrede; **«Solo guardarlo»** lo deja en los alimentos del móvil. El valor
+  marcado se puede cambiar en Perfil. Un producto nuevo para cocinar se crea
+  en crudo.
+- **Lote rápido**: tanda de un solo ingrediente más el aceite (una bandeja de
+  pechugas a la plancha da 2–3 comidas). Gramos del paquete si Open Food
+  Facts los tiene, aceite opcional, peso cocinado y raciones. Se guarda como
+  receta del mismo nombre para repetirla. Las tandas largas (garbanzos…)
+  siguen el formulario completo.
+- **En espera** (hasta que Alberto lo pruebe en el día a día): escanear la
+  compra en ráfaga y una sección «De tu compra» al elegir ingredientes, sin
+  llevar la cuenta de gramos de despensa.
+
 ### Patrones de comidas (decidido con Alberto el 2026-12-17)
 
 - **Dos patrones fijos**: lunes a viernes y fin de semana. Cada uno tiene

@@ -72,6 +72,11 @@ export function getFood(db: Db, id: number): Food | undefined {
     return db.select().from(foods).where(eq(foods.id, id)).get();
 }
 
+/** A bundled generic food by its stable key ("olive_oil"). */
+export function getGenericFood(db: Db, key: string): Food | undefined {
+    return db.select().from(foods).where(eq(foods.genericKey, key)).get();
+}
+
 /** Foods whose name (or brand) has every word of the query, accents and case ignored; the user's own and scanned ones first. */
 export function searchFoods(db: Db, query: string, limit = 40): Food[] {
     const all = db.select().from(foods).all();

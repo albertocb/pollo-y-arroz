@@ -35,7 +35,7 @@ export default function Add() {
             {searching ? null : (
                 <Button
                     label={t('add.scan')}
-                    onPress={() => router.push({ pathname: '/escanear', params: { for: 'log' } })}
+                    onPress={() => router.push({ pathname: '/escanear', params: { for: 'choose' } })}
                 />
             )}
 
