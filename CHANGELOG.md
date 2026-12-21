@@ -2,6 +2,27 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.4.4 — 2026-12-21
+
+### Escanear para cocinar por lotes
+
+- Al escanear un producto desde Añadir, la app pregunta para qué es, con
+  «Para cocinar» marcado: añadirlo a la tanda que estás preparando, hacer otra
+  tanda de una receta que ya lo usa, un lote rápido o una tanda nueva. «Me lo
+  como ahora» hay que elegirlo adrede, y «Solo guardarlo» lo deja en tus
+  alimentos para la próxima vez.
+- En Perfil puedes cambiar qué opción viene marcada.
+- Un producto nuevo que escaneas para cocinar se guarda en crudo.
+
+### Lote rápido
+
+- Para tandas de un solo ingrediente, como una bandeja de pechugas a la
+  plancha: los gramos del paquete (si Open Food Facts los tiene), el aceite con
+  un toque, el peso cocinado y los tuppers.
+- Se guarda como receta, así que la semana siguiente, al escanear el mismo
+  producto, te ofrece repetirlo.
+- También desde Lotes → «Lote rápido (un ingrediente)».
+
 ## v0.4.3 — 2026-12-21
 
 ### Escanear productos del Reino Unido
