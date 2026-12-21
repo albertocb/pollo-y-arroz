@@ -16,7 +16,7 @@ import { parseDecimal } from '../domain/common/numbers';
 import { COFFEE, CREATINE_DOSE_G, iuToUg, NO_AMOUNTS, VITAMIN_D_MAX_UG, type Amounts } from '../domain/intake/intake';
 import { t } from '../i18n';
 import { getFood, searchFoods } from '../repositories/foods';
-import { archiveIntakeItem, getIntakeItem, itemWithFood, saveIntakeItem, type IntakeKind } from '../repositories/intakes';
+import { archiveIntakeItem, getIntakeItem, itemWithFood, saveIntakeItem, type IntakeItem, type IntakeKind } from '../repositories/intakes';
 import { useSupplementFood } from '../store/supplementFood';
 import { spacing, useTheme } from '../theme/theme';
 
@@ -87,14 +87,15 @@ export default function Supplement() {
         store();
     };
 
-    const remove = () =>
-        Alert.alert(t('supplement.removeTitle', { name: saved!.name }), t('supplement.removeBody'), [
+    // Takes the item instead of reading `saved!`: the React Compiler would read it on every render, also when there is none.
+    const remove = (item: IntakeItem) =>
+        Alert.alert(t('supplement.removeTitle', { name: item.name }), t('supplement.removeBody'), [
             { text: t('common.cancel'), style: 'cancel' },
             {
                 text: t('supplement.remove'),
                 style: 'destructive',
                 onPress: () => {
-                    archiveIntakeItem(db, saved!.id);
+                    archiveIntakeItem(db, item.id);
                     router.back();
                 },
             },
@@ -200,7 +201,7 @@ export default function Supplement() {
                 </View>
             ) : null}
             {error ? <AppText style={{ color: colors.overText }}>{error}</AppText> : null}
-            {saved ? <Button label={t('supplement.remove')} kind="danger" onPress={remove} /> : null}
+            {saved ? <Button label={t('supplement.remove')} kind="danger" onPress={() => remove(saved)} /> : null}
         </Screen>
     );
 }

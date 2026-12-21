@@ -4,8 +4,9 @@ module.exports = function (api) {
         presets: [
             ['babel-preset-expo', {
                 // The React Compiler (on in app.json) is for the app's code. Jest turns it on
-                // too, so tests run the app as built, but test files themselves stay as written.
-                'react-compiler': { sources: (filename) => !/[\\/]__(tests|mocks)__[\\/]/.test(filename) },
+                // too (jest.config.js), so tests run the app as built, but test files and
+                // libraries stay as written.
+                'react-compiler': { sources: (filename) => !/[\\/](__tests__|__mocks__|node_modules)[\\/]/.test(filename) },
             }],
         ],
         plugins: [

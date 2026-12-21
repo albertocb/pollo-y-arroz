@@ -446,7 +446,7 @@ export const en = {
     'intakeKind.other': 'Other',
     'goals.title': 'Water goal and caffeine limit',
     'goals.water': 'Water a day',
-    'goals.caffeine': 'Caffeine, at most',
+    'goals.caffeine': 'Caffeine (up to {max})',
     'goals.hint': 'Leave them empty to use the reference ones: 2 L of drinks for men and 1.6 L for women, plus the water in food, and 400 mg of caffeine. If pregnant or breastfeeding, 200 mg of caffeine at most.',
     'goals.save': 'Save goals',
     'goals.errorWater': 'Between 500 and 6000 ml.',

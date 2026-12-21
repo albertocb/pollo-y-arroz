@@ -448,7 +448,7 @@ export const es: Messages = {
     'intakeKind.other': 'Otro',
     'goals.title': 'Objetivo de agua y límite de cafeína',
     'goals.water': 'Agua al día',
-    'goals.caffeine': 'Cafeína, máximo',
+    'goals.caffeine': 'Cafeína (hasta {max})',
     'goals.hint': 'Si los dejas vacíos se usan los de referencia: 2 L de bebida en hombres y 1,6 L en mujeres, más el agua de la comida, y 400 mg de cafeína. En embarazo o lactancia, 200 mg de cafeína como máximo.',
     'goals.save': 'Guardar objetivos',
     'goals.errorWater': 'Entre 500 y 6000 ml.',

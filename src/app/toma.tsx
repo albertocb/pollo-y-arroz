@@ -46,14 +46,14 @@ export default function IntakeScreen() {
         else drinkWater(db, name, value, { date, time: parsedTime });
         router.back();
     };
-    const remove = () =>
+    const remove = (intakeId: number) =>
         Alert.alert(t('today.deleteTitle', { name }), saved?.logEntryId != null ? t('intakeEdit.deleteFood') : undefined, [
             { text: t('common.cancel'), style: 'cancel' },
             {
                 text: t('common.delete'),
                 style: 'destructive',
                 onPress: () => {
-                    deleteIntake(db, saved!.id);
+                    deleteIntake(db, intakeId);
                     router.back();
                 },
             },
@@ -64,7 +64,7 @@ export default function IntakeScreen() {
             <Header title={`${name} · ${dayName(date)}`} />
             <View style={{ flexDirection: 'row', gap: spacing.m }}>
                 <Field label={t(inMl ? 'log.grams' : 'intakeEdit.doses')} suffix={inMl ? 'ml' : undefined} numeric autoFocus={!saved} selectTextOnFocus value={amount} onChangeText={setAmount} placeholder={inMl ? '330' : '1'} />
-                <Field label={t('intakeEdit.time')} keyboardType="numbers-and-punctuation" value={time} onChangeText={setTime} placeholder="18:30" error={timeError ? t('intakeEdit.errorTime') : null} />
+                <Field label={t('intakeEdit.time')} numeric value={time} onChangeText={setTime} placeholder="18:30" error={timeError ? t('intakeEdit.errorTime') : null} />
             </View>
             {valid && !inMl ? <AppText secondary>{amountsLabel(scaleAmounts(perUnit, value))}</AppText> : null}
             {(saved ? saved.logEntryId != null : item?.foodId != null) ? (
@@ -72,7 +72,7 @@ export default function IntakeScreen() {
                     {t('intakeEdit.foodHint')}
                 </AppText>
             ) : null}
-            {saved ? <Button label={t('common.delete')} kind="danger" onPress={remove} /> : null}
+            {saved ? <Button label={t('common.delete')} kind="danger" onPress={() => remove(saved.id)} /> : null}
         </Screen>
     );
 }

@@ -78,7 +78,7 @@ function Goals() {
             <AppText variant="heading">{t('goals.title')}</AppText>
             <View style={{ flexDirection: 'row', gap: spacing.m }}>
                 <Field label={t('goals.water')} suffix="ml" numeric value={water} onChangeText={edit(setWater)} placeholder={String(waterTarget(profile?.sex))} error={waterError ? t('goals.errorWater') : null} />
-                <Field label={t('goals.caffeine')} suffix="mg" numeric value={caffeine} onChangeText={edit(setCaffeine)} placeholder={String(CAFFEINE_LIMIT_MG)} error={caffeineError ? t('goals.errorCaffeine', { max: CAFFEINE_LIMIT_MG }) : null} />
+                <Field label={t('goals.caffeine', { max: CAFFEINE_LIMIT_MG })} suffix="mg" numeric value={caffeine} onChangeText={edit(setCaffeine)} placeholder={String(CAFFEINE_LIMIT_MG)} error={caffeineError ? t('goals.errorCaffeine', { max: CAFFEINE_LIMIT_MG }) : null} />
             </View>
             <AppText variant="caption" secondary>
                 {t('goals.hint')}
