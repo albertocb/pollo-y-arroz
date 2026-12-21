@@ -7,7 +7,7 @@ const { drizzle } = require('drizzle-orm/expo-sqlite');
 const schema = require('../.tmp-test/db/schema');
 const { getProfile, saveProfile } = require('../.tmp-test/repositories/profile');
 const { saveWeighIn, listWeighIns, deleteWeighIn } = require('../.tmp-test/repositories/weighIns');
-const { seedGenericFoods, createFood, searchFoods, recentFoods, getGenericFood } = require('../.tmp-test/repositories/foods');
+const { seedGenericFoods, createFood, searchFoods, recentFoods, getGenericFood, getFood, setFoodPackGrams } = require('../.tmp-test/repositories/foods');
 const { createBatch, listActiveBatches, getBatch, finishBatch } = require('../.tmp-test/repositories/batches');
 const { logFood, logBatchPortion, entriesForDate, deleteEntry, totalOf, proteinByDay } = require('../.tmp-test/repositories/log');
 const { GENERIC_FOODS } = require('../.tmp-test/sources/genericFoods');
@@ -209,4 +209,21 @@ test('a day marked as incomplete can be counted again', async () => {
   assert.deepEqual(listIncompleteDays(db, '2026-12-15', '2026-12-31'), ['2026-12-16']);
   setDayIncomplete(db, '2026-12-14', false);
   assert.equal(isDayIncomplete(db, '2026-12-14'), false);
+});
+
+test('a scanned food keeps its pack weight, also when scanned again without one', async () => {
+  const db = await freshDb();
+  const food = { name: 'Chicken breast fillets', state: 'raw', kcal: 106, protein: 24, carbs: 0, fat: 1.1, barcode: '5000000000017' };
+  const id = createFood(db, { ...food, packGrams: 650 });
+  assert.equal(getFood(db, id).packGrams, 650);
+  // Scanned again, OFF without a quantity: the weight saved stays.
+  assert.equal(createFood(db, { ...food, kcal: 110 }), id);
+  assert.equal(getFood(db, id).packGrams, 650);
+  assert.equal(getFood(db, id).kcal, 110);
+  setFoodPackGrams(db, id, 1000);
+  assert.equal(getFood(db, id).packGrams, 1000);
+  const own = createFood(db, { name: 'Pan casero', state: 'ready', kcal: 250, protein: 9, carbs: 48, fat: 2 });
+  assert.equal(getFood(db, own).packGrams, null);
+  assert.throws(() => setFoodPackGrams(db, own, 0));
+  assert.throws(() => createFood(db, { ...food, barcode: null, packGrams: -1 }));
 });

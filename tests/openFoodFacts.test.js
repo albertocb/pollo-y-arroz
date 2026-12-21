@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { packGrams, parseProduct, isComplete, lookupBarcode, productUrl } = require('../.tmp-test/sources/openFoodFacts');
+const { packGrams, parseProduct, isComplete, lookupBarcode, productUrl, contributeUrl } = require('../.tmp-test/sources/openFoodFacts');
 const { isValidBarcode, normalizeBarcode } = require('../.tmp-test/domain/nutrition/barcode');
 
 // Trimmed from a real answer of the OFF v2 API (fields as requested by the app).
@@ -78,4 +78,9 @@ test('the pack weight is read in grams, and a drink in ml is left out', () => {
 test('the pack weight is asked for with quantity, or OFF leaves it out', () => {
   const fields = new URL(productUrl('1')).searchParams.get('fields').split(',');
   for (const f of ['quantity', 'product_quantity', 'product_quantity_unit']) assert.ok(fields.includes(f), f);
+});
+
+test('adding or completing a product opens Open Food Facts with only its barcode', () => {
+  assert.equal(contributeUrl('5000157024671', true), 'https://world.openfoodfacts.org/product/5000157024671');
+  assert.match(contributeUrl('26228938', false), /^https:\/\/world\.openfoodfacts\.org\/cgi\/product\.pl\?.*code=26228938$/);
 });

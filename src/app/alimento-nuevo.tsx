@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -14,7 +14,7 @@ import { deviceLanguage, t } from '../i18n';
 import { createFood, getFood } from '../repositories/foods';
 import { COFID_ATTRIBUTION, suggestFoods, type Suggestion } from '../sources/cofid';
 import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/genericFoods';
-import { isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
+import { contributeUrl, isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
 import { useScanPrefs } from '../store/scanPrefs';
 import { spacing, useTheme } from '../theme/theme';
@@ -43,6 +43,7 @@ export default function NewFood() {
     const [state, setState] = useState<FoodState>(eatsIt ? 'ready' : 'raw');
     const [values, setValues] = useState<Values>(EMPTY);
     const [lookup, setLookup] = useState<Lookup | 'loading' | null>(barcode ? 'loading' : null);
+    const [packGrams, setPackGrams] = useState('');
     const [valuesFrom, setValuesFrom] = useState<ValuesFrom>(null);
     const [picked, setPicked] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -57,6 +58,7 @@ export default function NewFood() {
             const p = result.product;
             setName(p.name);
             setBrand(p.brand ?? '');
+            if (p.packGrams) setPackGrams(show(p.packGrams));
             setValues({ kcal: show(p.kcal), protein: show(p.protein), carbs: show(p.carbs), fat: show(p.fat), fiber: show(p.fiber) });
             setValuesFrom('off');
         });
@@ -97,14 +99,15 @@ export default function NewFood() {
         if (!name.trim() || kcal == null || protein == null || carbs == null || fat == null) return setError(t('food.errorRequired'));
         if (fiberText && fiber == null) return setError(t('food.errorFiber'));
         if (protein + carbs + fat > 100) return setError(t('food.errorMacros'));
+        const pack = packGrams.trim() ? parseDecimal(packGrams) : null;
+        if (packGrams.trim() && !(pack != null && pack > 0)) return setError(t('food.errorPack'));
         // Values the user corrected are theirs, not Open Food Facts' or CoFID's.
         const source = valuesFrom === 'off' ? OFF_SOURCE : valuesFrom ? SOURCE_NAMES[valuesFrom] : undefined;
-        const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source });
+        const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source, packGrams: pack });
         if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id } });
-        // The pack weight from Open Food Facts fills in the raw grams of a quick batch.
-        const pack = fromOff && lookup.product.packGrams ? String(lookup.product.packGrams) : undefined;
-        if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id, packGrams: pack } });
-        if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: id, packGrams: pack } });
+        // The pack weight is saved with the food: a quick batch starts from it, now and next time.
+        if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id } });
+        if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: id } });
         const food = getFood(db, id)!;
         addToDraft(target, { foodId: id, name: food.name, state: food.state, kcal, protein, carbs, fat, fiber: food.fiber });
         router.back();
@@ -133,14 +136,23 @@ export default function NewFood() {
                     ) : (
                         <AppText>{notice}</AppText>
                     )}
+                    {lookup !== 'loading' && lookup?.kind !== 'offline' && !offComplete ? (
+                        <View style={{ gap: spacing.xs, marginTop: spacing.s }}>
+                            <Button label={t('off.add')} kind="quiet" onPress={() => Linking.openURL(contributeUrl(barcode, lookup?.kind === 'found'))} />
+                            <AppText variant="caption" secondary>
+                                {t('off.addHint')}
+                            </AppText>
+                        </View>
+                    ) : null}
                 </Card>
             ) : null}
             <View style={{ flexDirection: 'row' }}>
                 <Field label={t('food.name')} value={name} onChangeText={setName} autoFocus={!name && !barcode} />
             </View>
             {barcode ? (
-                <View style={{ flexDirection: 'row' }}>
+                <View style={{ flexDirection: 'row', gap: spacing.m }}>
                     <Field label={t('food.brand')} value={brand} onChangeText={setBrand} />
+                    <Field label={t('food.pack')} suffix="g" numeric value={packGrams} onChangeText={setPackGrams} placeholder={t('food.packPlaceholder')} />
                 </View>
             ) : null}
             {suggestions.length ? (

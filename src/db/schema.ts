@@ -40,6 +40,8 @@ export const foods = sqliteTable(
         /** EAN/UPC of a packaged food, so scanning it again finds it without the network. */
         barcode: text('barcode').unique(),
         brand: text('brand'),
+        /** Net weight of the pack in grams (from Open Food Facts or typed), so a quick batch starts from it. */
+        packGrams: real('pack_grams'),
         createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
     },
     (t) => [index('foods_name_idx').on(t.name)],

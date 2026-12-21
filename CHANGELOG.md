@@ -2,6 +2,17 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.4.5 — 2026-12-21
+
+### Productos que faltan y peso del paquete
+
+- Si un producto escaneado no está en Open Food Facts, o le faltan valores,
+  el botón «Añadir a Open Food Facts» abre su web o su app para subir fotos
+  de la etiqueta. Así sale para todo el mundo. Solo se envía el código.
+- Cada producto escaneado guarda el peso del paquete (de Open Food Facts o
+  escrito por ti). El lote rápido lo usa como peso en crudo también las
+  siguientes veces, y si el producto no lo tenía, recuerda el que pongas.
+
 ## v0.4.4 — 2026-12-21
 
 ### Escanear para cocinar por lotes
