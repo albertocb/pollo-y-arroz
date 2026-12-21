@@ -2,6 +2,22 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.4.3 — 2026-12-21
+
+### Escanear productos del Reino Unido
+
+- Si Open Food Facts no conoce un producto (como el romero fresco de Aldi) o
+  le faltan valores (como unos frutos secos mixtos), la app te propone los
+  alimentos más parecidos de la tabla oficial británica CoFID: escribe el
+  nombre, en español o en inglés, toca el que corresponda y compáralo con la
+  etiqueta.
+- La tabla completa (unos 2.850 alimentos) va dentro de la app y funciona sin
+  internet. Incluye legumbres secas, yuca congelada, ñame, okra y muchos
+  productos de tiendas asiáticas y africanas.
+- Nuevas alubias negras (caraotas), crudas y cocidas.
+- Aviso si un código interno de Aldi o Lidl solo figura en Open Food Facts
+  para otro país: puede ser otro producto.
+
 ## v0.4.2 — 2026-12-21
 
 ### Qué versión tienes y si es la última
