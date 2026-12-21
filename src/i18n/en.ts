@@ -238,7 +238,7 @@ export const en = {
     'scan.attribution': 'Data from Open Food Facts (openfoodfacts.org), under the ODbL licence.',
     'cofid.picked': 'Values from {source}: {name}. Correct anything that does not match the label.',
     'cofid.values': '{kcal} kcal · {protein} g protein · {carbs} g carbs · {fat} g fat',
-    'cofid.hint': 'Similar foods from the UK CoFID table, per 100 g. Tap one to use its values and compare them with the label.',
+    'cofid.hint': 'Similar foods from the app and the UK CoFID table, per 100 g. Tap one to use its values and compare them with the label.',
     'cofid.title': 'Is it one of these?',
     'scan.otherCountry': 'Careful: this is a chain\'s own code (like Aldi\'s or Lidl\'s) and Open Food Facts only has it from other countries. It may be a different product: check that the name matches the pack.',
     'batchNew.fromRecipe': 'New batch',

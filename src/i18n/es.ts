@@ -240,7 +240,7 @@ export const es: Messages = {
     'scan.attribution': 'Datos de Open Food Facts (openfoodfacts.org), con licencia ODbL.',
     'cofid.picked': 'Valores de {source}: {name}. Corrige lo que no coincida con la etiqueta.',
     'cofid.values': '{kcal} kcal · {protein} g proteína · {carbs} g carbohidratos · {fat} g grasa',
-    'cofid.hint': 'Alimentos parecidos de la tabla británica CoFID, por 100 g. Toca uno para usar sus valores y compáralos con la etiqueta.',
+    'cofid.hint': 'Alimentos parecidos de la app y de la tabla británica CoFID, por 100 g. Toca uno para usar sus valores y compáralos con la etiqueta.',
     'cofid.title': '¿Es alguno de estos?',
     'scan.otherCountry': 'Ojo: es un código interno de cadena (como los de Aldi o Lidl) y Open Food Facts solo lo tiene de otros países. Puede ser otro producto: comprueba que el nombre coincide con el envase.',
     'batchNew.fromRecipe': 'Nueva tanda',
