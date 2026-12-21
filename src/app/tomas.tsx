@@ -12,9 +12,11 @@ import { Divider, ListRow } from '../components/ListRow';
 import { Screen } from '../components/Screen';
 import { useDbQuery } from '../db/useDbQuery';
 import { addDays, localDate } from '../domain/common/dates';
+import { formatNumber } from '../domain/common/numbers';
 import { sumAmounts } from '../domain/intake/intake';
 import { t } from '../i18n';
 import { intakesForDate, listIntakeItems } from '../repositories/intakes';
+import { entriesForDate } from '../repositories/log';
 import { TOUCH_TARGET, useTheme } from '../theme/theme';
 
 /** Everything taken on a day, to correct it, and to add what was forgotten on earlier days. */
@@ -24,6 +26,12 @@ export default function Intakes() {
     const [date, setDate] = useState(today);
     const taken = useDbQuery((d) => intakesForDate(d, date));
     const items = useDbQuery(listIntakeItems);
+    const entries = useDbQuery((d) => entriesForDate(d, date));
+    // A shake has no amounts of its own: what it gave is in the diary.
+    const foodLabel = (entryId: number | null) => {
+        const e = entries.find((x) => x.id === entryId);
+        return e ? t('intake.amount.food', { g: formatNumber(e.grams), protein: formatNumber(e.protein) }) : null;
+    };
     const total = amountsLabel(sumAmounts(taken));
     const arrow = (icon: 'chevron-back' | 'chevron-forward', days: number, label: string, disabled = false) => (
         <Pressable
@@ -55,7 +63,7 @@ export default function Intakes() {
                         {taken.map((i, n) => (
                             <View key={i.id}>
                                 {n > 0 ? <Divider /> : null}
-                                <ListRow title={i.name} detail={[i.time, amountsLabel(i)].filter(Boolean).join(' · ')} onPress={() => router.push({ pathname: '/toma', params: { intakeId: i.id } })} />
+                                <ListRow title={i.name} detail={[i.time, foodLabel(i.logEntryId), amountsLabel(i)].filter(Boolean).join(' · ')} onPress={() => router.push({ pathname: '/toma', params: { intakeId: i.id } })} />
                             </View>
                         ))}
                     </Card>

@@ -130,6 +130,11 @@ export function deleteIntake(db: Db, id: number): void {
     else db.delete(intakes).where(eq(intakes.id, id)).run();
 }
 
+/** Whether an entry of the diary is also an intake, so deleting it deletes both. */
+export function isFromIntake(db: Db, entryId: number): boolean {
+    return db.select({ id: intakes.id }).from(intakes).where(eq(intakes.logEntryId, entryId)).get() != null;
+}
+
 /** What was taken that day, in order; what has no time goes last. */
 export function intakesForDate(db: Db, date: string): Intake[] {
     return db

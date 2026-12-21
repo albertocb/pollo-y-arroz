@@ -10,7 +10,7 @@ const { createFood } = require('../.tmp-test/repositories/foods');
 const { deleteEntry, entriesForDate, logFood, proteinByDay, totalOf } = require('../.tmp-test/repositories/log');
 const { confirmMeal, doneSlots, saveMealAsPattern, suggestMeal, unclosedMeals, weekStates } = require('../.tmp-test/repositories/patterns');
 const { getProfile, saveProfile } = require('../.tmp-test/repositories/profile');
-const { archiveIntakeItem, deleteIntake, drinkWater, getIntake, intakeDay, intakesForDate, listIntakeItems, saveIntakeGoals, saveIntakeItem, takeItem, updateIntake } = require('../.tmp-test/repositories/intakes');
+const { archiveIntakeItem, deleteIntake, drinkWater, getIntake, intakeDay, intakesForDate, isFromIntake, listIntakeItems, saveIntakeGoals, saveIntakeItem, takeItem, updateIntake } = require('../.tmp-test/repositories/intakes');
 
 const DAY = '2026-12-21'; // a Monday
 
@@ -89,6 +89,7 @@ test('deleting either side of a shake deletes both', async () => {
   const db = await freshDb();
   const { itemId } = shake(db);
   takeItem(db, itemId, { date: DAY });
+  assert.equal(isFromIntake(db, entriesForDate(db, DAY)[0].id), true);
   deleteEntry(db, entriesForDate(db, DAY)[0].id);
   assert.equal(intakesForDate(db, DAY).length, 0);
   deleteIntake(db, takeItem(db, itemId, { date: DAY }));

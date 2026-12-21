@@ -13,7 +13,7 @@ import { db } from '../db/client';
 import { INTAKE_KINDS } from '../db/schema';
 import { useDbQuery } from '../db/useDbQuery';
 import { parseDecimal } from '../domain/common/numbers';
-import { COFFEE, CREATINE_DOSE_G, iuToUg, NO_AMOUNTS, VITAMIN_D_MAX_UG, type Amounts } from '../domain/intake/intake';
+import { COFFEE, CREATINE_DOSE_G, iuToUg, NO_AMOUNTS, ugToIu, VITAMIN_D_MAX_UG, type Amounts } from '../domain/intake/intake';
 import { t } from '../i18n';
 import { getFood, searchFoods } from '../repositories/foods';
 import { archiveIntakeItem, getIntakeItem, itemWithFood, saveIntakeItem, type IntakeItem, type IntakeKind } from '../repositories/intakes';
@@ -33,7 +33,7 @@ const FIELDS: Record<IntakeKind, (keyof Amounts)[]> = {
 const UNITS: Record<keyof Amounts, string> = { waterMl: 'ml', caffeineMg: 'mg', creatineG: 'g', collagenG: 'g', vitaminCMg: 'mg', vitaminDUg: 'µg' };
 const DEFAULTS: Partial<Record<IntakeKind, Partial<Amounts>>> = { caffeine: COFFEE, creatine: { creatineG: CREATINE_DOSE_G } };
 
-const show = (n: number | null | undefined) => (n == null ? '' : String(Math.round(n * 100) / 100).replace('.', ','));
+const show = (n: number | null | undefined) => (n == null ? '' : String(Math.round(n * 1000) / 1000).replace('.', ','));
 
 /** Sets up a drink or supplement: what a dose gives and how many a day. */
 export default function Supplement() {
@@ -63,6 +63,14 @@ export default function Supplement() {
     const chosenId = created ?? foodId;
     const food = useDbQuery((d) => (chosenId != null ? getFood(d, chosenId) : undefined));
     const results = useDbQuery((d) => (takesFood && !food && query.trim().length >= 2 ? searchFoods(d, query, 8) : []));
+
+    /** Same dose, written in the other unit. */
+    const changeUnit = (next: 'ug' | 'iu') => {
+        if (next === unit) return;
+        const n = parseDecimal(amounts.vitaminDUg ?? '');
+        if (n != null) setAmounts((a) => ({ ...a, vitaminDUg: show(next === 'iu' ? ugToIu(n) : iuToUg(n)) }));
+        setUnit(next);
+    };
 
     const save = () => {
         const values: Amounts = { ...NO_AMOUNTS };
@@ -140,7 +148,7 @@ export default function Supplement() {
                         { value: 'iu', label: t('supplement.iu') },
                     ]}
                     value={unit}
-                    onChange={setUnit}
+                    onChange={changeUnit}
                 />
             ) : null}
             {vitaminDHigh ? (
@@ -185,8 +193,18 @@ export default function Supplement() {
                             <View style={{ flexDirection: 'row' }}>
                                 <Field label={t('add.search')} value={query} onChangeText={setQuery} autoCorrect={false} />
                             </View>
-                            <FoodList foods={results} onPick={(f) => setFoodId(f.id)} />
-                            <Button label={t('add.newFood')} kind="quiet" onPress={() => router.push({ pathname: '/alimento-nuevo', params: { name: query.trim() || name, for: 'supplement' } })} />
+                            <FoodList foods={results} onPick={(f) => {
+                                    setFoodId(f.id);
+                                    setError(null);
+                                }} />
+                            <Button
+                                label={t('add.newFood')}
+                                kind="quiet"
+                                onPress={() => {
+                                    setError(null);
+                                    router.push({ pathname: '/alimento-nuevo', params: { name: query.trim() || name, for: 'supplement' } });
+                                }}
+                            />
                         </>
                     )}
                 </View>

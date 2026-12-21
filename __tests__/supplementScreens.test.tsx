@@ -38,6 +38,18 @@ test('a new coffee is saved with its default amounts', async () => {
     expect(saveIntakeItem).toHaveBeenCalledWith({}, expect.objectContaining({ kind: 'caffeine', caffeineMg: expect.any(Number) }), undefined);
 });
 
+test('changing the unit of vitamin D keeps the dose', async () => {
+    (getIntakeItem as jest.Mock).mockReturnValueOnce({ ...creatine, name: 'D3', kind: 'vitamin_d', creatineG: null, vitaminDUg: 25 });
+    mockParams = { id: '7' };
+    await render(<Supplement />);
+    await fireEvent.press(screen.getByText(/^(UI|IU)$/));
+    expect(screen.getByDisplayValue('1000')).toBeTruthy();
+    await fireEvent.press(screen.getByText(/^(Guardar|Save)/));
+    expect(saveIntakeItem).toHaveBeenLastCalledWith({}, expect.objectContaining({ vitaminDUg: 25 }), 7);
+    await fireEvent.press(screen.getByText('µg'));
+    expect(screen.getByDisplayValue('25')).toBeTruthy();
+});
+
 test('a saved supplement can be removed, after confirming', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     (getIntakeItem as jest.Mock).mockReturnValue(creatine);

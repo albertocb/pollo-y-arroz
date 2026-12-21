@@ -71,8 +71,8 @@ export default function ConfirmMeal() {
                             const usable = !!(l.source && l.perGram);
                             const off = l.removed || !usable;
                             return (
-                                <View key={l.key} style={{ gap: spacing.xs, opacity: off ? 0.5 : 1 }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
+                                <View key={l.key} style={{ gap: spacing.xs }}>
+                                    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s, opacity: off ? 0.5 : 1 }}>
                                         <Field label={l.name} suffix="g" numeric editable={!off} value={l.typed} onChangeText={(typed) => update(l.key, { typed })} selectTextOnFocus />
                                         {usable ? (
                                             <Pressable
