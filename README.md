@@ -4,7 +4,7 @@
 
 # Pollo y Arroz
 
-**Seguimiento de la alimentación para quien entrena con pesas y cocina por lotes.**
+**Seguimiento de la alimentación para quienes gastan calorías y quienes ingieren calorías.**
 
 [![Última versión](https://img.shields.io/github/v/release/albertocb/pollo-y-arroz?label=versi%C3%B3n&color=F2C662)](https://github.com/albertocb/pollo-y-arroz/releases/latest)
 [![Android 7 o posterior](https://img.shields.io/badge/Android-7%2B-B8C48C)](#instalar)
