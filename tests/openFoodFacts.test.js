@@ -80,8 +80,10 @@ test('the pack weight is asked for with quantity, or OFF leaves it out', () => {
   for (const f of ['quantity', 'product_quantity', 'product_quantity_unit']) assert.ok(fields.includes(f), f);
 });
 
-test('adding or completing a product opens its page on Open Food Facts, never the add form', () => {
-  // Opening the add form creates an empty public product before any sign-in.
-  assert.equal(contributeUrl('5000157024671'), 'https://world.openfoodfacts.org/product/5000157024671');
-  assert.doesNotMatch(contributeUrl('26228938'), /product\.pl|type=add|search_or_add/);
+test('adding or completing a product never opens the address that creates an empty product', () => {
+  assert.equal(contributeUrl('5000157024671', true), 'https://world.openfoodfacts.org/product/5000157024671');
+  // The add form is only displayed (action=display) and carries no code: action=process with a code creates an empty public product.
+  const add = contributeUrl('5060998877669', false);
+  assert.match(add, /action=display/);
+  assert.doesNotMatch(add, /action=process|code=/);
 });

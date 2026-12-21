@@ -138,9 +138,9 @@ export default function NewFood() {
                     )}
                     {lookup !== 'loading' && lookup?.kind !== 'offline' && !offComplete ? (
                         <View style={{ gap: spacing.xs, marginTop: spacing.s }}>
-                            <Button label={t('off.add')} kind="quiet" onPress={() => Linking.openURL(contributeUrl(barcode))} />
+                            <Button label={t('off.add')} kind="quiet" onPress={() => Linking.openURL(contributeUrl(barcode, lookup?.kind === 'found'))} />
                             <AppText variant="caption" secondary>
-                                {t('off.addHint')}
+                                {lookup?.kind === 'found' ? t('off.completeHint') : t('off.addHint', { code: barcode })}
                             </AppText>
                         </View>
                     ) : null}
@@ -150,10 +150,15 @@ export default function NewFood() {
                 <Field label={t('food.name')} value={name} onChangeText={setName} autoFocus={!name && !barcode} />
             </View>
             {barcode ? (
-                <View style={{ flexDirection: 'row', gap: spacing.m }}>
-                    <Field label={t('food.brand')} value={brand} onChangeText={setBrand} />
-                    <Field label={t('food.pack')} suffix="g" numeric value={packGrams} onChangeText={setPackGrams} placeholder={t('food.packPlaceholder')} />
-                </View>
+                <>
+                    <View style={{ flexDirection: 'row' }}>
+                        <Field label={t('food.brand')} value={brand} onChangeText={setBrand} />
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: spacing.m }}>
+                        <Field label={t('food.pack')} suffix="g" numeric value={packGrams} onChangeText={setPackGrams} placeholder={t('food.packPlaceholder')} />
+                        <View style={{ flex: 1 }} />
+                    </View>
+                </>
             ) : null}
             {suggestions.length ? (
                 <Card style={{ gap: spacing.s }}>
