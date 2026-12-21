@@ -16,7 +16,7 @@ import { localDate } from '../domain/common/dates';
 import { parseDecimal } from '../domain/common/numbers';
 import { batchTotal, portionByFraction, type BatchIngredient } from '../domain/nutrition/batch';
 import { t } from '../i18n';
-import { getFood, getGenericFood } from '../repositories/foods';
+import { getFood, getGenericFood, setFoodPackGrams } from '../repositories/foods';
 import { createQuickBatch } from '../repositories/recipes';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
@@ -24,8 +24,8 @@ const PORTIONS = [1, 2, 3, 4];
 
 /**
  * A batch of one food and its oil, such as a tray of chicken breasts
- * grilled for two or three meals: the raw weight (the pack's, when Open
- * Food Facts has it), the oil, the cooked weight and the portions. Long
+ * grilled for two or three meals: the raw weight (the pack's, from Open
+ * Food Facts or remembered from the last time), the oil, the cooked weight and the portions. Long
  * batches with many ingredients (chickpeas…) go through the full batch form.
  */
 export default function QuickBatch() {
@@ -34,7 +34,8 @@ export default function QuickBatch() {
     const food = useDbQuery((d) => getFood(d, Number(params.foodId)));
     const oil = useDbQuery((d) => getGenericFood(d, 'olive_oil'));
     const [name, setName] = useState<string | null>(null);
-    const [rawGrams, setRawGrams] = useState(params.packGrams ?? '');
+    // Until the user types, the raw weight is the pack's: just scanned, or saved with the food.
+    const [typedRaw, setRawGrams] = useState<string | null>(null);
     const [withOil, setWithOil] = useState(true);
     const [oilGrams, setOilGrams] = useState('10');
     const [cookedGrams, setCookedGrams] = useState('');
@@ -44,6 +45,8 @@ export default function QuickBatch() {
 
     if (!food) return <Screen pushed><Header title={t('quick.title')} /></Screen>;
 
+    const savedPack = food.packGrams ? String(food.packGrams) : null;
+    const rawGrams = typedRaw ?? params.packGrams ?? savedPack ?? '';
     const batchName = name ?? food.name;
     const raw = parseDecimal(rawGrams);
     const oilG = withOil && oil ? parseDecimal(oilGrams) : null;
@@ -66,6 +69,8 @@ export default function QuickBatch() {
             cookedOn: localDate(),
             saveAsRecipe,
         });
+        // A food with no pack weight yet remembers this one for its next quick batch.
+        if (!food.packGrams) setFoodPackGrams(db, food.id, raw);
         router.replace({ pathname: '/lote/[id]', params: { id: batchId } });
     };
 
@@ -89,7 +94,7 @@ export default function QuickBatch() {
                     <Field label={t('quick.raw')} suffix="g" numeric value={rawGrams} onChangeText={setRawGrams} placeholder="600" />
                 </View>
                 <AppText variant="caption" secondary>
-                    {params.packGrams ? t('quick.rawFromPack') : t('quick.rawHint')}
+                    {params.packGrams ? t('quick.rawFromPack') : savedPack ? t('quick.rawSaved') : t('quick.rawHint')}
                 </AppText>
             </View>
 

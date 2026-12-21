@@ -23,6 +23,17 @@ const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_e
  */
 export const SHOPPING_COUNTRY = 'en:united-kingdom';
 
+/**
+ * Where the user completes a product on Open Food Facts (its page) or adds a
+ * missing one (the add form, only displayed: the user types the code there).
+ * The official app opens these links when it is installed. Opened only when
+ * the user taps the button. Never `action=process` with a code: opening that
+ * creates an empty public product before any sign-in.
+ */
+export function contributeUrl(code: string, exists: boolean): string {
+    return exists ? `https://world.openfoodfacts.org/product/${encodeURIComponent(code)}` : 'https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&action=display';
+}
+
 export function productUrl(code: string): string {
     return `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`;
 }

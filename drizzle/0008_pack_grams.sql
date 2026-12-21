@@ -1,0 +1,1 @@
+ALTER TABLE `foods` ADD `pack_grams` real;
