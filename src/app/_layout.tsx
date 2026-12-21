@@ -17,6 +17,7 @@ import { useRunMigrations } from '../db/migrations';
 import { deviceLanguage } from '../i18n';
 import { syncReminders } from '../notifications/reminders';
 import { seedGenericFoods } from '../repositories/foods';
+import { syncSharing } from '../sharing/earnBurn';
 import { useAppearance } from '../store/appearance';
 import { useUpdates } from '../store/updates';
 import { useTheme } from '../theme/theme';
@@ -51,6 +52,7 @@ export default function RootLayout() {
     }, [ready]);
 
     useMealReminders(ready && success && !error);
+    useSharedTotals(ready && success && !error);
     useDailyUpdateCheck();
 
     if (!ready) return null;
@@ -93,6 +95,29 @@ function useMealReminders(dbReady: boolean) {
         Notifications.clearLastNotificationResponse();
         if (date && meal) router.push({ pathname: '/confirmar-comida', params: { date, meal } });
     }, [dbReady, response]);
+}
+
+/** Keeps what EarnBurn sees in step with the log, and with the day when the app comes back. */
+function useSharedTotals(dbReady: boolean) {
+    useEffect(() => {
+        if (!dbReady) return;
+        void syncSharing(db);
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const changes = addDatabaseChangeListener(() => {
+            clearTimeout(timer);
+            timer = setTimeout(() => void syncSharing(db), 1500);
+        });
+        const state = AppState.addEventListener('change', (s) => {
+            // Leaving may be the last chance: do not wait for the timer.
+            clearTimeout(timer);
+            if (s !== 'inactive') void syncSharing(db);
+        });
+        return () => {
+            clearTimeout(timer);
+            changes.remove();
+            state.remove();
+        };
+    }, [dbReady]);
 }
 
 /**

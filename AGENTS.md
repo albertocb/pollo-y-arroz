@@ -102,6 +102,7 @@ src/sources/            Open Food Facts, alimentos genéricos (CoFID, USDA), ver
 src/components/         Componentes reutilizables
 src/store/              Stores de Zustand (borradores, apariencia, aviso de actualizaciones)
 src/media/              Fotos de recetas (solo en la carpeta de la app)
+src/sharing/            Totales del día para EarnBurn (shared-health-contract), apagado por defecto
 src/notifications/      Avisos locales de comidas (expo-notifications)
 src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta "Azafrán · rellenos suaves")
 src/theme/theme.ts      Tokens semánticos (claro/oscuro), tipografía, espaciado
@@ -109,7 +110,7 @@ src/i18n/               es.ts (principal) y en.ts; todo texto nuevo en ambos
 drizzle/                Migraciones SQL (`npm run db:generate` tras cambiar el esquema)
 tests/                  node:test (dominio y datos)
 __tests__/              Jest (componentes)
-plugins/                Plugins de configuración (firma de release)
+plugins/                Plugins de configuración (firma de release, conexión con EarnBurn)
 scripts/release.sh      Publicar un APK firmado
 docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md
 ```

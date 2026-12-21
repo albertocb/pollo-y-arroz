@@ -88,6 +88,10 @@ guardan en el móvil. La app solo se conecta para dos cosas:
 - **GitHub**, para saber si hay una versión nueva: como mucho una vez al día al
   abrir la app, y se puede desactivar en Perfil.
 
+Si lo activas en Perfil, EarnBurn puede leer en tu mismo móvil los totales de
+cada día (calorías, macros, agua, cafeína y suplementos), sin pasar por internet.
+Viene apagado.
+
 ## Hecha con IA
 
 La inteligencia artificial no ha sido una ayuda puntual en este proyecto: es

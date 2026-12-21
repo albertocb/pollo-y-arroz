@@ -10,6 +10,7 @@ const { setDayIncomplete } = require('../.tmp-test/repositories/incompleteDays')
 const { drinkWater, saveIntakeItem, takeItem } = require('../.tmp-test/repositories/intakes');
 const { logFood } = require('../.tmp-test/repositories/log');
 const { dailyIntakeRows } = require('../.tmp-test/repositories/sharing');
+const contract = require('shared-health-contract/contract/contract.json');
 
 const TODAY = '2026-12-21';
 
@@ -40,5 +41,7 @@ test('EarnBurn gets the totals of each day, with no times or names', async () =>
   assert.equal(rows[1].water_ml, 250);
   assert.equal(rows[4].creatine_g, 10);
   assert.equal(rows[4].water_ml, null);
+  // Exactly the columns of the contract.
+  assert.deepEqual(Object.keys(rows[0]).sort(), Object.keys(contract.datasets.daily_intake.columns).sort());
   assert.ok(!JSON.stringify(rows).match(/Creatina|Arroz|09:00/));
 });

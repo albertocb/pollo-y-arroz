@@ -2,6 +2,14 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## Sin publicar
+
+### Conexión con EarnBurn
+
+- En Perfil puedes dejar que EarnBurn lea los totales de cada día: calorías,
+  macros, agua, cafeína y suplementos. Viene apagado, los datos no salen del
+  móvil y, al quitarlo, se borra lo compartido.
+
 ## v0.5.0 — 2026-12-21
 
 ### Agua, cafeína y suplementos

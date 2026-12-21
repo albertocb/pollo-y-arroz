@@ -18,6 +18,7 @@ import { trendWeights } from '../../domain/energy/trend';
 import { PHASE_RATES, type Phase } from '../../domain/targets/phases';
 import { t } from '../../i18n';
 import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
+import { canShare, setSharing, useSharing } from '../../sharing/earnBurn';
 import { THEME_MODES, useAppearance } from '../../store/appearance';
 import { SCAN_DESTINATIONS, useScanPrefs } from '../../store/scanPrefs';
 import { INSTALLED_VERSION, useAvailableUpdate, useUpdates, useVersionStatus } from '../../store/updates';
@@ -236,6 +237,7 @@ export default function ProfileScreen() {
                     {t('profile.scanHint')}
                 </AppText>
             </View>
+            <Sharing />
             <Updates />
 
             <AppText variant="caption" secondary>
@@ -245,6 +247,30 @@ export default function ProfileScreen() {
                 {t('profile.sources')}
             </AppText>
         </Screen>
+    );
+}
+
+/** Whether EarnBurn, on this phone, can read the daily totals. */
+function Sharing() {
+    const enabled = useSharing((s) => s.enabled);
+    if (!canShare()) return null;
+    return (
+        <>
+            <AppText variant="heading">{t('sharing.title')}</AppText>
+            <View style={{ gap: spacing.xs }}>
+                <Chips<'on' | 'off'>
+                    options={[
+                        { value: 'on', label: t('sharing.on') },
+                        { value: 'off', label: t('sharing.off') },
+                    ]}
+                    value={enabled ? 'on' : 'off'}
+                    onChange={(v) => void setSharing(db, v === 'on')}
+                />
+                <AppText variant="caption" secondary>
+                    {t('sharing.hint')}
+                </AppText>
+            </View>
+        </>
     );
 }
 

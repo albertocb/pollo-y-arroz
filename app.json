@@ -61,7 +61,8 @@
           "enableRemoteNotifications": false
         }
       ],
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "./plugins/withEarnBurnSharing"
     ],
     "experiments": {
       "typedRoutes": true,
