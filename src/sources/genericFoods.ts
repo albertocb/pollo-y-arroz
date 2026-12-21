@@ -109,6 +109,9 @@ export const GENERIC_FOODS: GenericFood[] = [
     c('lentils_cooked', '13-661', 'Lentejas cocidas', 'Lentils, boiled', 'cooked', 105, 7.8, 13.2, 0.7, 7.4),
     u('chickpeas_raw', 'Garbanzos', 'Chickpeas', 'raw', 378, 20.5, 50.8, 6, 12.2),
     c('chickpeas_cooked', '13-662', 'Garbanzos cocidos', 'Chickpeas, boiled', 'cooked', 148, 8.4, 16.7, 3, 10.6),
+    // CoFID has no black (turtle) beans: USDA SR Legacy 16014 and 16015, fibre taken out of the carbohydrates.
+    u('black_beans_raw', 'Alubias negras (caraotas)', 'Black beans, dried', 'raw', 318, 21.6, 46.9, 1.4, 15.5),
+    u('black_beans_cooked', 'Alubias negras (caraotas) cocidas', 'Black beans, boiled', 'cooked', 118, 8.9, 15, 0.5, 8.7),
     // Vegetables and fruit
     c('broccoli_raw', '13-502', 'Brócoli', 'Broccoli', 'raw', 43, 4.3, 3.1, 0.6, 4),
     c('tomato_raw', '13-517', 'Tomate', 'Tomato', 'raw', 17, 0.5, 3, 0.1, 1),

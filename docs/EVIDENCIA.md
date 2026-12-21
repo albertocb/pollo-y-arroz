@@ -161,6 +161,25 @@ Los datos de `src/sources/genericFoods.ts` se generan de la hoja oficial de
 CoFID (tabla 1.3, Proximates); un test comprueba que las kcal de cada alimento
 de CoFID salen de sus macros con esos factores.
 
+**Tabla CoFID completa como respaldo del escaneo** (Alberto, 2026-12-21). La
+app incluye también las ~2.850 filas de CoFID 2021 (`src/sources/cofidFoods.ts`,
+generada por `scripts/cofid_full.py` con el mismo criterio). No entran en la
+lista de alimentos: cuando Open Food Facts no conoce un producto o le faltan
+valores, la app propone los alimentos más parecidos por nombre (primero los
+genéricos incluidos, luego CoFID) y el usuario elige uno y lo compara con la
+etiqueta. Diferencias con los genéricos seleccionados: la fibra que CoFID no
+midió ("N") queda como «sin dato», no 0 g; se omiten las 34 filas sin
+proteína, grasa o carbohidratos; y el estado (crudo, cocinado o listo) se
+deduce del nombre. Atribución OGL v3 visible al usar sus valores. CoFID no
+tiene la alubia negra (caraotas): se añade de USDA SR Legacy (16014 y 16015).
+
+**Códigos internos de cadena.** Los códigos de 8 cifras que empiezan por 0 o 2
+(y los de tienda de 13 cifras que empiezan por 2) son números de circulación
+restringida de GS1: cada cadena (Aldi y Lidl en el Reino Unido, por ejemplo)
+los asigna por su cuenta, así que no son únicos en el mundo. Si Open Food
+Facts tiene uno de esos códigos solo para otros países, la app avisa de que
+puede ser otro producto.
+
 ## 9. Fibra
 
 La fibra no es un macro "opcional": comer más se asocia a menos mortalidad,

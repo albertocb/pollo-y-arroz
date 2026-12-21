@@ -21,3 +21,18 @@ export function isValidBarcode(code: string): boolean {
     const ok = (10 - (sum % 10)) % 10 === check;
     return ok || (code.length === 8 && code.startsWith('0'));
 }
+
+/**
+ * Codes a chain numbers by itself (GS1 restricted circulation numbers):
+ * 8 digits starting with 0 or 2, such as Aldi's and Lidl's own brands in the
+ * United Kingdom, and in-store codes (13 digits starting with 2, 12 with 2 or
+ * 4). Unlike a normal EAN-13 they are not unique in the world: the same digits
+ * can be another product in another country or chain. A UPC-E also has 8
+ * digits starting with 0, so this errs on the side of caution.
+ */
+export function isRestrictedCode(code: string): boolean {
+    if (code.length === 8) return code[0] === '0' || code[0] === '2';
+    if (code.length === 13) return code[0] === '2';
+    if (code.length === 12) return code[0] === '2' || code[0] === '4';
+    return false;
+}
