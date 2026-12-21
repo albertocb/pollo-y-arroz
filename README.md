@@ -1,16 +1,151 @@
+<div align="center">
+
+<img src="assets/icon.png" alt="Icono de Pollo y Arroz: un cuenco de arroz azafrán con un muslo de pollo" width="140">
+
 # Pollo y Arroz
 
-App de seguimiento nutricional basada en evidencia para gente que entrena
-con cargas, cocina por lotes y alterna volumen, mantenimiento y definición.
-Android ahora; iOS más adelante.
+**Seguimiento de la alimentación para quien entrena con pesas y cocina por lotes.**
 
-- Visión y hoja de ruta: [docs/PRODUCTO.md](docs/PRODUCTO.md)
-- Cifras y fuentes: [docs/EVIDENCIA.md](docs/EVIDENCIA.md)
-- Normas para trabajar en el repo: [AGENTS.md](AGENTS.md)
-- Publicar una versión: [docs/RELEASING.md](docs/RELEASING.md)
+[![Última versión](https://img.shields.io/github/v/release/albertocb/pollo-y-arroz?label=versi%C3%B3n&color=F2C662)](https://github.com/albertocb/pollo-y-arroz/releases/latest)
+[![Android 7 o posterior](https://img.shields.io/badge/Android-7%2B-B8C48C)](#instalar)
+[![Hecha con Claude](https://img.shields.io/badge/hecha%20con-Claude%20de%20Anthropic-C65D3B)](#hecha-con-ia)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-6B5E50)](LICENSE)
 
-## Arrancar
+[Instalar](#instalar) · [Qué hace](#qué-hace) · [Hecha con IA](#hecha-con-ia) · [Fuentes de datos](#fuentes-de-datos) · [Desarrollo](#desarrollo)
 
+</div>
+
+---
+
+Cocinas el domingo para toda la semana, pesas la comida y entrenas en serio,
+pero no sabes si de verdad estás en superávit o en déficit. Pollo y Arroz lo
+calcula con tus propios datos: lo que comes y cómo cambia tu peso.
+
+> [!IMPORTANT]
+> **Esta app está hecha con inteligencia artificial.** El código, los tests y
+> la documentación los ha escrito sobre todo **Claude, de Anthropic**, con
+> Alberto al frente de las decisiones. [Cómo se ha hecho](#hecha-con-ia).
+
+## Qué hace
+
+### Cocinar por lotes
+
+- **Tandas**: apuntas los ingredientes en crudo y el peso total ya cocinado, y
+  la app calcula cada ración por peso o por tuppers.
+- **Lote rápido**: para una bandeja de pechugas y poco más. Un ingrediente, el
+  aceite y listo.
+- **Recetas**: con foto, notas y si congelan bien. Cada tanda se puede escalar
+  o cambiar sin tocar la receta.
+
+### Escanear productos
+
+- Lee el **código de barras** y busca los valores en Open Food Facts.
+- Si el producto no está o le faltan datos, propone los alimentos más parecidos
+  de la **tabla oficial británica CoFID**, que va dentro de la app (unos 2.850
+  alimentos) y funciona sin internet.
+- Pregunta para qué es el producto: cocinar, comerlo ahora o solo guardarlo.
+
+### Saber cómo vas
+
+- **Tres fases**: volumen, mantenimiento y definición, con el ritmo en % de
+  peso por semana.
+- **Hoy**: las kcal que te quedan, proteína, carbohidratos, grasa y fibra.
+- **Mantenimiento adaptativo**: cada lunes se ajusta con lo que has registrado
+  y la tendencia de tu peso, si hay datos suficientes.
+- **Progreso**: peso en tendencia, ritmo real frente al objetivo y avisos si
+  pierdes peso demasiado rápido o te falta proteína.
+
+### Apuntar sin esfuerzo
+
+- **Patrones de comidas** para entre semana y para el fin de semana. La app
+  rellena las cantidades habituales, pero nada se apunta sin que lo confirmes.
+- **Avisos opcionales** si se te pasa una comida.
+- **Aviso de versión nueva**, con sus novedades y el enlace de descarga.
+
+## Instalar
+
+Por ahora solo hay versión para **Android** (7 o posterior, móviles de 64 bits).
+La de iOS está prevista para más adelante. No está en Google Play.
+
+1. Desde el móvil, abre la [última versión](https://github.com/albertocb/pollo-y-arroz/releases/latest).
+2. En **Assets**, descarga el archivo `polloyarroz-X.Y.Z.apk`.
+3. Ábrelo. Si Android lo pide, permite a tu navegador instalar aplicaciones.
+4. Pulsa **Instalar**.
+
+**Para actualizar**, instala la versión nueva encima de la que tienes y tus
+datos se conservan. La app te avisa cuando sale una.
+
+> [!WARNING]
+> No desinstales la app para actualizarla: **desinstalar borra tus datos**.
+> Todavía no se pueden exportar.
+
+## Privacidad
+
+Sin cuenta, sin anuncios y sin analíticas. Tu registro, tu peso y tus fotos se
+guardan en el móvil. La app solo se conecta para dos cosas:
+
+- **Open Food Facts**, al buscar un producto: envía su código de barras.
+- **GitHub**, para saber si hay una versión nueva: como mucho una vez al día al
+  abrir la app, y se puede desactivar en Perfil.
+
+## Hecha con IA
+
+La inteligencia artificial no ha sido una ayuda puntual en este proyecto: es
+**uno de sus pilares**. Sin ella, esta app no existiría tal como es.
+
+**[Claude](https://claude.com), el modelo de [Anthropic](https://www.anthropic.com),
+ha escrito la mayor parte del código**, a través de
+[Claude Code](https://claude.com/claude-code). Así se reparte el trabajo:
+
+| Alberto | Claude |
+|---|---|
+| Tiene la idea y decide qué se hace y qué no | Propone opciones, con sus pros y contras |
+| Fija las prioridades y el alcance | Escribe el código, los tests y la documentación |
+| Elige el diseño y la paleta | Dibuja las maquetas y el icono |
+| Escoge qué fuentes de datos se usan | Busca los estudios y adapta las tablas de alimentos |
+| Prueba la app y dice qué falla | Investiga los fallos y los corrige |
+
+El rastro es público: los commits en los que ha participado Claude lo indican
+con `Co-Authored-By: Claude`. Las normas que sigue están en
+[AGENTS.md](AGENTS.md), escritas para que también puedan colaborar otros
+agentes, como Codex o Gemini.
+
+La IA se equivoca. Por eso las cifras nutricionales deben llevar su fuente en
+[docs/EVIDENCIA.md](docs/EVIDENCIA.md) y los cálculos tienen tests automáticos.
+Si ves un error, [abre una incidencia](https://github.com/albertocb/pollo-y-arroz/issues).
+
+*Este proyecto es independiente: no está afiliado a Anthropic ni cuenta con su
+respaldo.*
+
+## Fuentes de datos
+
+| Fuente | Para qué | Licencia |
+|---|---|---|
+| [Open Food Facts](https://world.openfoodfacts.org) | Productos envasados, por código de barras | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| [CoFID 2021](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid), Public Health England | Alimentos genéricos | [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
+| [USDA FoodData Central](https://fdc.nal.usda.gov/) (SR Legacy) | Lo que falta en CoFID | Dominio público |
+
+- Los datos de productos proceden de **Open Food Facts** y están disponibles
+  bajo la Open Database License (ODbL). Gracias a quienes los aportan.
+- *Contains public sector information licensed under the Open Government
+  Licence v3.0.* Los valores de CoFID se han adaptado al formato de las
+  etiquetas de la UE.
+- U.S. Department of Agriculture, Agricultural Research Service. FoodData
+  Central.
+
+Estas licencias cubren los datos. La licencia MIT cubre el código de la app.
+
+## Aviso
+
+Pollo y Arroz **no da consejo médico**. Está pensada para adultos sanos que
+entrenan con cargas. Si tienes una enfermedad, estás embarazada o has tenido un
+trastorno de la conducta alimentaria, consulta antes con un profesional.
+
+La app todavía no gestiona alérgenos: comprueba siempre la etiqueta.
+
+## Desarrollo
+
+React Native con Expo SDK 58, TypeScript, y SQLite con Drizzle. Hacen falta
 Node 24 LTS o más reciente, JDK 17 y el SDK de Android.
 
 ```bash
@@ -20,12 +155,20 @@ npm install
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk npx expo run:android --port 8082
 ```
 
-## Comprobaciones
+Antes de proponer un cambio:
 
 ```bash
 npm run typecheck && npm run lint && npm test && npm run test:ui
 ```
 
+| Documento | Contenido |
+|---|---|
+| [PRODUCTO.md](docs/PRODUCTO.md) | Visión y hoja de ruta |
+| [EVIDENCIA.md](docs/EVIDENCIA.md) | Cifras nutricionales y estudios en que se basan |
+| [AGENTS.md](AGENTS.md) | Normas para trabajar en el repositorio |
+| [RELEASING.md](docs/RELEASING.md) | Cómo publicar una versión |
+| [CHANGELOG.md](CHANGELOG.md) | Cambios de cada versión |
+
 ## Licencia
 
-MIT. Consulta [LICENSE](LICENSE).
+Código con licencia [MIT](LICENSE).
