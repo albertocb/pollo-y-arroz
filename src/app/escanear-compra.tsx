@@ -32,11 +32,12 @@ export default function ScanShop() {
     const [permission, requestPermission] = useCameraPermissions();
     const [typed, setTyped] = useState('');
     const [error, setError] = useState<string | null>(null);
-    const [last, setLast] = useState<string | null>(null);
     // Started when the screen opened: what this session added, shown under the camera.
     const [since] = useState(() => new Date().toISOString());
     const busyUntil = useRef(0);
     const scanned = useDbQuery((d) => listShopping(d).filter((i) => i.addedAt >= since));
+    // The last one scanned, also when it was new and saved on its own form.
+    const last = scanned[0]?.name ?? null;
 
     const take = (raw: string): boolean => {
         const code = normalizeBarcode(raw);
@@ -48,7 +49,6 @@ export default function ScanShop() {
             return true;
         }
         addToShopping(db, known.id);
-        setLast(known.name);
         return true;
     };
 
