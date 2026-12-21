@@ -14,7 +14,8 @@ export const OFF_SOURCE = 'Open Food Facts';
 /** OFF asks every app to name itself, so a broken client can be contacted. */
 export const OFF_USER_AGENT = 'PolloYArroz/0.2 (Android; https://github.com/albertocb/pollo-y-arroz)';
 
-const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,product_quantity,product_quantity_unit';
+// `quantity` must be asked for too: without it OFF leaves out `product_quantity`.
+const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit';
 
 /**
  * Where Alberto shops (2026-12-21): the United Kingdom. Chain-internal codes

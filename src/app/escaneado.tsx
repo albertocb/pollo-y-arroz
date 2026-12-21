@@ -71,8 +71,9 @@ export default function Scanned() {
     rows.push({ key: 'quick', title: t('scanned.quick'), detail: t('scanned.quickDetail'), onPress: quickBatch });
     rows.push({ key: 'new', title: t('scanned.newBatch'), detail: t('scanned.newBatchDetail'), onPress: newBatch });
 
+    // Pushed, not replaced: going back from logging returns here, in case the wrong option was picked.
     let footer = null;
-    if (destination === 'eat') footer = <Button label={t('scanned.log')} onPress={() => router.replace({ pathname: '/registrar', params: { foodId: food.id } })} />;
+    if (destination === 'eat') footer = <Button label={t('scanned.log')} onPress={() => router.push({ pathname: '/registrar', params: { foodId: food.id } })} />;
     else if (destination === 'save') footer = <Button label={t('scanned.done')} onPress={() => router.back()} />;
 
     return (

@@ -74,3 +74,8 @@ test('the pack weight is read in grams, and a drink in ml is left out', () => {
   const p = parseProduct('5', { status: 1, product: { product_name: 'Chicken breast fillets', product_quantity: '650', product_quantity_unit: 'g', nutriments: {} } });
   assert.equal(p.packGrams, 650);
 });
+
+test('the pack weight is asked for with quantity, or OFF leaves it out', () => {
+  const fields = new URL(productUrl('1')).searchParams.get('fields').split(',');
+  for (const f of ['quantity', 'product_quantity', 'product_quantity_unit']) assert.ok(fields.includes(f), f);
+});
