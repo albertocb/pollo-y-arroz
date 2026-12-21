@@ -2,6 +2,14 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.4.2 — 2026-12-21
+
+### Qué versión tienes y si es la última
+
+- Arriba del todo en Perfil se ve qué versión tienes instalada.
+- Debajo pone siempre si es la última («Estás al día», con cuándo se
+  comprobó) o si ya ha salido otra más nueva.
+
 ## v0.4.1 — 2026-12-18
 
 ### App más ligera

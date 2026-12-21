@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { autoCheckDue, AUTO_CHECK_EVERY_MS, AUTO_RETRY_AFTER_MS, checkForUpdate, cleanNotes, isNewer, parseRelease, parseVersion, plainNotes, RELEASES_PAGE } = require('../.tmp-test/sources/updates');
+const { autoCheckDue, AUTO_CHECK_EVERY_MS, AUTO_RETRY_AFTER_MS, checkForUpdate, cleanNotes, isNewer, parseRelease, parseVersion, plainNotes, RELEASES_PAGE, versionStatus, calendarDaysBetween } = require('../.tmp-test/sources/updates');
 
 const release = {
   tag_name: 'v0.4.0',
@@ -81,4 +81,25 @@ test('checking compares GitHub\'s latest release with the installed version', as
   assert.deepEqual(await checkForUpdate('0.3.0', answer(403, {})), { kind: 'busy' });
   assert.deepEqual(await checkForUpdate('0.3.0', answer(500, {})), { kind: 'offline' });
   assert.deepEqual(await checkForUpdate('0.3.0', async () => { throw new Error('sin red'); }), { kind: 'offline' });
+});
+
+test('the installed version always says whether it is the latest', () => {
+  const day = 24 * 60 * 60 * 1000;
+  const noon = new Date(2026, 11, 21, 12, 0).getTime();
+  const found = { version: '0.5.0', notes: '', downloadUrl: RELEASES_PAGE, pageUrl: RELEASES_PAGE };
+  assert.deepEqual(versionStatus('0.4.1', found, noon, noon), { kind: 'new', version: '0.5.0' });
+  // Once that version is installed, the old notice no longer counts.
+  assert.deepEqual(versionStatus('0.5.0', found, noon, noon), { kind: 'latest', daysAgo: 0 });
+  assert.deepEqual(versionStatus('0.4.1', null, noon - 13 * 60 * 60 * 1000, noon), { kind: 'latest', daysAgo: 1 });
+  assert.deepEqual(versionStatus('0.4.1', null, noon - 3 * day, noon), { kind: 'latest', daysAgo: 3 });
+  assert.deepEqual(versionStatus('0.4.1', null, null, noon), { kind: 'unknown' });
+  assert.deepEqual(versionStatus(null, null, noon, noon), { kind: 'unknown' });
+});
+
+test('days since the check follow the calendar and are never negative', () => {
+  const late = new Date(2026, 11, 20, 23, 59).getTime();
+  const early = new Date(2026, 11, 21, 0, 1).getTime();
+  assert.equal(calendarDaysBetween(late, early), 1);
+  assert.equal(calendarDaysBetween(early, late), 0);
+  assert.equal(calendarDaysBetween(early, early), 0);
 });

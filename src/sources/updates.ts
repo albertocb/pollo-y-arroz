@@ -107,3 +107,26 @@ export async function checkForUpdate(installed: string | null | undefined, fetch
         clearTimeout(timer);
     }
 }
+
+/**
+ * Whether the installed version is the latest, always with an answer:
+ * `new` when a newer release was found, `latest` when the last check that
+ * worked found none (with how many days ago that was), and `unknown` while
+ * GitHub has never answered.
+ */
+export type VersionStatus = { kind: 'new'; version: string } | { kind: 'latest'; daysAgo: number } | { kind: 'unknown' };
+
+export function versionStatus(installed: string | null | undefined, available: Release | null, lastCheckedAt: number | null, now: number = Date.now()): VersionStatus {
+    if (available && isNewer(available.version, installed)) return { kind: 'new', version: available.version };
+    if (lastCheckedAt == null || !parseVersion(installed)) return { kind: 'unknown' };
+    return { kind: 'latest', daysAgo: calendarDaysBetween(lastCheckedAt, now) };
+}
+
+/** Days between two moments counted by the phone's calendar (yesterday at 23:59 is 1 day ago). Never negative. */
+export function calendarDaysBetween(from: number, to: number): number {
+    const midnight = (t: number) => {
+        const d = new Date(t);
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    };
+    return Math.max(0, Math.round((midnight(to) - midnight(from)) / (24 * 60 * 60 * 1000)));
+}

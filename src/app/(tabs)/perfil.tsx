@@ -7,6 +7,7 @@ import { Chips } from '../../components/Chips';
 import { Field } from '../../components/Field';
 import { Screen } from '../../components/Screen';
 import { UpdateCard } from '../../components/UpdateCard';
+import { VersionStatus } from '../../components/VersionStatus';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
 import { isValidDate, localDate, typeDate } from '../../domain/common/dates';
@@ -17,7 +18,7 @@ import { PHASE_RATES, type Phase } from '../../domain/targets/phases';
 import { t } from '../../i18n';
 import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
 import { THEME_MODES, useAppearance } from '../../store/appearance';
-import { INSTALLED_VERSION, useAvailableUpdate, useUpdates } from '../../store/updates';
+import { INSTALLED_VERSION, useAvailableUpdate, useUpdates, useVersionStatus } from '../../store/updates';
 import { targetsWithData } from '../../repositories/targets';
 import { listWeighIns, saveWeighIn } from '../../repositories/weighIns';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../../theme/theme';
@@ -47,6 +48,7 @@ export default function ProfileScreen() {
     const [method, setMethod] = useState<Method | null>(saved?.bodyFatMethod ?? null);
     const [justSaved, setJustSaved] = useState(false);
     const [showErrors, setShowErrors] = useState(false);
+    const versionStatus = useVersionStatus();
     const themeMode = useAppearance((s) => s.mode);
     const setThemeMode = useAppearance((s) => s.setMode);
 
@@ -88,6 +90,9 @@ export default function ProfileScreen() {
     return (
         <Screen>
             <AppText variant="title">{t('profile.title')}</AppText>
+            <Card>
+                <VersionStatus installed={INSTALLED_VERSION} status={versionStatus} />
+            </Card>
 
             <AppText variant="heading">{t('profile.phase')}</AppText>
             <View style={{ gap: spacing.s }}>
@@ -228,6 +233,7 @@ export default function ProfileScreen() {
 function Updates() {
     const { colors } = useTheme();
     const update = useAvailableUpdate();
+    const versionStatus = useVersionStatus();
     const status = useUpdates((s) => s.status);
     const autoCheck = useUpdates((s) => s.autoCheck);
     const setAutoCheck = useUpdates((s) => s.setAutoCheck);
@@ -237,16 +243,9 @@ function Updates() {
         <>
             <AppText variant="heading">{t('profile.updates')}</AppText>
             <View style={{ gap: spacing.s }}>
-                <AppText variant="label" secondary>
-                    {t('update.installed', { version: INSTALLED_VERSION ?? '?' })}
-                </AppText>
+                <VersionStatus installed={INSTALLED_VERSION} status={versionStatus} />
                 {update ? <UpdateCard release={update} style={{ marginVertical: spacing.s }} /> : null}
                 <Button label={t(checking ? 'update.checking' : 'update.check')} kind={update ? 'quiet' : 'main'} disabled={checking} onPress={() => void check()} />
-                {!update && status === 'up_to_date' ? (
-                    <AppText variant="caption" style={{ color: colors.onTargetText }}>
-                        {t('update.upToDate')}
-                    </AppText>
-                ) : null}
                 {status === 'offline' || status === 'busy' ? (
                     <AppText variant="caption" style={{ color: colors.overText }}>
                         {t(status === 'busy' ? 'update.busy' : 'update.offline')}
