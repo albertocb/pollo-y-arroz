@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -10,20 +10,24 @@ import { Header } from '../components/Header';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
-import { t } from '../i18n';
+import { deviceLanguage, t } from '../i18n';
 import { createFood, getFood } from '../repositories/foods';
-import type { FoodState } from '../sources/genericFoods';
-import { isComplete, lookupBarcode, OFF_SOURCE, type Lookup } from '../sources/openFoodFacts';
+import { COFID_ATTRIBUTION, suggestFoods, type Suggestion } from '../sources/cofid';
+import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/genericFoods';
+import { isComplete, lookupBarcode, maybeOtherProduct, OFF_SOURCE, type Lookup } from '../sources/openFoodFacts';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
 import { spacing, useTheme } from '../theme/theme';
 
 type Values = { kcal: string; protein: string; carbs: string; fat: string; fiber: string };
+/** Where the values on screen come from, until the user changes one: then they are the user's. */
+type ValuesFrom = 'off' | GenericSource | null;
 const EMPTY: Values = { kcal: '', protein: '', carbs: '', fat: '', fiber: '' };
 const show = (n: number | null) => (n == null ? '' : formatNumber(n, n % 1 ? 1 : 0).replace('.', ''));
 
 /**
  * A food per 100 g, typed from its label or filled from Open Food Facts when
- * it comes from a scanned barcode. `for` says where it goes next: logging it,
+ * it comes from a scanned barcode. When Open Food Facts lacks the product or
+ * its values, the closest foods of CoFID (the UK table) are offered by name. `for` says where it goes next: logging it,
  * or the batch or recipe being written.
  */
 export default function NewFood() {
@@ -36,7 +40,8 @@ export default function NewFood() {
     const [state, setState] = useState<FoodState>(target === 'log' ? 'ready' : 'raw');
     const [values, setValues] = useState<Values>(EMPTY);
     const [lookup, setLookup] = useState<Lookup | 'loading' | null>(barcode ? 'loading' : null);
-    const [edited, setEdited] = useState(false);
+    const [valuesFrom, setValuesFrom] = useState<ValuesFrom>(null);
+    const [picked, setPicked] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -50,6 +55,7 @@ export default function NewFood() {
             setName(p.name);
             setBrand(p.brand ?? '');
             setValues({ kcal: show(p.kcal), protein: show(p.protein), carbs: show(p.carbs), fat: show(p.fat), fiber: show(p.fiber) });
+            setValuesFrom('off');
         });
         return () => {
             live = false;
@@ -57,10 +63,23 @@ export default function NewFood() {
     }, [barcode]);
 
     const set = (key: keyof Values) => (text: string) => {
-        setEdited(true);
+        setValuesFrom(null);
         setValues((v) => ({ ...v, [key]: text }));
     };
     const fromOff = lookup !== 'loading' && lookup?.kind === 'found';
+    const offComplete = fromOff && isComplete(lookup.product);
+    const typedValues = valuesFrom === null && Object.values(values).some((v) => v.trim());
+    // Offer generic foods (CoFID first) while the values are missing or incomplete, until the user picks one or types their own.
+    const offerGeneric = lookup !== 'loading' && !offComplete && !picked && !typedValues;
+    const suggestions = useMemo(() => (offerGeneric && name.trim().length >= 3 ? suggestFoods(name, deviceLanguage()) : []), [offerGeneric, name]);
+
+    const pickGeneric = (f: Suggestion) => {
+        if (!name.trim()) setName(f.name);
+        setState(f.state);
+        setValues({ kcal: show(f.kcal), protein: show(f.protein), carbs: show(f.carbs), fat: show(f.fat), fiber: show(f.fiber) });
+        setValuesFrom(f.source);
+        setPicked(f.name);
+    };
 
     const save = () => {
         const kcal = parseDecimal(values.kcal);
@@ -73,8 +92,8 @@ export default function NewFood() {
         if (!name.trim() || kcal == null || protein == null || carbs == null || fat == null) return setError(t('food.errorRequired'));
         if (fiberText && fiber == null) return setError(t('food.errorFiber'));
         if (protein + carbs + fat > 100) return setError(t('food.errorMacros'));
-        // Values the user corrected are theirs, not Open Food Facts'.
-        const source = fromOff && !edited ? OFF_SOURCE : undefined;
+        // Values the user corrected are theirs, not Open Food Facts' or CoFID's.
+        const source = valuesFrom === 'off' ? OFF_SOURCE : valuesFrom ? SOURCE_NAMES[valuesFrom] : undefined;
         const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source });
         if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id } });
         const food = getFood(db, id)!;
@@ -85,6 +104,7 @@ export default function NewFood() {
     let notice: string | null = null;
     if (lookup && lookup !== 'loading') {
         if (lookup.kind === 'found') notice = isComplete(lookup.product) ? t('scan.found') : t('scan.incomplete');
+        if (lookup.kind === 'found' && maybeOtherProduct(lookup.product)) notice = `${notice}\n\n${t('scan.otherCountry')}`;
         else if (lookup.kind === 'not_found') notice = t('scan.notFound');
         else notice = t('scan.offline');
     }
@@ -115,6 +135,34 @@ export default function NewFood() {
                     <Field label={t('food.brand')} value={brand} onChangeText={setBrand} />
                 </View>
             ) : null}
+            {suggestions.length ? (
+                <Card style={{ gap: spacing.s }}>
+                    <View>
+                        <AppText variant="heading">{t('cofid.title')}</AppText>
+                        <AppText variant="caption" secondary>
+                            {t('cofid.hint')}
+                        </AppText>
+                    </View>
+                    {suggestions.map((f) => (
+                        <Pressable
+                            key={f.id}
+                            onPress={() => pickGeneric(f)}
+                            accessibilityRole="button"
+                            style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingVertical: spacing.xs, opacity: pressed ? 0.6 : 1 })}
+                        >
+                            <AppText>{f.name}</AppText>
+                            <AppText variant="caption" secondary>
+                                {t('cofid.values', { kcal: show(f.kcal), protein: show(f.protein), carbs: show(f.carbs), fat: show(f.fat) })}
+                            </AppText>
+                        </Pressable>
+                    ))}
+                </Card>
+            ) : null}
+            {picked && valuesFrom && valuesFrom !== 'off' ? (
+                <AppText variant="caption" secondary>
+                    {t('cofid.picked', { name: picked, source: SOURCE_NAMES[valuesFrom] })}
+                </AppText>
+            ) : null}
             <View style={{ gap: spacing.xs }}>
                 <AppText variant="label" secondary>
                     {t('food.state')}
@@ -134,7 +182,7 @@ export default function NewFood() {
                 <View>
                     <AppText variant="heading">{t('food.per100')}</AppText>
                     <AppText variant="caption" secondary>
-                        {fromOff ? t('scan.checkLabel') : t('food.labelHint')}
+                        {valuesFrom ? t('scan.checkLabel') : t('food.labelHint')}
                     </AppText>
                 </View>
                 <View style={{ flexDirection: 'row', gap: spacing.m }}>
@@ -152,9 +200,14 @@ export default function NewFood() {
                 <AppText variant="caption" secondary>
                     {t('food.fiberHint')}
                 </AppText>
-                {fromOff ? (
+                {valuesFrom === 'off' ? (
                     <AppText variant="caption" secondary>
                         {t('scan.attribution')}
+                    </AppText>
+                ) : null}
+                {valuesFrom === 'cofid' ? (
+                    <AppText variant="caption" secondary>
+                        {COFID_ATTRIBUTION}
                     </AppText>
                 ) : null}
             </Card>

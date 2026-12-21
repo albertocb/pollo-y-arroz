@@ -7,12 +7,20 @@
  * Only the barcode leaves the phone, and only when the user scans or types it.
  */
 
+import { isRestrictedCode } from '../domain/nutrition/barcode';
+
 export const OFF_SOURCE = 'Open Food Facts';
 
 /** OFF asks every app to name itself, so a broken client can be contacted. */
 export const OFF_USER_AGENT = 'PolloYArroz/0.2 (Android; https://github.com/albertocb/pollo-y-arroz)';
 
-const FIELDS = 'code,product_name,product_name_es,generic_name_es,brands,nutriments';
+const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments';
+
+/**
+ * Where Alberto shops (2026-12-21): the United Kingdom. Chain-internal codes
+ * (see isRestrictedCode) found only for other countries get a warning.
+ */
+export const SHOPPING_COUNTRY = 'en:united-kingdom';
 
 export function productUrl(code: string): string {
     return `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`;
@@ -28,6 +36,8 @@ export type OffProduct = {
     carbs: number | null;
     fat: number | null;
     fiber: number | null;
+    /** Countries OFF says it is sold in, as OFF tags ("en:united-kingdom"); empty when unknown. */
+    countries: string[];
 };
 
 const KJ_PER_KCAL = 4.184;
@@ -54,7 +64,8 @@ export function parseProduct(code: string, body: unknown): OffProduct | null {
     const kj = number(n['energy-kj_100g']) ?? number(n['energy_100g']);
     const kcal = number(n['energy-kcal_100g']) ?? (kj != null ? Math.round(kj / KJ_PER_KCAL) : null);
     const brand = text(product.brands)?.split(',')[0].trim() ?? null;
-    const name = text(product.product_name_es) ?? text(product.product_name) ?? text(product.generic_name_es) ?? '';
+    const name = text(product.product_name_es) ?? text(product.product_name_en) ?? text(product.product_name) ?? text(product.generic_name_es) ?? '';
+    const countries = Array.isArray(product.countries_tags) ? product.countries_tags.filter((c): c is string => typeof c === 'string') : [];
     return {
         barcode: code,
         name,
@@ -64,12 +75,21 @@ export function parseProduct(code: string, body: unknown): OffProduct | null {
         carbs: number(n['carbohydrates_100g']),
         fat: number(n['fat_100g']),
         fiber: number(n['fiber_100g']),
+        countries,
     };
 }
 
 /** True when OFF has the four values the app needs; otherwise the user fills the gaps from the label. */
 export function isComplete(p: OffProduct): boolean {
     return !!p.name && p.kcal != null && p.protein != null && p.carbs != null && p.fat != null;
+}
+
+/**
+ * True when a product found under a chain-internal code is listed only for
+ * other countries: the same digits may be a different product here.
+ */
+export function maybeOtherProduct(p: OffProduct, country = SHOPPING_COUNTRY): boolean {
+    return isRestrictedCode(p.barcode) && p.countries.length > 0 && !p.countries.includes(country);
 }
 
 export type Lookup = { kind: 'found'; product: OffProduct } | { kind: 'not_found' } | { kind: 'offline' };
