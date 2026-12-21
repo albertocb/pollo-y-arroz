@@ -78,3 +78,19 @@ test('updating from v0.4 adds the intake tables and keeps the diary and the prof
   assert.equal(client.raw.prepare('SELECT count(*) AS n FROM log_entries').get().n, 1);
   assert.equal(client.raw.prepare('SELECT count(*) AS n FROM intakes').get().n, 0);
 });
+
+test('updating from v0.5 adds an empty shop list and keeps the foods and batches', async () => {
+  const client = openDatabaseSync();
+  client.execSync('PRAGMA foreign_keys = ON;');
+  const db = drizzle(client);
+  await migrate(db, 9);
+  client.raw.exec(`INSERT INTO foods (name, state, kcal, protein, carbs, fat, source) VALUES ('Pollo', 'raw', 106, 24, 0, 1.1, 'user');
+    INSERT INTO batches (name, cooked_grams, kcal, protein, carbs, fat, fiber, cooked_on) VALUES ('Pollo', 450, 636, 144, 0, 6.6, 0, '2026-12-20');`);
+  await migrate(db);
+  assert.equal(client.raw.prepare('SELECT count(*) AS n FROM shopping_items').get().n, 0);
+  assert.equal(client.raw.prepare('SELECT count(*) AS n FROM batches').get().n, 1);
+  // Deleting a food takes it off the list too.
+  client.raw.exec(`INSERT INTO shopping_items (food_id, added_at) VALUES (1, '2026-12-21T10:00:00Z');`);
+  client.raw.exec(`DELETE FROM batches; DELETE FROM foods;`);
+  assert.equal(client.raw.prepare('SELECT count(*) AS n FROM shopping_items').get().n, 0);
+});

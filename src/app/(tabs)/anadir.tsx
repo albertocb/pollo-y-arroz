@@ -33,10 +33,13 @@ export default function Add() {
                 <Field label={t('add.search')} placeholder={t('add.searchPlaceholder')} value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
             </View>
             {searching ? null : (
-                <Button
-                    label={t('add.scan')}
-                    onPress={() => router.push({ pathname: '/escanear', params: { for: 'choose' } })}
-                />
+                <>
+                    <Button
+                        label={t('add.scan')}
+                        onPress={() => router.push({ pathname: '/escanear', params: { for: 'choose' } })}
+                    />
+                    <Button label={t('shop.scanAll')} kind="quiet" onPress={() => router.push('/escanear-compra')} />
+                </>
             )}
 
             {searching ? (

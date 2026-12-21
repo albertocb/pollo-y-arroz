@@ -82,6 +82,7 @@ src/app/                Pantallas y rutas (Expo Router)
   escanear.tsx          Código de barras (cámara o a mano)
   escaneado.tsx         Para qué es lo escaneado (para cocinar por defecto)
   lote-rapido.tsx       Lote de un ingrediente y su aceite, guardado como receta
+  escanear-compra.tsx   Escanear la compra de seguido; compra.tsx es la lista «Tu compra»
   patrones.tsx          Patrones de comidas (lunes a viernes / fin de semana) y avisos
   confirmar-comida.tsx  Repasar y confirmar una comida del patrón (nunca se apunta sola)
   tomas.tsx             Tomas del día (agua, cafeína, suplementos); toma.tsx apunta o corrige una

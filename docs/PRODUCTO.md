@@ -136,9 +136,12 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   Facts los tiene, aceite opcional, peso cocinado y raciones. Se guarda como
   receta del mismo nombre para repetirla. Las tandas largas (garbanzos…)
   siguen el formulario completo.
-- **En espera** (hasta que Alberto lo pruebe en el día a día): escanear la
-  compra en ráfaga y una sección «De tu compra» al elegir ingredientes, sin
-  llevar la cuenta de gramos de despensa.
+- **Escanear la compra** (Alberto lo pidió el 2026-12-21): desde Añadir o
+  Lotes, la cámara se queda abierta y cada producto conocido entra solo en
+  la lista «Tu compra»; uno nuevo pide sus datos una vez y vuelve a la
+  cámara. Nada se apunta como comido. Al elegir ingredientes, «De tu compra»
+  sale arriba antes de escribir. Un producto sale de la lista cuando un lote
+  lo usa, o a mano. No se lleva la cuenta de gramos de despensa.
 
 ### Agua, cafeína y suplementos (decidido con Alberto el 2026-12-21)
 

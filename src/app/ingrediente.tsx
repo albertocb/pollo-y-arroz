@@ -12,7 +12,8 @@ import { Divider, ListRow } from '../components/ListRow';
 import { useDbQuery } from '../db/useDbQuery';
 import { t } from '../i18n';
 import { searchFoods } from '../repositories/foods';
-import { addToDraft, type FoodTarget } from '../store/batchDraft';
+import { listShopping } from '../repositories/shopping';
+import { addToDraft, useBatchDraft, useRecipeDraft, type FoodTarget } from '../store/batchDraft';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 /**
@@ -26,7 +27,11 @@ export default function PickIngredient() {
     const target: 'batch' | 'recipe' | 'quick' = params.for === 'recipe' || params.for === 'quick' ? params.for : 'batch';
     const { colors } = useTheme();
     const [query, setQuery] = useState('');
-    const results = useDbQuery((d) => (query.trim() ? searchFoods(d, query, 40) : []));
+    const searching = query.trim().length > 0;
+    const results = useDbQuery((d) => (searching ? searchFoods(d, query, 40) : []));
+    // Before typing: the foods of the shop not cooked yet, minus those already in this batch or recipe.
+    const inDraft = (target === 'recipe' ? useRecipeDraft : useBatchDraft).getState().ingredients.map((i) => i.foodId);
+    const shop = useDbQuery((d) => (searching ? [] : listShopping(d).filter((f) => target === 'quick' || !inDraft.includes(f.id))));
 
     return (
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -46,7 +51,7 @@ export default function PickIngredient() {
                     </View>
                 </View>
                 <FlatList
-                    data={results}
+                    data={searching ? results : shop}
                     keyExtractor={(f) => String(f.id)}
                     keyboardShouldPersistTaps="handled"
                     contentContainerStyle={{ paddingHorizontal: spacing.m, paddingBottom: spacing.m }}
@@ -63,8 +68,18 @@ export default function PickIngredient() {
                             }}
                         />
                     )}
+                    ListHeaderComponent={
+                        !searching && shop.length > 0 ? (
+                            <View style={{ paddingTop: spacing.xs }}>
+                                <AppText variant="heading">{t('shop.fromShop')}</AppText>
+                                <AppText variant="caption" secondary>
+                                    {t('shop.fromShopHint')}
+                                </AppText>
+                            </View>
+                        ) : undefined
+                    }
                     ListEmptyComponent={
-                        query.trim() ? (
+                        searching ? (
                             <AppText secondary style={{ paddingVertical: spacing.s }}>
                                 {t('add.noResults')}
                             </AppText>

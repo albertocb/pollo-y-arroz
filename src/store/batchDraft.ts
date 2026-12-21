@@ -195,7 +195,7 @@ export const useRecipeDraft = create<RecipeDraft>()(
  * recipe being written, a quick batch of it alone, the screen that asks what
  * it is for (`choose`, scanning from Add), or the supplement being set up.
  */
-export type FoodTarget = 'log' | 'batch' | 'recipe' | 'quick' | 'choose' | 'supplement';
+export type FoodTarget = 'log' | 'batch' | 'recipe' | 'quick' | 'choose' | 'supplement' | 'shopping';
 
 export function addToDraft(target: FoodTarget, food: PickedFood): void {
     if (target === 'batch') useBatchDraft.getState().addIngredient(food);
