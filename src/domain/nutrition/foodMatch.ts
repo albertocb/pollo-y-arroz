@@ -143,10 +143,17 @@ function stem(word: string): string {
     return word;
 }
 
-/** The words of a name that can tell foods apart: no amounts ("250g"), no filler, Spanish turned into English. */
-export function foodWords(name: string): string[] {
+const SPANISH_TO_ENGLISH = new Map(SPANISH);
+/** One pass over the text; phrases come first in SPANISH, so they win over their single words. */
+const SPANISH_WORDS = new RegExp(` (${SPANISH.map(([es]) => es).join('|')})(?= )`, 'g');
+
+/**
+ * The words of a name that can tell foods apart: no amounts ("250g"), no
+ * filler. With `fromSpanish`, common Spanish words become CoFID's English ones.
+ */
+export function foodWords(name: string, fromSpanish = true): string[] {
     let text = ` ${normalizeForSearch(name).replace(/[^a-z]+/g, ' ')} `;
-    for (const [es, en] of SPANISH) text = text.replace(new RegExp(` ${es} `, 'g'), ` ${en} `);
+    if (fromSpanish) text = text.replace(SPANISH_WORDS, (_, es: string) => ` ${SPANISH_TO_ENGLISH.get(es)}`);
     return text
         .split(' ')
         .filter((w) => w.length > 1 && !STOP.has(w) && !/^(g|kg|ml|l|x)$/.test(w))
@@ -158,6 +165,14 @@ const sameWord = (a: string, b: string) => a === b || (a.length >= 4 && b.length
 /** Dishes made at home or bought cooked: rarely what a scanned pack is. */
 const DISH = /\b(homemade|takeaway|with)\b/i;
 
+/** A food's name read once, so each search only compares words. */
+export type PreparedName = { words: string[]; length: number; dish: boolean };
+
+/** Food names are read as they are: only the query is turned from Spanish. */
+export function prepareName(name: string): PreparedName {
+    return { words: foodWords(name, false), length: name.length, dish: DISH.test(name) };
+}
+
 /**
  * How well a generic food's name fits the query words: 0 when it has none of
  * them; otherwise more the more query words it has, more when the food itself
@@ -165,36 +180,36 @@ const DISH = /\b(homemade|takeaway|with)\b/i;
  * more the fewer of its own words are left unexplained. Dishes count less;
  * "fresh" and "raw" win ties, since a pack is usually as sold.
  */
-export function matchScore(queryWords: string[], foodName: string): number {
-    const words = foodWords(foodName);
+export function matchScore(queryWords: string[], food: PreparedName): number {
+    const { words } = food;
     if (!words.length || !queryWords.length) return 0;
     const found = queryWords.filter((q) => words.some((w) => sameWord(q, w))).length;
     if (!found) return 0;
     const heads = words[0] === 'bean' && words.length > 1 ? [words[0], words[1]] : [words[0]];
     const head = queryWords.some((q) => heads.some((h) => sameWord(q, h))) ? 1 : 0;
     const explained = words.filter((w) => queryWords.some((q) => sameWord(q, w))).length;
-    const dish = DISH.test(foodName) ? 2 : 0;
     const asSold = words.includes('fresh') || words.includes('raw') ? 0.01 : 0;
-    return 2 * found + head + explained / words.length - dish + asSold;
+    return 2 * found + head + explained / words.length - (food.dish ? 2 : 0) + asSold;
 }
 
-/** The best `limit` items for a name, best first; ties go to the shorter name. An item may have several names (Spanish and English): its best one counts. */
-export function bestMatches<T>(query: string, items: readonly T[], namesOf: (item: T) => string | readonly string[], limit = 3): T[] {
+/**
+ * The best `limit` items for a name, best first; ties go to the shorter name.
+ * An item may have several names (Spanish and English): its best one counts.
+ */
+export function bestMatches<T>(query: string, items: readonly T[], namesOf: (item: T) => readonly PreparedName[], limit = 3): T[] {
     const q = foodWords(query);
     if (!q.length) return [];
-    return items
-        .map((item) => {
-            const names = namesOf(item);
-            const list = typeof names === 'string' ? [names] : names;
-            let score = 0;
-            let length = Infinity;
-            for (const n of list) {
-                const s = matchScore(q, n);
-                if (s > score || (s === score && n.length < length)) [score, length] = [s, n.length];
-            }
-            return { item, score, length };
-        })
-        .filter((m) => m.score > 0)
+    const scored: { item: T; score: number; length: number }[] = [];
+    for (const item of items) {
+        let score = 0;
+        let length = Infinity;
+        for (const n of namesOf(item)) {
+            const s = matchScore(q, n);
+            if (s > score || (s === score && n.length < length)) [score, length] = [s, n.length];
+        }
+        if (score > 0) scored.push({ item, score, length });
+    }
+    return scored
         .sort((a, b) => b.score - a.score || a.length - b.length)
         .slice(0, limit)
         .map((m) => m.item);

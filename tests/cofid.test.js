@@ -4,7 +4,7 @@ const { suggestFoods } = require('../.tmp-test/sources/cofid');
 const suggestCofid = (name) => suggestFoods(name, 'en');
 const { COFID_ROWS } = require('../.tmp-test/sources/cofidFoods');
 const { foodWords } = require('../.tmp-test/domain/nutrition/foodMatch');
-const { parseProduct, maybeOtherProduct } = require('../.tmp-test/sources/openFoodFacts');
+const { parseProduct, maybeOtherProduct, scanNotice } = require('../.tmp-test/sources/openFoodFacts');
 const { isRestrictedCode } = require('../.tmp-test/domain/nutrition/barcode');
 
 const names = (name) => suggestCofid(name).map((f) => f.name);
@@ -79,4 +79,21 @@ test('a chain code listed only for other countries warns that it may be another 
 test('the English name is preferred to the generic one when there is no Spanish name', () => {
   const p = parseProduct('1', { status: 1, product: { product_name: 'Nüsse', product_name_en: 'Mixed nuts', nutriments: {} } });
   assert.equal(p.name, 'Mixed nuts');
+});
+
+test('the notice of a found product never says it is offline', () => {
+  const t = (key) => key;
+  const complete = { status: 1, product: { product_name: 'Beanz', countries_tags: ['en:united-kingdom'], nutriments: { 'energy-kcal_100g': 78, proteins_100g: 4.7, carbohydrates_100g: 12.5, fat_100g: 0.2 } } };
+  assert.equal(scanNotice(parseProduct('5000157024671', complete), t), 'scan.found');
+  const aldi = { status: 1, product: { product_name: 'Rosemary', countries_tags: ['en:germany'], nutriments: {} } };
+  assert.equal(scanNotice(parseProduct('26228938', aldi), t), 'scan.incomplete\n\nscan.otherCountry');
+  assert.equal(scanNotice(parseProduct('5000157024671', aldi), t), 'scan.incomplete');
+});
+
+test('suggestions are quick enough to follow typing', () => {
+  suggestFoods('a primera', 'es');
+  const start = process.hrtime.bigint();
+  for (const q of ['alu', 'alubias', 'alubias negras', 'romero', 'Mixed Nuts 250g']) suggestFoods(q, 'es');
+  const ms = Number(process.hrtime.bigint() - start) / 1e6 / 5;
+  assert.ok(ms < 30, `${ms.toFixed(1)} ms per search`);
 });

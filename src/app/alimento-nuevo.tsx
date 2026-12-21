@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
@@ -14,7 +14,7 @@ import { deviceLanguage, t } from '../i18n';
 import { createFood, getFood } from '../repositories/foods';
 import { COFID_ATTRIBUTION, suggestFoods, type Suggestion } from '../sources/cofid';
 import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/genericFoods';
-import { isComplete, lookupBarcode, maybeOtherProduct, OFF_SOURCE, type Lookup } from '../sources/openFoodFacts';
+import { isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
 import { spacing, useTheme } from '../theme/theme';
 
@@ -71,7 +71,9 @@ export default function NewFood() {
     const typedValues = valuesFrom === null && Object.values(values).some((v) => v.trim());
     // Offer generic foods (CoFID first) while the values are missing or incomplete, until the user picks one or types their own.
     const offerGeneric = lookup !== 'loading' && !offComplete && !picked && !typedValues;
-    const suggestions = useMemo(() => (offerGeneric && name.trim().length >= 3 ? suggestFoods(name, deviceLanguage()) : []), [offerGeneric, name]);
+    // Deferred, so typing the name never waits for the search.
+    const searched = useDeferredValue(name);
+    const suggestions = useMemo(() => (offerGeneric && searched.trim().length >= 3 ? suggestFoods(searched, deviceLanguage()) : []), [offerGeneric, searched]);
 
     const pickGeneric = (f: Suggestion) => {
         if (!name.trim()) setName(f.name);
@@ -103,8 +105,7 @@ export default function NewFood() {
 
     let notice: string | null = null;
     if (lookup && lookup !== 'loading') {
-        if (lookup.kind === 'found') notice = isComplete(lookup.product) ? t('scan.found') : t('scan.incomplete');
-        if (lookup.kind === 'found' && maybeOtherProduct(lookup.product)) notice = `${notice}\n\n${t('scan.otherCountry')}`;
+        if (lookup.kind === 'found') notice = scanNotice(lookup.product, t);
         else if (lookup.kind === 'not_found') notice = t('scan.notFound');
         else notice = t('scan.offline');
     }

@@ -92,6 +92,12 @@ export function maybeOtherProduct(p: OffProduct, country = SHOPPING_COUNTRY): bo
     return isRestrictedCode(p.barcode) && p.countries.length > 0 && !p.countries.includes(country);
 }
 
+/** What the screen says about a product OFF found: complete or not, and whether it may be another product. */
+export function scanNotice(p: OffProduct, t: (key: 'scan.found' | 'scan.incomplete' | 'scan.otherCountry') => string): string {
+    const notice = isComplete(p) ? t('scan.found') : t('scan.incomplete');
+    return maybeOtherProduct(p) ? `${notice}\n\n${t('scan.otherCountry')}` : notice;
+}
+
 export type Lookup = { kind: 'found'; product: OffProduct } | { kind: 'not_found' } | { kind: 'offline' };
 
 /** Asks OFF for one barcode. Network trouble is `offline`, so the user can still type the label. */

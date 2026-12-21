@@ -8,7 +8,7 @@
  * as genericFoods.ts (docs/EVIDENCIA.md §8). They are not added to the user's
  * food list: only the one the user picks is saved, under its own name.
  */
-import { bestMatches } from '../domain/nutrition/foodMatch';
+import { bestMatches, prepareName, type PreparedName } from '../domain/nutrition/foodMatch';
 import type { Language } from '../i18n';
 import { COFID_ROWS } from './cofidFoods';
 import { GENERIC_FOODS, type FoodState, type GenericSource } from './genericFoods';
@@ -22,10 +22,10 @@ export type Suggestion = { id: string; name: string; state: FoodState; kcal: num
 /** What OGL v3 asks to show next to CoFID's values. */
 export const COFID_ATTRIBUTION = 'CoFID 2021, Public Health England. Contains public sector information licensed under the Open Government Licence v3.0.';
 
-type Candidate = { names: readonly string[]; suggestion: (language: Language) => Suggestion };
+type Candidate = { names: readonly PreparedName[]; suggestion: (language: Language) => Suggestion };
 
 const fromRow = ([code, name, state, kcal, protein, carbs, fat, fiber]: CofidRow): Candidate => ({
-    names: [name],
+    names: [prepareName(name)],
     suggestion: () => ({ id: `cofid:${code}:${name}`, name, state, kcal, protein, carbs, fat, fiber, source: 'cofid' }),
 });
 
@@ -35,18 +35,22 @@ const fromRow = ([code, name, state, kcal, protein, carbs, fat, fiber]: CofidRow
  */
 const BUNDLED = new Set(GENERIC_FOODS.map((g) => g.ref));
 
-const CANDIDATES: Candidate[] = [
+let candidates: Candidate[] | null = null;
+
+/** Built the first time a product needs suggestions, not when the app starts. */
+const allCandidates = (): Candidate[] =>
+    (candidates ??= [
     ...GENERIC_FOODS.map(
         (g): Candidate => ({
-            names: [g.name.es, g.name.en],
+            names: [prepareName(g.name.es), prepareName(g.name.en)],
             suggestion: (language) => ({ id: `generic:${g.key}`, name: g.name[language], state: g.state, kcal: g.kcal, protein: g.protein, carbs: g.carbs, fat: g.fat, fiber: g.fiber, source: g.source }),
         }),
     ),
     // A CoFID food already bundled is offered once, under its bundled name.
     ...COFID_ROWS.filter((r) => !BUNDLED.has(r[0])).map(fromRow),
-];
+    ]);
 
 /** The foods closest to a product name (English or common Spanish words), best first. */
 export function suggestFoods(name: string, language: Language, limit = 3): Suggestion[] {
-    return bestMatches(name, CANDIDATES, (c) => c.names, limit).map((c) => c.suggestion(language));
+    return bestMatches(name, allCandidates(), (c) => c.names, limit).map((c) => c.suggestion(language));
 }
