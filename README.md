@@ -138,8 +138,9 @@ Estas licencias cubren los datos. La licencia MIT cubre el código de la app.
 ## Aviso
 
 Pollo y Arroz **no da consejo médico**. Está pensada para adultos sanos que
-entrenan con cargas. Si tienes una enfermedad, estás embarazada o has tenido un
-trastorno de la conducta alimentaria, consulta antes con un profesional.
+hacen entrenamiento de fuerza (también llamado entrenamiento resistido). Si
+tienes una enfermedad, estás embarazada o has tenido un trastorno de la
+conducta alimentaria, consulta antes con un profesional.
 
 La app todavía no gestiona alérgenos: comprueba siempre la etiqueta.
 
