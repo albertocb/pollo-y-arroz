@@ -80,7 +80,8 @@ test('the pack weight is asked for with quantity, or OFF leaves it out', () => {
   for (const f of ['quantity', 'product_quantity', 'product_quantity_unit']) assert.ok(fields.includes(f), f);
 });
 
-test('adding or completing a product opens Open Food Facts with only its barcode', () => {
-  assert.equal(contributeUrl('5000157024671', true), 'https://world.openfoodfacts.org/product/5000157024671');
-  assert.match(contributeUrl('26228938', false), /^https:\/\/world\.openfoodfacts\.org\/cgi\/product\.pl\?.*code=26228938$/);
+test('adding or completing a product opens its page on Open Food Facts, never the add form', () => {
+  // Opening the add form creates an empty public product before any sign-in.
+  assert.equal(contributeUrl('5000157024671'), 'https://world.openfoodfacts.org/product/5000157024671');
+  assert.doesNotMatch(contributeUrl('26228938'), /product\.pl|type=add|search_or_add/);
 });

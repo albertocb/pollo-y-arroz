@@ -138,7 +138,7 @@ export default function NewFood() {
                     )}
                     {lookup !== 'loading' && lookup?.kind !== 'offline' && !offComplete ? (
                         <View style={{ gap: spacing.xs, marginTop: spacing.s }}>
-                            <Button label={t('off.add')} kind="quiet" onPress={() => Linking.openURL(contributeUrl(barcode, lookup?.kind === 'found'))} />
+                            <Button label={t('off.add')} kind="quiet" onPress={() => Linking.openURL(contributeUrl(barcode))} />
                             <AppText variant="caption" secondary>
                                 {t('off.addHint')}
                             </AppText>
