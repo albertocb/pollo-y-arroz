@@ -2,7 +2,7 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar
+## v0.6.0 — 2026-12-22
 
 ### Copia de seguridad
 
@@ -10,6 +10,13 @@ Formato: una sección por versión publicada, la más reciente arriba.
   con las fotos de tus recetas, y enviarlo a Drive, al correo o donde quieras.
 - Ese archivo se restaura en el mismo móvil o en otro. Antes ves de qué día es
   y qué contiene, y después puedes volver a lo que tenías.
+- El archivo no lleva contraseña: guárdalo donde solo tú puedas verlo.
+
+### Escaneo más fiable
+
+- La cámara espera a leer el mismo código dos veces seguidas, para que una
+  lectura errónea no acabe en «no está en Open Food Facts».
+- Si un producto no está, la app te pide comparar el código con el del envase.
 
 ### Arreglos
 
