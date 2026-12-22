@@ -20,7 +20,7 @@ const SCHEMA = journal.entries.length - 1;
 
 /** When the last copy was made (ISO), to remind the user in Profile. */
 export const useLastBackup = create<{ at: string | null }>()(() => ({ at: Storage.getItemSync(LAST_KEY) }));
-function setLastBackup(at: string): void {
+export function setLastBackup(at: string): void {
     Storage.setItemSync(LAST_KEY, at);
     useLastBackup.setState({ at });
 }
@@ -53,8 +53,12 @@ async function collect(db: Db): Promise<Backup> {
 
 const fileName = () => `pollo-y-arroz-${localDate()}-${localTime().replace(':', '')}.json`;
 
-/** Hands a copy to the app the user picks (Drive, mail…). */
-export async function shareBackup(db: Db): Promise<void> {
+/**
+ * Hands a copy to the app the user picks (Drive, mail…) and returns when it
+ * was made. Android does not say whether it was sent or the menu just closed,
+ * so the screen asks before counting it as the last copy.
+ */
+export async function shareBackup(db: Db): Promise<string> {
     const backup = await collect(db);
     const folder = new Directory(Paths.cache, 'backup');
     // Earlier copies are not left lying around in the cache.
@@ -63,7 +67,7 @@ export async function shareBackup(db: Db): Promise<void> {
     const file = new File(folder, fileName());
     await file.write(JSON.stringify(backup));
     await shareAsync(file.uri, { mimeType: MIME });
-    setLastBackup(backup.createdAt);
+    return backup.createdAt;
 }
 
 /** Saves a copy in a folder of the phone the user picks. Returns false if they cancel. */

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
-import { BackupError, pickBackup, restoreBackup, saveBackup, shareBackup, undoBackup, useLastBackup } from '../backup/backup';
+import { BackupError, pickBackup, restoreBackup, saveBackup, setLastBackup, shareBackup, undoBackup, useLastBackup } from '../backup/backup';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { dateTimeLabel } from '../components/dayName';
@@ -33,6 +33,14 @@ export default function BackupScreen() {
         setBusy(false);
     };
 
+    const share = async () => {
+        const at = await shareBackup(db);
+        Alert.alert(t('backup.sentTitle'), t('backup.sentBody'), [
+            { text: t('backup.sentNo'), style: 'cancel' },
+            { text: t('backup.sentYes'), onPress: () => setLastBackup(at) },
+        ]);
+    };
+
     const confirmRestore = (backup: Backup) =>
         Alert.alert(t('backup.confirmTitle'), t('backup.confirmBody', { date: dateTimeLabel(backup.createdAt), ...summarize(backup.tables) }), [
             { text: t('common.cancel'), style: 'cancel' },
@@ -46,7 +54,7 @@ export default function BackupScreen() {
 
             <AppText variant="heading">{t('backup.make')}</AppText>
             <View style={{ gap: spacing.xs }}>
-                <Button label={t(busy ? 'backup.working' : 'backup.share')} disabled={busy} onPress={() => void run(() => shareBackup(db))} />
+                <Button label={t(busy ? 'backup.working' : 'backup.share')} disabled={busy} onPress={() => void run(share)} />
                 <AppText variant="caption" secondary>
                     {t('backup.shareHint')}
                 </AppText>

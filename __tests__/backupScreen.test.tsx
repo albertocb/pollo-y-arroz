@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import BackupScreen from '../src/app/copia';
-import { pickBackup, restoreBackup, saveBackup, shareBackup, undoBackup } from '../src/backup/backup';
+import { pickBackup, restoreBackup, saveBackup, setLastBackup, shareBackup, undoBackup } from '../src/backup/backup';
 import { BackupError, makeBackup } from '../src/repositories/backup';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
@@ -13,7 +13,8 @@ jest.mock('../src/backup/backup', () => ({
     pickBackup: jest.fn(),
     restoreBackup: jest.fn(async () => {}),
     saveBackup: jest.fn(async () => true),
-    shareBackup: jest.fn(async () => {}),
+    setLastBackup: jest.fn(),
+    shareBackup: jest.fn(async () => '2026-12-22T19:10:00.000Z'),
     undoBackup: jest.fn(async () => null),
 }));
 
@@ -27,7 +28,11 @@ beforeEach(() => {
 test('sends a copy, or saves it in a folder and says so', async () => {
     await render(<BackupScreen />);
     await fireEvent.press(screen.getByText(/^(Enviar la copia|Send the backup)$/));
-    expect(shareBackup).toHaveBeenCalled();
+    await waitFor(() => expect(alert).toHaveBeenCalled());
+    // The menu may have been closed without sending: only the user knows.
+    expect(setLastBackup).not.toHaveBeenCalled();
+    await act(async () => alert.mock.calls[0][2].at(-1).onPress());
+    expect(setLastBackup).toHaveBeenCalledWith('2026-12-22T19:10:00.000Z');
     await fireEvent.press(screen.getByText(/^(Guardar en este móvil|Save on this phone)$/));
     expect(saveBackup).toHaveBeenCalled();
     await waitFor(() => expect(screen.getByText(/^(Copia guardada|Backup saved)$/)).toBeTruthy());
