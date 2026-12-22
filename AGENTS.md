@@ -87,6 +87,7 @@ src/app/                Pantallas y rutas (Expo Router)
   confirmar-comida.tsx  Repasar y confirmar una comida del patrón (nunca se apunta sola)
   tomas.tsx             Tomas del día (agua, cafeína, suplementos); toma.tsx apunta o corrige una
   suplementos.tsx       Productos con botón en Hoy y objetivos; suplemento.tsx configura uno
+  copia.tsx             Copia de seguridad: enviar, guardar, restaurar y deshacer la restauración
   receta/[id].tsx       Receta; receta-editar.tsx la crea o edita
   (tabs)/progreso.tsx   Peso en tendencia, gasto, ritmo real vs objetivo
   (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar, actualizaciones
@@ -104,11 +105,14 @@ src/components/         Componentes reutilizables
 src/store/              Stores de Zustand (borradores, apariencia, aviso de actualizaciones)
 src/media/              Fotos de recetas (solo en la carpeta de la app)
 src/sharing/            Totales del día para EarnBurn (shared-health-contract), apagado por defecto
+src/backup/             Copia de seguridad: archivo, fotos y ajustes (las tablas, en repositories/backup.ts)
 src/notifications/      Avisos locales de comidas (expo-notifications)
 src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta "Azafrán · rellenos suaves")
 src/theme/theme.ts      Tokens semánticos (claro/oscuro), tipografía, espaciado
 src/i18n/               es.ts (principal) y en.ts; todo texto nuevo en ambos
-drizzle/                Migraciones SQL (`npm run db:generate` tras cambiar el esquema)
+drizzle/                Migraciones SQL (`npm run db:generate` tras cambiar el esquema). Una tabla nueva va
+                        también en `TABLES` de repositories/backup.ts. Las copias antiguas se restauran sin
+                        pasar por las migraciones: si una transforma datos, hay que hacerlo también al restaurar
 tests/                  node:test (dominio y datos)
 __tests__/              Jest (componentes)
 plugins/                Plugins de configuración (firma de release, conexión con EarnBurn)

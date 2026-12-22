@@ -2,7 +2,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 
 /** Recipe photos live in the app's own folder: they are never uploaded and go when the app is removed. */
-function folder(): Directory {
+export function recipePhotoFolder(): Directory {
     const dir = new Directory(Paths.document, 'recipe-photos');
     if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
     return dir;
@@ -22,7 +22,7 @@ export async function pickRecipePhoto(from: 'camera' | 'library'): Promise<strin
     const result = from === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
     if (result.canceled || !result.assets[0]) return null;
     const source = new File(result.assets[0].uri);
-    const target = new File(folder(), `recipe-${Date.now()}.jpg`);
+    const target = new File(recipePhotoFolder(), `recipe-${Date.now()}.jpg`);
     source.copySync(target);
     return target.uri;
 }

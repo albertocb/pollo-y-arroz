@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useLastBackup } from '../../backup/backup';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Chips } from '../../components/Chips';
+import { dateTimeLabel } from '../../components/dayName';
 import { Field } from '../../components/Field';
 import { Screen } from '../../components/Screen';
 import { UpdateCard } from '../../components/UpdateCard';
@@ -238,6 +240,7 @@ export default function ProfileScreen() {
                 </AppText>
             </View>
             <Sharing />
+            <BackupLink />
             <Updates />
 
             <AppText variant="caption" secondary>
@@ -247,6 +250,22 @@ export default function ProfileScreen() {
                 {t('profile.sources')}
             </AppText>
         </Screen>
+    );
+}
+
+/** Opens the backup screen, and says when the last copy was made. */
+function BackupLink() {
+    const at = useLastBackup((s) => s.at);
+    return (
+        <>
+            <AppText variant="heading">{t('backup.title')}</AppText>
+            <View style={{ gap: spacing.xs }}>
+                <Button label={t('backup.open')} kind="quiet" onPress={() => router.push('/copia')} />
+                <AppText variant="caption" secondary>
+                    {at ? t('backup.last', { date: dateTimeLabel(at) }) : t('backup.never')}
+                </AppText>
+            </View>
+        </>
     );
 }
 
