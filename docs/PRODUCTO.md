@@ -165,6 +165,9 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   Sin contraseña, y la app lo avisa.
 - **Restaurar sustituye todo**, tras enseñar la fecha y lo que contiene la
   copia. Es todo o nada, y lo que había antes se guarda para poder volver.
+- **Fuera de la copia automática de Google** (Alberto, 2026-12-22):
+  `allowBackup` apagado en `app.json`. Dónde y cómo hacer las copias se
+  decidirá más adelante.
 - Compartir con EarnBurn no viaja en la copia: se activa a mano en cada móvil.
 
 ### Patrones de comidas (decidido con Alberto el 2026-12-17)
