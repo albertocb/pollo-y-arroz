@@ -38,6 +38,7 @@
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
     "react-test-renderer": "19.3.0",
+    "shared-health-contract": "github:albertocb/shared_health_contract#3409e0f7945169aba4084a274a9e5ef90975deb1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

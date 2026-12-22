@@ -154,8 +154,9 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   comida sea solo eso («Batido post-entreno»).
 - **Colágeno: se registra con un aviso y no se sugiere nunca**, tampoco por
   molestias anotadas en EarnBurn (EVIDENCIA §10).
-- **Después**: compartir los totales con EarnBurn mediante
-  `shared_health_contract`; aviso de cafeína según la hora de dormir.
+- **EarnBurn** (Alberto, 2026-12-21): lee los totales de cada día, sin horas ni
+  nombres, mediante `shared_health_contract`. Apagado hasta que se activa en Perfil.
+- **Después**: aviso de cafeína según la hora de dormir.
 
 ### Patrones de comidas (decidido con Alberto el 2026-12-17)
 
