@@ -2,20 +2,10 @@ import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Freezes } from '../repositories/recipes';
-import type { FoodState } from '../sources/genericFoods';
+import type { PickedFood } from '../domain/nutrition/pickedFood';
 
-export type DraftIngredient = {
-    foodId: number;
-    name: string;
-    state: FoodState;
-    kcal: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-    rawGrams: string;
-};
-export type PickedFood = Omit<DraftIngredient, 'rawGrams'>;
+export type DraftIngredient = PickedFood & { rawGrams: string };
+export type { PickedFood };
 
 /**
  * Drafts are kept on the phone as they are typed, so a recipe half written

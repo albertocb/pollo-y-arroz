@@ -45,3 +45,16 @@ test('what is left of a batch, in grams and containers', () => {
   assert.equal(remainingPortions(2000, 5, 800), 3);
   assert.equal(remainingPortions(2000, 5, 500), 3.8);
 });
+
+test('a food without fibre data keeps the batch preview a lower bound, as the saved batch', () => {
+  const { pickFood } = require('../.tmp-test/domain/nutrition/pickedFood');
+  const nutella = pickFood({ id: 1, name: 'Nutella', state: 'ready', kcal: 539, protein: 6.3, carbs: 57.5, fat: 30.9, fiber: 0, fiberKnown: false });
+  const oats = pickFood({ id: 2, name: 'Avena', state: 'raw', kcal: 375, protein: 13, carbs: 60, fat: 7, fiber: 10, fiberKnown: true });
+  assert.equal(nutella.fiberKnown, false);
+  const t = batchTotal([{ rawGrams: 100, per100g: nutella }, { rawGrams: 150, per100g: oats }]);
+  assert.equal(t.fiber, 15);
+  assert.equal(t.fiberPartial, true);
+  // A draft saved before fiberKnown existed reads as known, as it did.
+  const old = { foodId: 2, name: 'Avena', state: 'raw', kcal: 375, protein: 13, carbs: 60, fat: 7, fiber: 10 };
+  assert.equal(batchTotal([{ rawGrams: 150, per100g: old }]).fiberPartial, false);
+});

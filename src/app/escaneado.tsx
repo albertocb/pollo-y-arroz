@@ -11,14 +11,13 @@ import { Divider, ListRow } from '../components/ListRow';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
+import { pickFood } from '../domain/nutrition/pickedFood';
 import { t } from '../i18n';
-import { getFood, type Food } from '../repositories/foods';
+import { getFood } from '../repositories/foods';
 import { getRecipe, recipesWithFood } from '../repositories/recipes';
-import { addToDraft, useBatchDraft, type PickedFood } from '../store/batchDraft';
+import { addToDraft, useBatchDraft } from '../store/batchDraft';
 import { SCAN_DESTINATIONS, useScanPrefs, type ScanDestination } from '../store/scanPrefs';
 import { spacing } from '../theme/theme';
-
-const picked = (f: Food): PickedFood => ({ foodId: f.id, name: f.name, state: f.state, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, fiber: f.fiber });
 
 /**
  * What a product scanned from Add is for. Most of a weekly shop goes into
@@ -47,7 +46,7 @@ export default function Scanned() {
     };
 
     const addToCurrent = () => {
-        addToDraft('batch', picked(food));
+        addToDraft('batch', pickFood(food));
         router.replace('/lote-nuevo');
     };
     const anotherBatchOf = (recipeId: number) =>
@@ -60,7 +59,7 @@ export default function Scanned() {
     const newBatch = () =>
         replacingDraft(() => {
             useBatchDraft.getState().reset();
-            addToDraft('batch', picked(food));
+            addToDraft('batch', pickFood(food));
             router.replace('/lote-nuevo');
         });
     const quickBatch = () => router.replace({ pathname: '/lote-rapido', params: { foodId: food.id, packGrams: params.packGrams } });

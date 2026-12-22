@@ -10,6 +10,7 @@ import { Header } from '../components/Header';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
+import { pickFood } from '../domain/nutrition/pickedFood';
 import { deviceLanguage, t } from '../i18n';
 import { createFood, getFood } from '../repositories/foods';
 import { addToShopping } from '../repositories/shopping';
@@ -120,7 +121,7 @@ export default function NewFood() {
             return router.back();
         }
         const food = getFood(db, id)!;
-        addToDraft(target, { foodId: id, name: food.name, state: food.state, kcal, protein, carbs, fat, fiber: food.fiber });
+        addToDraft(target, pickFood(food));
         router.back();
     };
 
