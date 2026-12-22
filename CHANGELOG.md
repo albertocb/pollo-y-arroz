@@ -13,6 +13,11 @@ Formato: una sección por versión publicada, la más reciente arriba.
 - Antes de enviar ves todo lo que se publica. Solo se añade lo que falta: lo que
   han escrito otras personas no se cambia.
 
+### Privacidad
+
+- La app ya no entra en la copia automática de Google: tus datos solo salen del
+  móvil cuando tú los envías.
+
 ## v0.6.0 — 2026-12-22
 
 ### Copia de seguridad
