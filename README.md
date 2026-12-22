@@ -98,7 +98,8 @@ cada día (calorías, macros, agua, cafeína y suplementos), sin pasar por inter
 Viene apagado.
 
 La copia de seguridad solo sale del móvil si la envías tú. No lleva contraseña:
-guárdala donde solo tú puedas verla.
+guárdala donde solo tú puedas verla. La app no entra en la copia automática de
+Google de Android.
 
 ## Hecha con IA
 
