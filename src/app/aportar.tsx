@@ -110,9 +110,22 @@ function ContributeForm({ draft }: { draft: ContributionDraft }) {
     }
 
     return (
-        <Screen pushed footer={<Button label={t(busy ? 'contribute.sending' : 'contribute.send')} disabled={busy} onPress={() => void send()} />}>
+        <Screen
+            pushed
+            footer={
+                // Next to the button: at the end of the page it could be out of sight.
+                <View style={{ gap: spacing.s }}>
+                    {error ? (
+                        <AppText accessibilityLiveRegion="polite" style={{ color: colors.overText }}>
+                            {error}
+                        </AppText>
+                    ) : null}
+                    <Button label={t(busy ? 'contribute.sending' : 'contribute.send')} disabled={busy} onPress={() => void send()} />
+                </View>
+            }
+        >
             <Header title={t('contribute.title')} />
-            <Card style={{ gap: spacing.xs, backgroundColor: colors.accentSoft, borderWidth: 0 }}>
+            <Card style={{ gap: spacing.xs }}>
                 <AppText variant="label" secondary>
                     {t('scan.code', { code: barcode })}
                 </AppText>
@@ -225,11 +238,6 @@ function ContributeForm({ draft }: { draft: ContributionDraft }) {
             <AppText variant="caption" secondary>
                 {t('contribute.public')}
             </AppText>
-            {error ? (
-                <AppText accessibilityLiveRegion="polite" style={{ color: colors.overText }}>
-                    {error}
-                </AppText>
-            ) : null}
         </Screen>
     );
 }
