@@ -2,13 +2,24 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar
+## v0.5.1 — 2026-12-22
 
 ### Conexión con EarnBurn
 
 - En Perfil puedes dejar que EarnBurn lea los totales de cada día: calorías,
   macros, agua, cafeína y suplementos. Viene apagado, los datos no salen del
   móvil y, al quitarlo, se borra lo compartido.
+
+### Escanear la compra
+
+- Desde Añadir o Lotes, «Escanear la compra» deja la cámara abierta: pasa los
+  productos uno tras otro. Los que ya conoces entran solos en la lista; uno
+  nuevo te pide sus datos una vez y vuelve a la cámara. No se apunta nada como
+  comido.
+- En Lotes ves «Tu compra» con lo que aún no has cocinado; puedes quitar
+  productos o vaciar la lista.
+- Al elegir los ingredientes de una tanda, «De tu compra» sale arriba, y cada
+  producto sale de la lista cuando lo usas en un lote.
 
 ## v0.5.0 — 2026-12-21
 
