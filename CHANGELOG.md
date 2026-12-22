@@ -2,6 +2,20 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## Sin publicar
+
+### Copia de seguridad
+
+- En Perfil → Copia de seguridad puedes guardar en un archivo todos tus datos,
+  con las fotos de tus recetas, y enviarlo a Drive, al correo o donde quieras.
+- Ese archivo se restaura en el mismo móvil o en otro. Antes ves de qué día es
+  y qué contiene, y después puedes volver a lo que tenías.
+
+### Arreglos
+
+- Al preparar un lote, la fibra sale como «≥» si falta el dato de algún
+  ingrediente.
+
 ## v0.5.1 — 2026-12-22
 
 ### Conexión con EarnBurn

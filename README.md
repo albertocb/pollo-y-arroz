@@ -62,6 +62,11 @@ calcula con tus propios datos: lo que comes y cómo cambia tu peso.
 - **Avisos opcionales** si se te pasa una comida.
 - **Aviso de versión nueva**, con sus novedades y el enlace de descarga.
 
+### Copia de seguridad
+
+- Un archivo con todos tus datos y las fotos de tus recetas, para guardarlo
+  donde quieras y restaurarlo en otro móvil.
+
 ## Instalar
 
 Por ahora solo hay versión para **Android** (7 o posterior, móviles de 64 bits).
@@ -77,7 +82,7 @@ datos se conservan. La app te avisa cuando sale una.
 
 > [!WARNING]
 > No desinstales la app para actualizarla: **desinstalar borra tus datos**.
-> Todavía no se pueden exportar.
+> Antes, haz una copia en Perfil → Copia de seguridad.
 
 ## Privacidad
 
@@ -91,6 +96,9 @@ guardan en el móvil. La app solo se conecta para dos cosas:
 Si lo activas en Perfil, EarnBurn puede leer en tu mismo móvil los totales de
 cada día (calorías, macros, agua, cafeína y suplementos), sin pasar por internet.
 Viene apagado.
+
+La copia de seguridad solo sale del móvil si la envías tú. No lleva contraseña:
+guárdala donde solo tú puedas verla.
 
 ## Hecha con IA
 
