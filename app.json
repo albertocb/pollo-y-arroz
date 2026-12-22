@@ -42,7 +42,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "La cámara lee códigos de barras de los envases y hace fotos de tus recetas.",
+          "cameraPermission": "La cámara lee códigos de barras de los envases y hace fotos de tus recetas y de las etiquetas que quieras aportar.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
@@ -63,6 +63,12 @@
         }
       ],
       "./plugins/withReleaseSigning",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "./plugins/withEarnBurnSharing"
     ],
     "experiments": {

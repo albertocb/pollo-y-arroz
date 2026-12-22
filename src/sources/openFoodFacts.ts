@@ -4,7 +4,8 @@
  * Licence (ODbL): the app shows where the values come from, keeps only the
  * products the user scans, and never bundles or closes its database.
  *
- * Only the barcode leaves the phone, and only when the user scans or types it.
+ * Looking a product up sends only its barcode, when the user scans or types
+ * it. Adding what is missing is in offContribute.ts.
  */
 
 import { isRestrictedCode } from '../domain/nutrition/barcode';
@@ -13,6 +14,15 @@ export const OFF_SOURCE = 'Open Food Facts';
 
 /** OFF asks every app to name itself, so a broken client can be contacted. */
 export const OFF_USER_AGENT = 'PolloYArroz/0.2 (Android; https://github.com/albertocb/pollo-y-arroz)';
+
+/**
+ * OFF's server. A test build made with EXPO_PUBLIC_OFF_STAGING=1 uses its
+ * staging one (with its public off/off login), so trials never reach the real database.
+ */
+export const OFF_STAGING = process.env.EXPO_PUBLIC_OFF_STAGING === '1';
+export const OFF_SERVER: { url: string; headers: Record<string, string> } = OFF_STAGING
+    ? { url: 'https://world.openfoodfacts.net', headers: { Authorization: 'Basic b2ZmOm9mZg==' } }
+    : { url: 'https://world.openfoodfacts.org', headers: {} };
 
 // `quantity` must be asked for too: without it OFF leaves out `product_quantity`.
 const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit';
@@ -23,19 +33,16 @@ const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_e
  */
 export const SHOPPING_COUNTRY = 'en:united-kingdom';
 
-/**
- * Where the user completes a product on Open Food Facts (its page) or adds a
- * missing one (the add form, only displayed: the user types the code there).
- * The official app opens these links when it is installed. Opened only when
- * the user taps the button. Never `action=process` with a code: opening that
- * creates an empty public product before any sign-in.
- */
-export function contributeUrl(code: string, exists: boolean): string {
-    return exists ? `https://world.openfoodfacts.org/product/${encodeURIComponent(code)}` : 'https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&action=display';
+/** Where a free account is created. */
+export const OFF_SIGN_UP_URL = `${OFF_SERVER.url}/cgi/user.pl`;
+
+/** The public page of a product OFF has. */
+export function productPageUrl(code: string): string {
+    return `${OFF_SERVER.url}/product/${encodeURIComponent(code)}`;
 }
 
 export function productUrl(code: string): string {
-    return `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`;
+    return `${OFF_SERVER.url}/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`;
 }
 
 /** What a scanned product gives: name, brand and nutrients per 100 g, each missing value as null. */
@@ -133,7 +140,7 @@ export async function lookupBarcode(code: string, fetchImpl: typeof fetch = fetc
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-        const response = await fetchImpl(productUrl(code), { headers: { 'User-Agent': OFF_USER_AGENT, Accept: 'application/json' }, signal: controller.signal });
+        const response = await fetchImpl(productUrl(code), { headers: { ...OFF_SERVER.headers, 'User-Agent': OFF_USER_AGENT, Accept: 'application/json' }, signal: controller.signal });
         if (response.status === 404) return { kind: 'not_found' };
         if (!response.ok) return { kind: 'offline' };
         const product = parseProduct(code, await response.json());

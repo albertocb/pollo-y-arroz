@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { packGrams, parseProduct, isComplete, lookupBarcode, productUrl, contributeUrl } = require('../.tmp-test/sources/openFoodFacts');
+const { packGrams, parseProduct, isComplete, lookupBarcode, productUrl } = require('../.tmp-test/sources/openFoodFacts');
 const { isValidBarcode, normalizeBarcode, upcEToUpcA } = require('../.tmp-test/domain/nutrition/barcode');
 
 // Trimmed from a real answer of the OFF v2 API (fields as requested by the app).
@@ -87,12 +87,4 @@ test('the pack weight is read in grams, and a drink in ml is left out', () => {
 test('the pack weight is asked for with quantity, or OFF leaves it out', () => {
   const fields = new URL(productUrl('1')).searchParams.get('fields').split(',');
   for (const f of ['quantity', 'product_quantity', 'product_quantity_unit']) assert.ok(fields.includes(f), f);
-});
-
-test('adding or completing a product never opens the address that creates an empty product', () => {
-  assert.equal(contributeUrl('5000157024671', true), 'https://world.openfoodfacts.org/product/5000157024671');
-  // The add form is only displayed (action=display) and carries no code: action=process with a code creates an empty public product.
-  const add = contributeUrl('5060998877669', false);
-  assert.match(add, /action=display/);
-  assert.doesNotMatch(add, /action=process|code=/);
 });

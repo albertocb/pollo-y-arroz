@@ -43,6 +43,8 @@ calcula con tus propios datos: lo que comes y cómo cambia tu peso.
 - Si el producto no está o le faltan datos, propone los alimentos más parecidos
   de la **tabla oficial británica CoFID**, que va dentro de la app (unos 2.850
   alimentos) y funciona sin internet.
+- Lo que falta en Open Food Facts lo puedes **añadir desde la app** con tu
+  cuenta gratuita: los valores que copias de la etiqueta y, si quieres, fotos.
 - Pregunta para qué es el producto: cocinar, comerlo ahora o solo guardarlo.
 
 ### Saber cómo vas
@@ -89,7 +91,10 @@ datos se conservan. La app te avisa cuando sale una.
 Sin cuenta, sin anuncios y sin analíticas. Tu registro, tu peso y tus fotos se
 guardan en el móvil. La app solo se conecta para dos cosas:
 
-- **Open Food Facts**, al buscar un producto: envía su código de barras.
+- **Open Food Facts**, al buscar un producto: envía su código de barras. Si
+  decides añadir uno que falta, envía también lo que ves en pantalla antes de
+  confirmar (datos del envase, fotos y tu usuario de Open Food Facts), que
+  queda publicado. La contraseña se guarda cifrada en el móvil.
 - **GitHub**, para saber si hay una versión nueva: como mucho una vez al día al
   abrir la app, y se puede desactivar en Perfil.
 
