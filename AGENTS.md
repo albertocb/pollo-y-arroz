@@ -32,7 +32,9 @@ volumen, mantenimiento y definición. Sin esteroides ni GLP-1. Detalle en
 9. Datos de salud **locales**; nada sale del móvil sin acción explícita del
    usuario. Nada de datos personales en logs, URLs ni analíticas.
 10. Open Food Facts es ODbL: atribución visible y no mezclar su base en una
-    base cerrada.
+    base cerrada. Al aportar productos (`src/sources/offContribute.ts`): solo
+    lo que el usuario copió de la etiqueta (nunca valores de CoFID o USDA), sin
+    pisar lo que ya hay y con su propia cuenta.
 11. Fuentes de alimentos genéricos, por orden: **España (BEDCA/AESAN)**,
     **Reino Unido (CoFID)** y **EE. UU. (USDA)** como tercera opción. Valores
     al estilo de las etiquetas UE (carbohidratos sin fibra, kcal con los
@@ -68,7 +70,9 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk npx expo run:android --port 8082
 ```
 
 La primera vez compila la parte nativa (tarda); después basta con
-`npx expo start --dev-client --port 8082`. El puerto 8082 evita chocar con el
+`npx expo start --dev-client --port 8082`. Para probar
+aportaciones a Open Food Facts, compila con `EXPO_PUBLIC_OFF_STAGING=1`: usa su
+servidor de pruebas (con cuenta aparte) y no la base real. El puerto 8082 evita chocar con el
 Metro de EarnBurn (8081). Emulador: `Medium_Phone_API_36.1`.
 
 ## Estructura
@@ -83,6 +87,7 @@ src/app/                Pantallas y rutas (Expo Router)
   escaneado.tsx         Para qué es lo escaneado (para cocinar por defecto)
   lote-rapido.tsx       Lote de un ingrediente y su aceite, guardado como receta
   escanear-compra.tsx   Escanear la compra de seguido; compra.tsx es la lista «Tu compra»
+  aportar.tsx           Enviar a Open Food Facts lo que le falta de un producto
   patrones.tsx          Patrones de comidas (lunes a viernes / fin de semana) y avisos
   confirmar-comida.tsx  Repasar y confirmar una comida del patrón (nunca se apunta sola)
   tomas.tsx             Tomas del día (agua, cafeína, suplementos); toma.tsx apunta o corrige una

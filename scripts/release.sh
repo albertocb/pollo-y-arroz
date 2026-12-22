@@ -42,6 +42,11 @@ if [[ "$BUILD_ONLY" == false && "$ABIS" != "arm64-v8a" ]]; then
     die "releases are arm64-v8a only (ABIS=$ABIS): use --build-only for an emulator APK"
 fi
 
+# A test build may send trials to Open Food Facts' staging server; a published one never does.
+if [[ "$BUILD_ONLY" == false && -n "${EXPO_PUBLIC_OFF_STAGING:-}" ]]; then
+    die "EXPO_PUBLIC_OFF_STAGING is only for --build-only"
+fi
+
 json() { node -p "require('./app.json').expo.$1"; }
 CURRENT_VERSION="$(json version)"
 CURRENT_CODE="$(json android.versionCode)"

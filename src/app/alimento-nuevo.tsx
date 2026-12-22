@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -16,8 +16,10 @@ import { createFood, getFood } from '../repositories/foods';
 import { addToShopping } from '../repositories/shopping';
 import { COFID_ATTRIBUTION, suggestFoods, type Suggestion } from '../sources/cofid';
 import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/genericFoods';
-import { contributeUrl, isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
+import { canContribute, type LabelValues } from '../sources/offContribute';
+import { isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
+import { useContribution } from '../store/contribution';
 import { useScanPrefs } from '../store/scanPrefs';
 import { useSupplementFood } from '../store/supplementFood';
 import { spacing, useTheme } from '../theme/theme';
@@ -50,6 +52,9 @@ export default function NewFood() {
     const [valuesFrom, setValuesFrom] = useState<ValuesFrom>(null);
     const [picked, setPicked] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    // What the user copied from the label: the only values that may be sent to Open Food Facts.
+    const [typed, setTyped] = useState<(keyof Values)[]>([]);
+    const sentToOff = useContribution((s) => barcode != null && s.sent.includes(barcode));
 
     useEffect(() => {
         if (!barcode) return;
@@ -64,6 +69,7 @@ export default function NewFood() {
             if (p.packGrams) setPackGrams(show(p.packGrams));
             setValues({ kcal: show(p.kcal), protein: show(p.protein), carbs: show(p.carbs), fat: show(p.fat), fiber: show(p.fiber) });
             setValuesFrom('off');
+            setTyped([]);
         });
         return () => {
             live = false;
@@ -73,6 +79,7 @@ export default function NewFood() {
     const set = (key: keyof Values) => (text: string) => {
         setValuesFrom(null);
         setValues((v) => ({ ...v, [key]: text }));
+        setTyped((keys) => (keys.includes(key) ? keys : [...keys, key]));
     };
     const fromOff = lookup !== 'loading' && lookup?.kind === 'found';
     const offComplete = fromOff && isComplete(lookup.product);
@@ -89,6 +96,25 @@ export default function NewFood() {
         setValues({ kcal: show(f.kcal), protein: show(f.protein), carbs: show(f.carbs), fat: show(f.fat), fiber: show(f.fiber) });
         setValuesFrom(f.source);
         setPicked(f.name);
+        setTyped([]);
+    };
+
+    const current = fromOff ? lookup.product : null;
+    const canAdd = barcode != null && lookup !== 'loading' && lookup != null && lookup.kind !== 'offline' && !offComplete && canContribute(barcode, current);
+
+    const addToOff = () => {
+        const label: LabelValues = { kcal: null, protein: null, carbs: null, fat: null, fiber: null };
+        for (const key of typed) {
+            if (!values[key].trim()) continue;
+            const n = parseDecimal(values[key]);
+            if (n == null) return setError(t('off.errorValues'));
+            label[key] = n;
+        }
+        // No food has more than 900 kcal (pure fat) or 100 g of macros in 100 g: a typo must not become public.
+        if ((label.kcal ?? 0) > 900 || (label.fiber ?? 0) > 100 || (label.protein ?? 0) + (label.carbs ?? 0) + (label.fat ?? 0) > 100) return setError(t('off.errorValues'));
+        setError(null);
+        useContribution.getState().start({ barcode: barcode!, current, name, brand, packGrams: packGrams.trim() ? parseDecimal(packGrams) : null, values: label });
+        router.push('/aportar');
     };
 
     const save = () => {
@@ -148,13 +174,10 @@ export default function NewFood() {
                     ) : (
                         <AppText>{notice}</AppText>
                     )}
-                    {lookup !== 'loading' && lookup?.kind !== 'offline' && !offComplete ? (
-                        <View style={{ gap: spacing.xs, marginTop: spacing.s }}>
-                            <Button label={t('off.add')} kind="quiet" onPress={() => Linking.openURL(contributeUrl(barcode, lookup?.kind === 'found'))} />
-                            <AppText variant="caption" secondary>
-                                {lookup?.kind === 'found' ? t('off.completeHint') : t('off.addHint', { code: barcode })}
-                            </AppText>
-                        </View>
+                    {canAdd && !sentToOff ? (
+                        <AppText variant="caption" secondary>
+                            {t('off.hint')}
+                        </AppText>
                     ) : null}
                 </Card>
             ) : null}
@@ -248,6 +271,20 @@ export default function NewFood() {
                     </AppText>
                 ) : null}
             </Card>
+            {canAdd ? (
+                sentToOff ? (
+                    <AppText variant="caption" secondary>
+                        {t('off.alreadySent')}
+                    </AppText>
+                ) : (
+                    <View style={{ gap: spacing.xs }}>
+                        <Button label={t('off.add')} kind="quiet" onPress={addToOff} />
+                        <AppText variant="caption" secondary>
+                            {t(picked ? 'off.addHintGeneric' : 'off.addHint')}
+                        </AppText>
+                    </View>
+                )
+            ) : null}
             {error ? <AppText style={{ color: colors.overText }}>{error}</AppText> : null}
         </Screen>
     );

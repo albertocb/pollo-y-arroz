@@ -2,6 +2,17 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## Sin publicar
+
+### Añadir productos a Open Food Facts
+
+- Cuando un producto no está en Open Food Facts o le faltan datos, puedes
+  enviar desde la app lo que copias de la etiqueta, con fotos del envase si
+  quieres. Hace falta una cuenta gratuita de Open Food Facts, que se guarda
+  cifrada en el móvil.
+- Antes de enviar ves todo lo que se publica. Solo se añade lo que falta: lo que
+  han escrito otras personas no se cambia.
+
 ## v0.5.1 — 2026-12-22
 
 ### Conexión con EarnBurn
