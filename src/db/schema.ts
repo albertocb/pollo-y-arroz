@@ -246,3 +246,17 @@ export const intakes = sqliteTable(
     },
     (t) => [index('intakes_date_idx').on(t.date), index('intakes_log_entry_idx').on(t.logEntryId)],
 );
+
+/**
+ * The weekly shop, scanned one product after another: foods bought to cook
+ * that are offered first when picking a batch's ingredients ("De tu compra").
+ * A food leaves the list once a batch uses it, or when the user takes it off.
+ * Only which foods, never how many grams are left: a pantry count is work to
+ * keep right and changes nothing in what is eaten (Alberto, 2026-12-21).
+ */
+export const shoppingItems = sqliteTable('shopping_items', {
+    foodId: integer('food_id')
+        .primaryKey()
+        .references(() => foods.id, { onDelete: 'cascade' }),
+    addedAt: text('added_at').notNull(), // ISO date-time of the last scan
+});

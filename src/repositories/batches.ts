@@ -1,5 +1,5 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { batches, batchIngredients, foods, logEntries, recipes } from '../db/schema';
+import { batches, batchIngredients, foods, logEntries, recipes, shoppingItems } from '../db/schema';
 import { batchTotal, remainingGrams, remainingPortions } from '../domain/nutrition/batch';
 import type { Db } from './types';
 
@@ -7,7 +7,7 @@ export type Batch = typeof batches.$inferSelect;
 export type BatchWithLeft = Batch & { takenGrams: number; leftGrams: number; leftPortions: number | null };
 export type NewBatch = { name: string; cookedGrams: number; portions?: number | null; cookedOn: string; recipeId?: number | null; recipeScale?: number; ingredients: { foodId: number; rawGrams: number }[] };
 
-/** Saves a batch with its raw ingredients and the totals they add up to. */
+/** Saves a batch with its raw ingredients and the totals they add up to, and takes them off the shop list. */
 export function createBatch(db: Db, batch: NewBatch): number {
     const name = batch.name.trim();
     if (!name) throw new RangeError('a batch needs a name');
@@ -34,6 +34,8 @@ export function createBatch(db: Db, batch: NewBatch): number {
         tx.insert(batchIngredients)
             .values(batch.ingredients.map((i) => ({ batchId: id, foodId: i.foodId, rawGrams: i.rawGrams })))
             .run();
+        // What the shop bought for this batch is cooked now: it leaves "De tu compra".
+        tx.delete(shoppingItems).where(inArray(shoppingItems.foodId, ids)).run();
         return id;
     });
 }
