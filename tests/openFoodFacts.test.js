@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { packGrams, parseProduct, isComplete, lookupBarcode, productUrl } = require('../.tmp-test/sources/openFoodFacts');
-const { isValidBarcode, normalizeBarcode } = require('../.tmp-test/domain/nutrition/barcode');
+const { isValidBarcode, normalizeBarcode, upcEToUpcA } = require('../.tmp-test/domain/nutrition/barcode');
 
 // Trimmed from a real answer of the OFF v2 API (fields as requested by the app).
 const yogurt = {
@@ -61,6 +61,15 @@ test('barcodes: EAN-13, EAN-8 and UPC-A check digits', () => {
   assert.ok(!isValidBarcode('12345'));
   assert.ok(!isValidBarcode('abc'));
   assert.equal(normalizeBarcode(' 4006381 333931\n'), '4006381333931');
+});
+
+test('barcodes: 8 digits must pass the EAN-8 or the UPC-E check', () => {
+  assert.ok(isValidBarcode('00011600')); // M&S eggs, a chain's own EAN-8
+  assert.ok(!isValidBarcode('00011606')); // a misread of it
+  assert.equal(upcEToUpcA('04252614'), '042100005264');
+  assert.ok(isValidBarcode('04252614')); // UPC-E, checked as its UPC-A
+  assert.ok(!isValidBarcode('04252615'));
+  assert.equal(upcEToUpcA('21234567'), null);
 });
 
 test('the pack weight is read in grams, and a drink in ml is left out', () => {

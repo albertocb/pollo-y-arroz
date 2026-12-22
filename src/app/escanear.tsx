@@ -29,8 +29,11 @@ export default function Scan() {
     const [permission, requestPermission] = useCameraPermissions();
     const [typed, setTyped] = useState('');
     const [error, setError] = useState<string | null>(null);
-    // The camera reports the same code many times a second: act on the first only.
+    // The camera reports the same code many times a second: act once, and only
+    // when two reads in a row agree, so a misread of a small or curved code
+    // (which can still pass the check digit) does not open the wrong product.
     const handled = useRef(false);
+    const lastRead = useRef<string | null>(null);
 
     const open = (raw: string) => {
         const code = normalizeBarcode(raw);
@@ -48,7 +51,9 @@ export default function Scan() {
     const onScanned = (result: BarcodeScanningResult) => {
         if (handled.current) return;
         const code = normalizeBarcode(result.data);
-        if (isValidBarcode(code)) open(code);
+        if (!isValidBarcode(code)) return;
+        if (lastRead.current === code) open(code);
+        else lastRead.current = code;
     };
 
     return (

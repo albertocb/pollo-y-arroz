@@ -158,6 +158,15 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   nombres, mediante `shared_health_contract`. Apagado hasta que se activa en Perfil.
 - **Después**: aviso de cafeína según la hora de dormir.
 
+### Copia de seguridad (pedida por Alberto el 2026-12-22)
+
+- **Un solo archivo JSON** con todas las tablas, los ajustes y las fotos de
+  las recetas. Se envía a otra app (Drive, correo) o se guarda en una carpeta.
+  Sin contraseña, y la app lo avisa.
+- **Restaurar sustituye todo**, tras enseñar la fecha y lo que contiene la
+  copia. Es todo o nada, y lo que había antes se guarda para poder volver.
+- Compartir con EarnBurn no viaja en la copia: se activa a mano en cada móvil.
+
 ### Patrones de comidas (decidido con Alberto el 2026-12-17)
 
 - **Dos patrones fijos**: lunes a viernes y fin de semana. Cada uno tiene
