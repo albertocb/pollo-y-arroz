@@ -267,7 +267,7 @@ export const es: Messages = {
     'scan.looking': 'Buscando en Open Food Facts…',
     'scan.found': 'Encontrado en Open Food Facts. Compara los valores con la etiqueta antes de guardar: a veces tienen errores.',
     'scan.incomplete': 'Está en Open Food Facts, pero le faltan datos. Complétalos con la etiqueta o elige abajo un alimento parecido de la tabla británica CoFID.',
-    'scan.notFound': 'Este producto no está en Open Food Facts. Escribe su nombre (en español o en inglés) para elegir un alimento parecido de la tabla británica CoFID, o copia los valores de la etiqueta. Quedará guardado con este código.',
+    'scan.notFound': 'Este producto no está en Open Food Facts. Escribe su nombre (en español o en inglés) para elegir un alimento parecido de la tabla británica CoFID, o copia los valores de la etiqueta. Quedará guardado con este código. Si el código de arriba no es el del envase, vuelve atrás y escanéalo otra vez.',
     'scan.offline': 'Sin conexión con Open Food Facts. Escribe los valores de la etiqueta y quedará guardado con este código.',
     'scan.stateHint': 'Lo envasado suele venir tal como se vende: en crudo el pollo o el arroz seco, listo para comer el yogur.',
     'scan.checkLabel': 'Tal como se vende. Corrige lo que no coincida con la etiqueta.',

@@ -265,7 +265,7 @@ export const en = {
     'scan.looking': 'Looking it up in Open Food Facts…',
     'scan.found': 'Found in Open Food Facts. Check the values against the label before saving: they are sometimes wrong.',
     'scan.incomplete': 'Open Food Facts has it, but some values are missing. Fill them in from the label or pick a similar food from the UK CoFID table below.',
-    'scan.notFound': 'Open Food Facts does not have this product. Type its name to pick a similar food from the UK CoFID table, or copy the values from the label. It will be saved with this code.',
+    'scan.notFound': 'Open Food Facts does not have this product. Type its name to pick a similar food from the UK CoFID table, or copy the values from the label. It will be saved with this code. If the code above is not the one on the pack, go back and scan it again.',
     'scan.offline': 'Could not reach Open Food Facts. Type the values from the label and it will be saved with this code.',
     'scan.stateHint': 'Packaged food usually comes as sold: raw for chicken or dry rice, ready to eat for yogurt.',
     'scan.checkLabel': 'As sold. Correct anything that does not match the label.',
