@@ -10,6 +10,7 @@ import { foodDetail } from '../components/FoodList';
 import { Header } from '../components/Header';
 import { Divider, ListRow } from '../components/ListRow';
 import { useDbQuery } from '../db/useDbQuery';
+import { pickFood } from '../domain/nutrition/pickedFood';
 import { t } from '../i18n';
 import { searchFoods } from '../repositories/foods';
 import { listShopping } from '../repositories/shopping';
@@ -63,7 +64,7 @@ export default function PickIngredient() {
                             onPress={() => {
                                 // A quick batch is of this one food: on to its own screen.
                                 if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: f.id } });
-                                addToDraft(target, { foodId: f.id, name: f.name, state: f.state, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, fiber: f.fiber });
+                                addToDraft(target, pickFood(f));
                                 router.back();
                             }}
                         />

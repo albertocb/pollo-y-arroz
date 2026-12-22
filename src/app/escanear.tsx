@@ -10,6 +10,7 @@ import { Header } from '../components/Header';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { FOOD_BARCODE_TYPES, isValidBarcode, normalizeBarcode } from '../domain/nutrition/barcode';
+import { pickFood } from '../domain/nutrition/pickedFood';
 import { t } from '../i18n';
 import { findFoodByBarcode } from '../repositories/foods';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
@@ -40,7 +41,7 @@ export default function Scan() {
         if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: known.id } });
         if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: known.id } });
         if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: known.id } });
-        addToDraft(target, { foodId: known.id, name: known.name, state: known.state, kcal: known.kcal, protein: known.protein, carbs: known.carbs, fat: known.fat, fiber: known.fiber });
+        addToDraft(target, pickFood(known));
         router.back();
     };
 
