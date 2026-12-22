@@ -2,7 +2,7 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar
+## v0.7.0 — 2026-12-22
 
 ### Añadir productos a Open Food Facts
 
