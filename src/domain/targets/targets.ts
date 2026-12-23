@@ -29,6 +29,8 @@ export type Targets = {
     maintenanceHigh: number;
     /** Where maintenance comes from: the starting formula or the user's own data. */
     maintenanceSource: 'formula' | 'data';
+    /** Resting expenditure: no day's target goes below it (EVIDENCIA §7). */
+    resting: number;
     protein: number;
     carbs: number;
     fat: number;
@@ -99,11 +101,29 @@ export function computeTargets(input: TargetInput): Targets {
         maintenanceLow: round10(maintenance * (1 - error)),
         maintenanceHigh: round10(maintenance * (1 + error)),
         maintenanceSource: measured ? 'data' : 'formula',
+        resting,
         protein: Math.round(protein),
         carbs: Math.round(carbs),
         fat: Math.round(fat),
         fiber: fiberTarget(round10(kcal)),
         floored,
         rateOutsideBand: isRateOutsideBand(phase, ratePctPerWeek),
+    };
+}
+
+/** Least kcal of a day that keeps the protein and fat of `targets`: resting expenditure, or no carbs left. */
+export function dayFloor(targets: Targets): number {
+    return Math.max(targets.resting, targets.kcal - targets.carbs * 4);
+}
+
+/** The same targets for a day with other kcal: only the carbs move (EVIDENCIA §11). */
+export function withDayKcal(targets: Targets, kcal: number): Targets {
+    const error = targets.maintenanceSource === 'data' ? MEASURED_ESTIMATE_ERROR : STARTING_ESTIMATE_ERROR;
+    return {
+        ...targets,
+        kcal: round10(kcal),
+        kcalLow: round10(kcal * (1 - error)),
+        kcalHigh: round10(kcal * (1 + error)),
+        carbs: Math.max(0, Math.round(targets.carbs + (kcal - targets.kcal) / 4)),
     };
 }

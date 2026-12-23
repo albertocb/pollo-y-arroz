@@ -4,6 +4,7 @@ import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { confirmIncompleteDay } from '../../components/confirmIncompleteDay';
+import { DayTypeCard } from '../../components/DayTypeCard';
 import { IntakeToday } from '../../components/IntakeToday';
 import { Divider, ListRow } from '../../components/ListRow';
 import { MacroBar } from '../../components/MacroBar';
@@ -76,6 +77,7 @@ export default function Today() {
                             {t('today.floored')}
                         </AppText>
                     ) : null}
+                    {current.split ? <DayTypeCard split={current.split} today={today} /> : null}
                     <Card style={{ gap: spacing.s + 2 }}>
                         <MacroBar label={t('today.protein')} eaten={eaten.protein} target={current.targets.protein} color={colors.protein} track={colors.proteinTrack} />
                         <MacroBar label={t('today.carbs')} eaten={eaten.carbs} target={current.targets.carbs} color={colors.carbs} track={colors.carbsTrack} />

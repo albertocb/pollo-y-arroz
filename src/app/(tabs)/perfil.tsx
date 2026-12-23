@@ -9,6 +9,7 @@ import { Chips } from '../../components/Chips';
 import { dateTimeLabel } from '../../components/dayName';
 import { Field } from '../../components/Field';
 import { Screen } from '../../components/Screen';
+import { TrainingSettings } from '../../components/TrainingSettings';
 import { UpdateCard } from '../../components/UpdateCard';
 import { VersionStatus } from '../../components/VersionStatus';
 import { db } from '../../db/client';
@@ -220,6 +221,8 @@ export default function ProfileScreen() {
             ) : null}
 
             <Button label={justSaved ? t('profile.saved') : t('profile.save')} onPress={save} />
+
+            <TrainingSettings />
 
             <AppText variant="heading">{t('supplements.title')}</AppText>
             <View style={{ gap: spacing.xs }}>

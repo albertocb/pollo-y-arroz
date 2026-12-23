@@ -2,6 +2,25 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.8.0 — 2026-12-23
+
+### Días de entreno y de descanso
+
+- Puedes repartir las calorías de la semana: más hidratos los días que entrenas
+  y menos los que descansas, con la misma media, la misma proteína y la misma
+  grasa. Viene apagado: se activa en Perfil → Entreno y descanso, donde marcas
+  tus días.
+- En Hoy ves el objetivo de cada día de la semana. Si te saltas un entreno o lo
+  mueves, cámbialo ahí: lo que falta se reparte entre los días que quedan.
+- Ningún día baja del mínimo recomendado. Es sobre todo una comodidad: hay poca
+  evidencia de que mejore los resultados.
+
+### Arreglos
+
+- Con la app abierta de un día para otro, Hoy pasa solo al día nuevo. Antes se
+  quedaba en el anterior y lo que apuntabas se guardaba en ese día.
+- Guardar en Perfil ya no cambia el peso que habías apuntado en Progreso.
+
 ## v0.7.0 — 2026-12-22
 
 ### Añadir productos a Open Food Facts

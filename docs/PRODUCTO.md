@@ -158,6 +158,17 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   nombres, mediante `shared_health_contract`. Apagado hasta que se activa en Perfil.
 - **Después**: aviso de cafeína según la hora de dormir.
 
+### Días de entreno y de descanso (aprobado por Alberto el 2026-12-22)
+
+- **Misma media semanal**, repartida: más hidratos al entrenar y menos al
+  descansar (EVIDENCIA §11). Apagado hasta que se activa en Perfil, donde se
+  marcan los días habituales; en Hoy se cambia hoy o un día que quede.
+- **Los patrones de comidas no cambian** ni ajustan gramos solos: al confirmar
+  una comida solo sale una pista de los hidratos que tocan ese día.
+- **Después, sin fecha**: leer `training_days` de EarnBurn. Lo marcado a mano
+  mandará. Ojo: un entreno saltado llega con `is_training_day` a verdadero y
+  `status: 'skipped'`. No se usará su estimación de kcal.
+
 ### Copia de seguridad (pedida por Alberto el 2026-12-22)
 
 - **Un solo archivo JSON** con todas las tablas, los ajustes y las fotos de

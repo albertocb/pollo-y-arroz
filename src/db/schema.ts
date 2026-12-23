@@ -16,6 +16,10 @@ export const profile = sqliteTable('profile', {
     waterTargetMl: real('water_target_ml'),
     /** Null means the default limit; never above it. */
     caffeineLimitMg: real('caffeine_limit_mg'),
+    /** Usual training days as digits, 1 Monday … 7 Sunday ("1245"). */
+    trainingWeekdays: text('training_weekdays'),
+    /** The day the training/rest split was turned on; null while it is off. */
+    trainingSince: text('training_since'), // YYYY-MM-DD
 });
 
 export const weighIns = sqliteTable('weigh_ins', {
@@ -194,6 +198,21 @@ export const skippedSlots = sqliteTable(
 export const incompleteDays = sqliteTable('incomplete_days', {
     date: text('date').primaryKey(), // YYYY-MM-DD
 });
+
+/**
+ * Days said to be training or rest, each with the day it was said. The latest
+ * one said by a day is what counted that day, so the target of a day gone by
+ * never changes because of what is marked later.
+ */
+export const dayMarks = sqliteTable(
+    'day_marks',
+    {
+        date: text('date').notNull(), // YYYY-MM-DD
+        setOn: text('set_on').notNull(), // YYYY-MM-DD
+        training: integer('training', { mode: 'boolean' }).notNull(),
+    },
+    (t) => [primaryKey({ columns: [t.date, t.setOn] })],
+);
 
 export const INTAKE_KINDS = ['caffeine', 'creatine', 'protein', 'collagen', 'vitamin_d', 'vitamin_c', 'other'] as const;
 

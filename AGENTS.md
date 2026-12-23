@@ -98,7 +98,7 @@ src/app/                Pantallas y rutas (Expo Router)
   (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar, actualizaciones
 src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   energy/               Tendencia de peso, gasto adaptativo, fórmulas de arranque
-  targets/              Fases, ritmos, proteína, suelos de seguridad
+  targets/              Fases, ritmos, proteína, suelos de seguridad, reparto entreno/descanso
   nutrition/            Lotes, raciones, crudo/cocinado
   intake/               Agua, cafeína y suplementos: referencias y sumas
   patterns/             Patrones de comidas, estado semanal, plan de avisos

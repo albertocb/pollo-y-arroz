@@ -36,6 +36,7 @@ async function usedPhone() {
     INSERT INTO pattern_items (kind, meal, batch_id, recipe_id, name, grams) VALUES ('weekday', 'lunch', 5, 7, 'Tanda', 200);
     INSERT INTO skipped_slots (date, meal) VALUES ('2026-12-20', 'snack');
     INSERT INTO incomplete_days (date) VALUES ('2026-12-19');
+    INSERT INTO day_marks (date, set_on, training) VALUES ('2026-12-21', '2026-12-20', 1);
     INSERT INTO intake_items (id, name, kind, creatine_g) VALUES (3, 'Creatina', 'creatine', 5);
     INSERT INTO intakes (date, item_id, name, creatine_g, log_entry_id) VALUES ('2026-12-21', 3, 'Creatina', 5, 40);
     INSERT INTO shopping_items (food_id, added_at) VALUES (900, '2026-12-21T10:00:00Z');`);
