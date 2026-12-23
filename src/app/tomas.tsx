@@ -11,9 +11,10 @@ import { amountsLabel } from '../components/intakeLabels';
 import { Divider, ListRow } from '../components/ListRow';
 import { Screen } from '../components/Screen';
 import { useDbQuery } from '../db/useDbQuery';
-import { addDays, localDate } from '../domain/common/dates';
+import { addDays } from '../domain/common/dates';
 import { formatNumber } from '../domain/common/numbers';
 import { sumAmounts } from '../domain/intake/intake';
+import { useToday } from '../hooks/useToday';
 import { t } from '../i18n';
 import { intakesForDate, listIntakeItems } from '../repositories/intakes';
 import { entriesForDate } from '../repositories/log';
@@ -22,8 +23,14 @@ import { TOUCH_TARGET, useTheme } from '../theme/theme';
 /** Everything taken on a day, to correct it, and to add what was forgotten on earlier days. */
 export default function Intakes() {
     const { colors } = useTheme();
-    const today = localDate();
+    const today = useToday();
     const [date, setDate] = useState(today);
+    // Left open on today, it follows the day.
+    const [day, setDay] = useState(today);
+    if (day !== today) {
+        setDay(today);
+        if (date === day) setDate(today);
+    }
     const taken = useDbQuery((d) => intakesForDate(d, date));
     const items = useDbQuery(listIntakeItems);
     const entries = useDbQuery((d) => entriesForDate(d, date));

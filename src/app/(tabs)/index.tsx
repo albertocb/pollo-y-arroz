@@ -13,10 +13,11 @@ import { UpdateCard } from '../../components/UpdateCard';
 import { WeekCard } from '../../components/WeekCard';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
-import { addDays, localDate } from '../../domain/common/dates';
+import { addDays } from '../../domain/common/dates';
 import { formatNumber } from '../../domain/common/numbers';
 import { MEALS } from '../../domain/nutrition/meals';
 import { dayKind } from '../../domain/patterns/patterns';
+import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
 import { isDayIncomplete } from '../../repositories/incompleteDays';
 import { isFromIntake } from '../../repositories/intakes';
@@ -30,7 +31,7 @@ const kcal10 = (n: number) => formatNumber(Math.round(n / 10) * 10);
 
 export default function Today() {
     const { colors } = useTheme();
-    const today = localDate();
+    const today = useToday();
     const current = useDbQuery((d) => currentTargets(d, today));
     const entries = useDbQuery((d) => entriesForDate(d, today));
     const eaten = totalOf(entries);

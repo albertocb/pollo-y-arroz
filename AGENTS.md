@@ -107,6 +107,8 @@ src/db/                 Esquema Drizzle y cliente
 src/repositories/       Acceso a datos
 src/sources/            Open Food Facts, alimentos genéricos (CoFID, USDA), versiones nuevas (GitHub Releases)
 src/components/         Componentes reutilizables
+src/hooks/              Hooks comunes. `useToday` da la fecha de hoy a las pantallas: `localDate()` al dibujar se
+                        queda en el día en que se abrió la app
 src/store/              Stores de Zustand (borradores, apariencia, aviso de actualizaciones)
 src/media/              Fotos de recetas (solo en la carpeta de la app)
 src/sharing/            Totales del día para EarnBurn (shared-health-contract), apagado por defecto
