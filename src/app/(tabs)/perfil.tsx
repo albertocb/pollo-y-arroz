@@ -47,7 +47,9 @@ export default function ProfileScreen() {
     const [sex, setSex] = useState<Sex | null>(saved?.sex ?? null);
     const [birthDate, setBirthDate] = useState(saved?.birthDate ?? '');
     const [height, setHeight] = useState(text(saved?.heightCm));
-    const [weight, setWeight] = useState(text(lastKg, 1));
+    // Null until the user types: the field follows weigh-ins saved elsewhere, and saving other data never rewrites them.
+    const [typedWeight, setTypedWeight] = useState<string | null>(null);
+    const weight = typedWeight ?? text(lastKg, 1);
     const [activity, setActivity] = useState<ActivityLevel | null>(saved?.activity ?? null);
     const [bodyFat, setBodyFat] = useState(text(saved?.bodyFatPct, 1));
     const [method, setMethod] = useState<Method | null>(saved?.bodyFatMethod ?? null);
@@ -88,7 +90,8 @@ export default function ProfileScreen() {
         setShowErrors(true);
         if (!complete) return;
         saveProfile(db, { sex, birthDate, heightCm, activity, phase, ratePctPerWeek: rate, bodyFatPct: fat, bodyFatMethod: fat ? method : null });
-        if (kg !== lastKg) saveWeighIn(db, today, kg!);
+        if (typedWeight != null && kg !== lastKg) saveWeighIn(db, today, kg!);
+        setTypedWeight(null);
         setJustSaved(true);
     };
 
@@ -166,7 +169,7 @@ export default function ProfileScreen() {
             </View>
             <View style={{ flexDirection: 'row', gap: spacing.m }}>
                 <Field label={t('profile.height')} suffix="cm" numeric value={height} onChangeText={edit(setHeight)} placeholder="175" error={err(errors.height)} />
-                <Field label={t('profile.weight')} suffix="kg" numeric value={weight} onChangeText={edit(setWeight)} placeholder="75,0" error={err(errors.weight)} />
+                <Field label={t('profile.weight')} suffix="kg" numeric value={weight} onChangeText={edit(setTypedWeight)} placeholder="75,0" error={err(errors.weight)} />
             </View>
             <View style={{ gap: spacing.xs }}>
                 <AppText variant="label" secondary>
