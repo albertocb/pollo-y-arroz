@@ -13,11 +13,12 @@ import { UpdateCard } from '../../components/UpdateCard';
 import { VersionStatus } from '../../components/VersionStatus';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
-import { isValidDate, localDate, typeDate } from '../../domain/common/dates';
+import { isValidDate, typeDate } from '../../domain/common/dates';
 import { formatNumber, parseDecimal } from '../../domain/common/numbers';
 import type { ActivityLevel, Sex } from '../../domain/energy/bootstrap';
 import { trendWeights } from '../../domain/energy/trend';
 import { PHASE_RATES, type Phase } from '../../domain/targets/phases';
+import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
 import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
 import { canShare, setSharing, useSharing } from '../../sharing/earnBurn';
@@ -37,7 +38,7 @@ const text = (n: number | null | undefined, decimals = 0) => (n == null ? '' : f
 
 export default function ProfileScreen() {
     const { colors } = useTheme();
-    const today = localDate();
+    const today = useToday();
     const saved = useDbQuery(getProfile);
     const weighIns = useDbQuery(listWeighIns);
     const lastKg = weighIns.at(-1)?.kg;

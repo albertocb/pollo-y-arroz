@@ -10,12 +10,13 @@ import { Screen } from '../../components/Screen';
 import { WeightChart } from '../../components/WeightChart';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
-import { addDays, localDate } from '../../domain/common/dates';
+import { addDays } from '../../domain/common/dates';
 import { formatNumber, parseDecimal } from '../../domain/common/numbers';
 import { MAX_WEEKLY_STEP, MIN_LOGGED_DAYS, MIN_WEIGH_INS, WINDOW_DAYS } from '../../domain/energy/adaptive';
 import { trendWeights, weeklyRate } from '../../domain/energy/trend';
 import { PHASE_RATES } from '../../domain/targets/phases';
 import { averageDailyProtein, isLosingTooFast, isProteinShort, PROTEIN_FLOOR_PER_KG } from '../../domain/targets/warnings';
+import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
 import { listIncompleteDays } from '../../repositories/incompleteDays';
 import { kcalByDay, proteinByDay } from '../../repositories/log';
@@ -29,11 +30,17 @@ const dayLabel = (date: string) => date.split('-').reverse().slice(0, 2).join('/
 
 export default function Progress() {
     const { colors } = useTheme();
-    const today = localDate();
+    const today = useToday();
     const weighIns = useDbQuery(listWeighIns);
     const profile = useDbQuery(getProfile);
     const todays = weighIns.find((w) => w.date === today);
     const [text, setText] = useState(todays ? formatNumber(todays.kg, 1) : '');
+    // A new day starts with its own weigh-in, not with the number typed the day before.
+    const [day, setDay] = useState(today);
+    if (day !== today) {
+        setDay(today);
+        setText(todays ? formatNumber(todays.kg, 1) : '');
+    }
     const kg = parseDecimal(text);
     const valid = kg != null && kg >= 30 && kg <= 300;
 
