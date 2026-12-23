@@ -79,6 +79,7 @@ test('no day goes below the floor, for any plan and any change, and the average 
 test('turned on midweek, the days before had the plain target', () => {
   const s = week({ today: day(3), since: day(2) });
   assert.deepEqual(kcals(s).slice(0, 2), [2500, 2500]);
+  assert.deepEqual(s.days.map((d) => d.training), [null, null, false, true, true, false, false]);
   near(sum(s), 17500);
 });
 

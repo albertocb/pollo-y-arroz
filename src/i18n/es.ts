@@ -420,6 +420,8 @@ export const es: Messages = {
     'split.training': 'Entreno',
     'split.rest': 'Descanso',
     'split.day': '{day}: {kind}, {kcal} kcal',
+    'split.before': 'antes de activar el reparto',
+    'split.beforeNote': 'Los días sin recuadro son de antes de activar el reparto: tuvieron la media y no cuentan como entreno ni descanso.',
     'split.dayHint': 'Toca para cambiar entre entreno y descanso',
     'split.average': 'Media de la semana: {kcal} kcal al día. Toca un día que quede para cambiarlo.',
     'split.flat.last_day': 'Es el último día de la semana: no quedan días entre los que repartir, así que el objetivo no cambia.',

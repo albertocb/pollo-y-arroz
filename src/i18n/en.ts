@@ -418,6 +418,8 @@ export const en = {
     'split.training': 'Training day',
     'split.rest': 'Rest day',
     'split.day': '{day}: {kind}, {kcal} kcal',
+    'split.before': 'before the split was on',
+    'split.beforeNote': 'Days without a box are from before you turned the split on: they had the average and count as neither training nor rest.',
     'split.dayHint': 'Tap to switch between training and rest',
     'split.average': 'Weekly average: {kcal} kcal a day. Tap a day that is left to change it.',
     'split.flat.last_day': 'It is the last day of the week: there are no days left to share with, so the target does not change.',

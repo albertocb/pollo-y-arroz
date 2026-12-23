@@ -40,7 +40,7 @@ export function DayTypeCard({ split, today }: { split: WeekSplit; today: string 
                             disabled={past}
                             accessibilityRole="button"
                             accessibilityState={{ disabled: past }}
-                            accessibilityLabel={t('split.day', { day: names[i], kind: t(day.training ? 'split.training' : 'split.rest'), kcal: kcal10(day.kcal) })}
+                            accessibilityLabel={t('split.day', { day: names[i], kind: t(day.training == null ? 'split.before' : day.training ? 'split.training' : 'split.rest'), kcal: kcal10(day.kcal) })}
                             accessibilityHint={past ? undefined : t('split.dayHint')}
                             onPress={() => setDayTraining(db, day.date, !day.training, today)}
                             style={({ pressed }) => ({
@@ -50,7 +50,7 @@ export function DayTypeCard({ split, today }: { split: WeekSplit; today: string 
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 borderWidth: 1.5,
-                                borderColor: isToday ? colors.primary : day.training ? colors.primarySoft : colors.line,
+                                borderColor: isToday ? colors.primary : day.training == null ? 'transparent' : day.training ? colors.primarySoft : colors.line,
                                 backgroundColor: day.training ? colors.primarySoft : 'transparent',
                                 opacity: pressed ? 0.7 : past ? 0.55 : 1,
                             })}
@@ -66,6 +66,7 @@ export function DayTypeCard({ split, today }: { split: WeekSplit; today: string 
             <AppText variant="caption" secondary>
                 {t('split.average', { kcal: kcal10(split.average) })}
             </AppText>
+            {split.days.some((d) => d.training == null) ? <AppText variant="caption">{t('split.beforeNote')}</AppText> : null}
             {split.flat ? <AppText variant="caption">{t(`split.flat.${split.flat}`)}</AppText> : null}
         </Card>
     );

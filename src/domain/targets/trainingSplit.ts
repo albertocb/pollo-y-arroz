@@ -11,7 +11,8 @@ export const TRAINING_REST_SHARE = 0.15;
 /** A day said to be training or rest, and the day it was said. */
 export type DayMark = { date: string; setOn: string; training: boolean };
 
-export type SplitDay = { date: string; training: boolean; kcal: number };
+/** `training` is null on the days before the split began: they had the plain target, whatever they were. */
+export type SplitDay = { date: string; training: boolean | null; kcal: number };
 
 export type WeekSplit = {
     /** Monday to Sunday. */
@@ -63,7 +64,7 @@ export function splitWeek(input: {
     for (const [i, date] of week.entries()) {
         if (date > today) break;
         if (date < since) {
-            days.push({ date, training: isTraining(date, date, weekdays, marks), kcal });
+            days.push({ date, training: null, kcal });
             left -= kcal;
             continue;
         }

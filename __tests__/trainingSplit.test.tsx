@@ -47,3 +47,10 @@ test('settings: off shows no days; on, days are added and removed', async () => 
     await fireEvent.press(screen.getByLabelText(/^(Martes|Tuesday)$/));
     expect(setTrainingWeekdays).toHaveBeenLastCalledWith({}, [1, 4, 2], localDate());
 });
+
+test('days before the split was turned on are shown as neither training nor rest', async () => {
+    const split = splitWeek({ today: WED, weekdays: [1, 2, 4, 5], marks: [], since: WED, kcal: 2500, floor: 1700 });
+    await render(<DayTypeCard split={split} today={WED} />);
+    expect(screen.getByLabelText(/^(Lunes: antes de activar|Monday: before the split)/)).toBeTruthy();
+    expect(screen.getByText(/^(Los días sin recuadro|Days without a box)/)).toBeTruthy();
+});
