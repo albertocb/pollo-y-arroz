@@ -244,6 +244,29 @@ que "no haya estudios": los hay, pero débiles.
 | Artrosis de rodilla | Algo menos de dolor, pero todos los ensayos con alto riesgo de sesgo | Metaanálisis, 2023 |
 | Músculo | Estimula la síntesis de proteína muscular menos que el suero o la lactoalbúmina | Oikawa 2020, en la revisión de 2021 |
 
+## 11. Reparto entre días de entreno y de descanso
+
+- **Se reparte la misma media semanal, no se añade nada.** El mantenimiento
+  medido (§4) sale de lo que se come y de la tendencia del peso, así que ya
+  incluye los entrenos: sumar kcal por entrenar las contaría dos veces.
+- **Es sobre todo una comodidad.** Una revisión de 49 estudios encuentra que
+  los hidratos apenas cambian el rendimiento de fuerza, estando comido, en
+  sesiones de hasta 10 series por grupo muscular; con más volumen podrían
+  ayudar (Henselmans et al. 2022, leída por resumen). La app lo dice y lo trae
+  apagado.
+- **Diferencia: 15 % del objetivo diario** entre un día de entreno y uno de
+  descanso. Es **juicio práctico**, no sale de un estudio.
+- Solo cambian los hidratos: proteína, grasa y fibra son las de la media.
+- **Suelo:** un día de descanso nunca baja del gasto en reposo (§7) ni se queda
+  sin hidratos; si hace falta, se reduce la diferencia y se mantiene la media.
+- **Cambios a mitad de semana** (de lunes a domingo): los días pasados conservan
+  el objetivo que tuvieron y lo que falta se reparte entre los que quedan. Se
+  descuenta el objetivo, **no lo que se comió**, para no empujar a compensar un
+  exceso ni un día corto (§7).
+- El recálculo de cada lunes usa 3 semanas completas, así que el reparto no lo
+  altera. Límite conocido: si solo faltan por apuntar días de un mismo tipo, la
+  ingesta media sale algo desviada.
+
 ## Fuentes
 
 - Iraki J, Fitschen P, Espinar S, Helms E. *Nutrition Recommendations for Bodybuilders in the Off-Season.* Sports 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710
@@ -280,3 +303,4 @@ que "no haya estudios": los hay, pero débiles.
 - EFSA. *Collagen hydrolysate and maintenance of joints.* EFSA Journal 2011;2291. https://doaj.org/article/5d89c3866a4f4f969b4efa3e031435f2
 - *Analgesic efficacy of collagen peptide in knee osteoarthritis: a meta-analysis of randomized controlled trials.* 2023. https://pmc.ncbi.nlm.nih.gov/articles/PMC10505327/
 - Revisión de 2021 sobre péptidos de colágeno (incluye Oikawa 2020), tabla 4. https://pmc.ncbi.nlm.nih.gov/articles/PMC8521576/table/Tab4
+- Henselmans M et al. *The Effect of Carbohydrate Intake on Strength and Resistance Training Performance: A Systematic Review.* Nutrients 2022;14(4):856. https://www.mdpi.com/2072-6643/14/4/856/htm

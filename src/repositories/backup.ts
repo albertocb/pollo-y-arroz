@@ -21,6 +21,7 @@ const TABLES: SQLiteTable[] = [
     schema.patternItems,
     schema.skippedSlots,
     schema.incompleteDays,
+    schema.dayMarks,
     schema.intakeItems,
     schema.intakes,
     schema.shoppingItems,

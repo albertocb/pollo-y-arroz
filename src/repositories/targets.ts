@@ -2,14 +2,24 @@ import { addDays } from '../domain/common/dates';
 import { adaptiveMaintenance, type AdaptiveMaintenance } from '../domain/energy/adaptive';
 import { trendWeights } from '../domain/energy/trend';
 import { PHASE_RATES } from '../domain/targets/phases';
-import { computeTargets, formulaExpenditure, type TargetInput, type Targets } from '../domain/targets/targets';
+import { computeTargets, dayFloor, formulaExpenditure, withDayKcal, type TargetInput, type Targets } from '../domain/targets/targets';
+import { splitWeek, type WeekSplit } from '../domain/targets/trainingSplit';
 import { listIncompleteDays } from './incompleteDays';
 import { kcalByDay } from './log';
 import { getProfile, type Profile } from './profile';
+import { getTrainingPlan, weekMarks } from './training';
 import type { Db } from './types';
 import { listWeighIns } from './weighIns';
 
-export type CurrentTargets = { targets: Targets; trendKg: number; profile: Profile; adaptive: AdaptiveMaintenance };
+export type CurrentTargets = {
+    /** Today's: with the split on, those of a training or a rest day. */
+    targets: Targets;
+    /** The week by days when the split is on. */
+    split: WeekSplit | null;
+    trendKg: number;
+    profile: Profile;
+    adaptive: AdaptiveMaintenance;
+};
 
 /**
  * Maintenance for `today` from the logs and weigh-ins, starting from the
@@ -40,7 +50,7 @@ export function currentTargets(db: Db, today: string): CurrentTargets | null {
     const weighIns = listWeighIns(db).filter((w) => w.date <= today);
     if (!profile?.sex || !profile.birthDate || !profile.heightCm || !profile.activity || !profile.phase || weighIns.length === 0) return null;
     const trendKg = trendWeights(weighIns).at(-1)!.kg;
-    const { targets, adaptive } = targetsWithData(db, {
+    const { targets: average, adaptive } = targetsWithData(db, {
         sex: profile.sex,
         birthDate: profile.birthDate,
         heightCm: profile.heightCm,
@@ -51,5 +61,7 @@ export function currentTargets(db: Db, today: string): CurrentTargets | null {
         bodyFatPct: profile.bodyFatPct,
         today,
     });
-    return { targets, trendKg, profile, adaptive };
+    const plan = getTrainingPlan(db);
+    const split = plan.since ? splitWeek({ today, weekdays: plan.weekdays, marks: weekMarks(db, today), since: plan.since, kcal: average.kcal, floor: dayFloor(average) }) : null;
+    return { targets: split ? withDayKcal(average, split.today.kcal) : average, split, trendKg, profile, adaptive };
 }

@@ -11,6 +11,7 @@ import { Header } from '../components/Header';
 import { NutrientsCard } from '../components/NutrientsCard';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
+import { useDbQuery } from '../db/useDbQuery';
 import { isValidDate, localDate } from '../domain/common/dates';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { add, ZERO, type Nutrients } from '../domain/nutrition/batch';
@@ -18,6 +19,7 @@ import { MEALS, type Meal } from '../domain/nutrition/meals';
 import { dayKind } from '../domain/patterns/patterns';
 import { t } from '../i18n';
 import { confirmMeal, getPattern, setSkipped, suggestMeal, type DraftLine } from '../repositories/patterns';
+import { currentTargets } from '../repositories/targets';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 type Line = DraftLine & { typed: string; removed: boolean };
@@ -45,6 +47,10 @@ export default function ConfirmMeal() {
     const valid = chosen.length > 0 && amounts.every((g) => g != null && g > 0);
     const total = chosen.reduce((sum, l, i) => (amounts[i] && amounts[i]! > 0 ? add(sum, times(l.perGram!, amounts[i]!)) : sum), ZERO);
 
+    // Only a hint: the usual amounts are never changed for the user.
+    const split = useDbQuery((d) => (date === localDate() ? currentTargets(d, date)?.split : null));
+    const extraCarbs = split ? Math.round((split.today.kcal - split.average) / 4 / 5) * 5 : 0;
+
     const save = () => {
         if (!valid) return;
         confirmMeal(
@@ -66,6 +72,11 @@ export default function ConfirmMeal() {
                     <AppText variant="caption" secondary>
                         {t('confirm.hint')}
                     </AppText>
+                    {split && extraCarbs !== 0 ? (
+                        <AppText variant="caption">
+                            {t(split.today.training ? 'confirm.trainingDay' : 'confirm.restDay', { carbs: Math.abs(extraCarbs), way: t(extraCarbs > 0 ? 'confirm.more' : 'confirm.less') })}
+                        </AppText>
+                    ) : null}
                     <Card style={{ gap: spacing.m }}>
                         {lines.map((l) => {
                             const usable = !!(l.source && l.perGram);
