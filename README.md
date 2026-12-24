@@ -171,8 +171,19 @@ Node 24 LTS o más reciente, JDK 17 y el SDK de Android.
 npm install
 ```
 ```bash
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk npx expo run:android --port 8082
+scripts/turno.sh --app polloyarroz emulador -- emulator -avd Medium_Phone_API_36.1 -port 5554
 ```
+```bash
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk scripts/turno.sh --app polloyarroz compilar -- npx expo run:android --no-bundler
+```
+```bash
+npx expo start --dev-client --port 8082
+```
+
+El primero abre el emulador (cambia el nombre por el del tuyo) y sigue ocupado
+hasta que lo cierras; el segundo compila e instala la app; el tercero arranca
+Metro, y con la tecla `a` abre la app. `turno.sh` evita compilar o abrir
+emuladores de más cuando se desarrollan varias apps en el mismo ordenador.
 
 Antes de proponer un cambio:
 

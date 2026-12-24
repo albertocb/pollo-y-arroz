@@ -65,15 +65,46 @@ e `ios/` se generan: no se editan a mano, se configura en `app.json` y en
 Se desarrolla con una **build de desarrollo**, no con Expo Go: el Expo Go del
 emulador es el SDK 54 que usa EarnBurn y no se toca.
 
-```bash
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk npx expo run:android --port 8082
-```
-
-La primera vez compila la parte nativa (tarda); después basta con
-`npx expo start --dev-client --port 8082`. Para probar
+Los comandos para abrir el emulador, compilar y arrancar Metro están en
+«Compilaciones y emuladores: por turnos». La primera vez compila la parte nativa
+(tarda); después basta con el emulador y Metro. Para probar
 aportaciones a Open Food Facts, compila con `EXPO_PUBLIC_OFF_STAGING=1`: usa su
 servidor de pruebas (con cuenta aparte) y no la base real. El puerto 8082 evita chocar con el
 Metro de EarnBurn (8081). Emulador: `Medium_Phone_API_36.1`.
+
+### Compilaciones y emuladores: por turnos
+
+Esta app y las otras apps que se desarrollan en el mismo ordenador se lo reparten.
+Entre todas: **una compilación como máximo, dos emuladores como máximo, y un solo
+emulador mientras se compila**. Si no cabe, se espera. Nunca cierres un emulador,
+una compilación, un Metro u otro proceso que no hayas abierto tú.
+
+`scripts/turno.sh` espera el turno, ejecuta la orden y lo devuelve al terminar.
+Compila y abre emuladores siempre con él, y siempre con `--app polloyarroz`:
+
+```bash
+# Qué hay en marcha y qué cabe
+scripts/turno.sh
+# Abrir el emulador: antes de compilar, para que Expo no abra uno sin turno
+scripts/turno.sh --app polloyarroz emulador -- emulator -avd Medium_Phone_API_36.1 -port 5554
+# Compilar e instalar la build de desarrollo
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk scripts/turno.sh --app polloyarroz compilar -- npx expo run:android --no-bundler --device Medium_Phone_API_36.1
+# Metro, aparte y sin turno; con la tecla «a» abre la app
+npx expo start --dev-client --port 8082
+```
+
+- El turno dura lo que dura la orden: por eso `--no-bundler`, y Metro aparte.
+  `--no-bundler` no admite `--port`, así que la app puede abrirse buscando el
+  Metro del 8081: ábrela desde el Metro de esta app.
+- Puede esperar hasta una hora (`--espera MIN` lo cambia): lánzalo en segundo
+  plano. Sale con el código de la orden, o con 75 si no hubo turno.
+- **Nunca pares `turno.sh` con `kill -9`:** suelta el turno y deja en marcha lo que
+  lanzó. Ctrl+C o un `kill` normal paran las dos cosas.
+- `scripts/release.sh` ya pide turno para Gradle, también con `--build-only`.
+- **Nunca `gradlew --stop`**: para también las compilaciones de otras apps con
+  la misma versión de Gradle. Si llamas a `gradlew`, con `--no-daemon`.
+- `turno.sh` debe ser idéntico en todas las apps: un fallo se corrige en todas a
+  la vez, nunca solo aquí.
 
 ## Estructura
 
@@ -124,6 +155,7 @@ tests/                  node:test (dominio y datos)
 __tests__/              Jest (componentes)
 plugins/                Plugins de configuración (firma de release, conexión con EarnBurn)
 scripts/release.sh      Publicar un APK firmado
+scripts/turno.sh        Turno para compilar y abrir emuladores (idéntico en todas las apps)
 docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md
 ```
 
@@ -143,6 +175,23 @@ Cálida y de cocina, distinta de EarnBurn (negro y neón).
 - **Regla:** los tonos oscuros nunca como relleno grande; solo texto, cifras, iconos y trazos finos.
 - Nunito 600–900, sin mayúsculas, números de ancho fijo; esquinas 16–24 px; una cifra protagonista por pantalla.
 - Modo oscuro derivado (marrón cálido, no negro). Toque mínimo 48 dp, contraste AA.
+
+## Elección de modelo
+
+Regla de Alberto (2026-12-23), para usar los tokens con eficiencia. Al empezar
+cada tarea se elige el modelo según el trabajo, sin preguntarle cada vez:
+
+- **Haiku 5.5** (`claude-haiku-5-5`): cambios de textos, README y consultas sencillas.
+- **Sonnet 5.6** (`claude-sonnet-5-6`): pantallas normales, arreglos pequeños y
+  bien definidos, pruebas en el emulador y publicación de versiones.
+- **Opus 5.6** (`claude-opus-5-6`): lo que puede estropear datos o exige pensar
+  bien, como los cálculos de calorías, la copia de seguridad, los cambios en la
+  base de datos y la conexión con EarnBurn.
+- **Fable 5.2** (`claude-fable-5-2`): si un modelo ya no ha podido con un problema,
+  pasar a Fable 5.2 en vez de repetir intentos; el coste no es motivo para evitarlo.
+
+En caso de duda, el más capaz. Cuando tenga sentido, junta varios cambios
+pequeños en una misma versión.
 
 ## Antes de dar algo por terminado
 
