@@ -180,6 +180,7 @@ Cálida y de cocina, distinta de EarnBurn (negro y neón).
 - Relleno azafrán #F2C662 (tarjeta principal, botones principales, botón +, chip seleccionado) con texto #2B2118; #E0A21B solo para bordes y selección; texto azafrán #8C6000.
 - Dentro del objetivo: oliva #B8C48C (suave #E6EAD3, texto #5E6B2F). Por encima: #EBA68D (texto #B4472B). Acento coral #EFB49E (texto #C65D3B).
 - Solo en los dibujos de alérgenos: azul #A8C8D8 (pescado) y avellana #B57A4E (frutos secos).
+  Sus botones son claros también en modo oscuro, por claridad.
 - **Regla:** los tonos oscuros nunca como relleno grande; solo texto, cifras, iconos y trazos finos.
 - Nunito 600–900, sin mayúsculas, números de ancho fijo; esquinas 16–24 px; una cifra protagonista por pantalla.
 - Modo oscuro derivado (marrón cálido, no negro). Toque mínimo 48 dp, contraste AA.

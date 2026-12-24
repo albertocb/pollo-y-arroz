@@ -3,12 +3,14 @@ import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { ALLERGENS, type Allergen } from '../domain/allergens/allergens';
 import { t } from '../i18n';
-import { radius, spacing, useTheme } from '../theme/theme';
+import { lightTheme, radius, spacing } from '../theme/theme';
 import { ALLERGEN_ICONS } from './allergenIcons';
 import { AppText } from './AppText';
 
-export function AllergenIcon({ allergen, size = 34 }: { allergen: Allergen; size?: number }) {
-    const { colors } = useTheme();
+// The buttons keep the light colours in dark mode too: the drawings read better on white.
+const { colors } = lightTheme;
+
+function AllergenIcon({ allergen, size = 34 }: { allergen: Allergen; size?: number }) {
     return (
         <Svg width={size} height={size} viewBox="0 0 48 48">
             {ALLERGEN_ICONS[allergen].map((p, i) => (
@@ -28,7 +30,6 @@ const COLUMNS = 3;
  * on one screen. A tap reports which one; the screen decides what it means.
  */
 export function AllergenGrid({ marks, onPress, locked = [] }: { marks: Partial<Record<Allergen, AllergenMark>>; onPress: (allergen: Allergen) => void; locked?: readonly Allergen[] }) {
-    const { colors } = useTheme();
     const rows = Array.from({ length: Math.ceil(ALLERGENS.length / COLUMNS) }, (_, r) => ALLERGENS.slice(r * COLUMNS, (r + 1) * COLUMNS));
     return (
         <View style={{ gap: spacing.s }}>
@@ -64,7 +65,7 @@ export function AllergenGrid({ marks, onPress, locked = [] }: { marks: Partial<R
                                 })}
                             >
                                 <AllergenIcon allergen={a} />
-                                <AppText variant="label" numberOfLines={1} adjustsFontSizeToFit style={{ textAlign: 'center' }}>
+                                <AppText variant="label" numberOfLines={1} adjustsFontSizeToFit style={{ color: colors.text, textAlign: 'center' }}>
                                     {name}
                                 </AppText>
                                 {said ? (
