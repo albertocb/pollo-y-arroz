@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { dayName } from '../components/dayName';
 import { Field } from '../components/Field';
 import { Header } from '../components/Header';
+import { Divider, ListRow } from '../components/ListRow';
 import { NutrientsCard } from '../components/NutrientsCard';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
@@ -18,6 +19,7 @@ import { add, ZERO, type Nutrients } from '../domain/nutrition/batch';
 import { MEALS, type Meal } from '../domain/nutrition/meals';
 import { dayKind } from '../domain/patterns/patterns';
 import { t } from '../i18n';
+import { entriesForDate } from '../repositories/log';
 import { confirmMeal, getPattern, setSkipped, suggestMeal, type DraftLine } from '../repositories/patterns';
 import { currentTargets } from '../repositories/targets';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
@@ -47,6 +49,9 @@ export default function ConfirmMeal() {
     const valid = chosen.length > 0 && amounts.every((g) => g != null && g > 0);
     const total = chosen.reduce((sum, l, i) => (amounts[i] && amounts[i]! > 0 ? add(sum, times(l.perGram!, amounts[i]!)) : sum), ZERO);
 
+    // What this meal already has that day, so something just added is seen here.
+    const logged = useDbQuery((d) => entriesForDate(d, date)).filter((e) => e.meal === meal);
+
     // Only a hint: the usual amounts are never changed for the user.
     const split = useDbQuery((d) => (date === localDate() ? currentTargets(d, date)?.split : null));
     const extraCarbs = split ? Math.round((split.today.kcal - split.average) / 4 / 5) * 5 : 0;
@@ -62,9 +67,37 @@ export default function ConfirmMeal() {
         router.back();
     };
 
+    const skip = () => {
+        const name = title.toLowerCase();
+        Alert.alert(date === localDate() ? t('today.pattern.skipTitle', { meal: name }) : t('confirm.skipTitlePast', { meal: name, date: dayName(date) }), t('today.pattern.skipBody'), [
+            { text: t('common.cancel'), style: 'cancel' },
+            {
+                text: t('confirm.skip'),
+                onPress: () => {
+                    setSkipped(db, date, meal, true);
+                    router.back();
+                },
+            },
+        ]);
+    };
+    const addOther = () => (date < localDate() ? router.push({ pathname: '/apuntar', params: { date, meal } }) : router.navigate('/anadir'));
+
     return (
         <Screen pushed footer={<Button label={chosen.length > 1 ? t('confirm.saveN', { n: chosen.length }) : t('confirm.save')} disabled={!valid} onPress={save} />}>
             <Header title={t('confirm.title', { meal: title, date: dayName(date) })} />
+            {logged.length > 0 ? (
+                <Card style={{ paddingVertical: 4 }}>
+                    <AppText variant="heading" style={{ paddingTop: spacing.s }}>
+                        {t('confirm.logged')}
+                    </AppText>
+                    {logged.map((e, i) => (
+                        <View key={e.id}>
+                            {i > 0 ? <Divider /> : null}
+                            <ListRow title={e.name} detail={`${formatNumber(e.grams)} g · ${formatNumber(e.protein)} g ${t('today.protein').toLowerCase()}`} />
+                        </View>
+                    ))}
+                </Card>
+            ) : null}
             {lines.length === 0 ? (
                 <AppText secondary>{t('confirm.empty')}</AppText>
             ) : (
@@ -112,15 +145,8 @@ export default function ConfirmMeal() {
                     </Card>
                 </>
             )}
-            <Button
-                label={t('confirm.skip')}
-                kind="quiet"
-                onPress={() => {
-                    setSkipped(db, date, meal, true);
-                    router.back();
-                }}
-            />
-            {date === localDate() ? <Button label={t('confirm.addOther')} kind="quiet" onPress={() => router.navigate('/anadir')} /> : null}
+            <Button label={t('confirm.skip')} kind="quiet" onPress={skip} />
+            {date <= localDate() ? <Button label={t('confirm.addOther')} kind="quiet" onPress={addOther} /> : null}
             {chosen.length > 0 ? <NutrientsCard title={t('confirm.adds')} n={total} /> : null}
         </Screen>
     );

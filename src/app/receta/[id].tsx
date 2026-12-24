@@ -55,7 +55,7 @@ export default function RecipeDetail() {
             {recipe.photoUri ? <Image source={{ uri: recipe.photoUri }} accessibilityIgnoresInvertColors style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: radius.l, backgroundColor: colors.line }} /> : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.s }}>
                 <FreezeBadge freezes={recipe.freezes} />
-                <AppText secondary>{recipe.timesCooked ? t('recipe.timesCooked', { n: recipe.timesCooked, date: dmy(last!.cookedOn) }) : t('recipe.neverCooked')}</AppText>
+                <AppText secondary>{recipe.timesCooked ? t(recipe.timesCooked === 1 ? 'recipe.timesCookedOne' : 'recipe.timesCooked', { n: recipe.timesCooked, date: dmy(last!.cookedOn) }) : t('recipe.neverCooked')}</AppText>
             </View>
             {recipe.notes ? (
                 <Card>
@@ -63,7 +63,7 @@ export default function RecipeDetail() {
                 </Card>
             ) : null}
 
-            {last?.portions ? <NutrientsCard title={t('recipe.lastPerPortion', { n: last.portions })} n={portionByFraction(last.total, last.portions)} /> : null}
+            {last?.portions ? <NutrientsCard title={last.portions === 1 ? t('recipe.lastPerPortionOne') : t('recipe.lastPerPortion', { n: last.portions })} n={portionByFraction(last.total, last.portions)} /> : null}
 
             <Card style={{ paddingVertical: 4 }}>
                 <AppText variant="heading" style={{ paddingTop: spacing.s }}>

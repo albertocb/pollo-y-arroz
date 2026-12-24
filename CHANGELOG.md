@@ -2,6 +2,20 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.8.1 — 2026-12-24
+
+### Arreglos
+
+- En modo oscuro ya se ven los bordes de los campos y de los botones
+  secundarios.
+- «No la hice», al repasar una comida, ahora pide confirmación.
+- «Añadir otra cosa» aparece también al repasar un día anterior, y lo que
+  añades se apunta en ese día.
+- Al repasar una comida se ve lo que ya está apuntado en ella.
+- La gráfica de peso tiene fechas y leyenda.
+- «1 día», «1 pesada», «1 ingrediente», en vez de «1 días» y similares.
+- El borde de un campo ya no se corta con el teclado abierto.
+
 ## v0.8.0 — 2026-12-24
 
 ### Días de entreno y de descanso

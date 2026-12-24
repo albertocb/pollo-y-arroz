@@ -37,7 +37,7 @@ const show = (n: number | null) => (n == null ? '' : formatNumber(n, n % 1 ? 1 :
  * the batch or recipe being written, a quick batch, or the screen that asks what it is for.
  */
 export default function NewFood() {
-    const params = useLocalSearchParams<{ name?: string; for?: FoodTarget; barcode?: string }>();
+    const params = useLocalSearchParams<{ name?: string; for?: FoodTarget; barcode?: string; date?: string; meal?: string }>();
     const target: FoodTarget = params.for ?? 'log';
     const barcode = params.barcode ?? null;
     const { colors } = useTheme();
@@ -133,7 +133,7 @@ export default function NewFood() {
         // Values the user corrected are theirs, not Open Food Facts' or CoFID's.
         const source = valuesFrom === 'off' ? OFF_SOURCE : valuesFrom ? SOURCE_NAMES[valuesFrom] : undefined;
         const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source, packGrams: pack });
-        if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id } });
+        if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id, ...(params.date ? { date: params.date, meal: params.meal } : {}) } });
         // The pack weight is saved with the food: a quick batch starts from it, now and next time.
         if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id } });
         if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: id } });

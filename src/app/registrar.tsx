@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Chips } from '../components/Chips';
+import { dayName } from '../components/dayName';
 import { Field } from '../components/Field';
 import { foodDetail } from '../components/FoodList';
 import { Header } from '../components/Header';
@@ -11,7 +12,7 @@ import { NutrientsCard } from '../components/NutrientsCard';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
-import { localDate } from '../domain/common/dates';
+import { isValidDate, localDate } from '../domain/common/dates';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { portionByWeight, scale, type Nutrients } from '../domain/nutrition/batch';
 import { mealForHour, MEALS, type Meal } from '../domain/nutrition/meals';
@@ -23,10 +24,12 @@ import { spacing } from '../theme/theme';
 
 /** Log grams of a food, or a portion of a batch (weighed, or as containers). */
 export default function LogScreen() {
-    const params = useLocalSearchParams<{ foodId?: string; batchId?: string }>();
+    const params = useLocalSearchParams<{ foodId?: string; batchId?: string; date?: string; meal?: string }>();
+    // Set when adding to an earlier day from its meal; otherwise it is logged today.
+    const past = params.date && isValidDate(params.date) && params.date < localDate() ? params.date : null;
     const food = useDbQuery((d) => (params.foodId ? getFood(d, Number(params.foodId)) : undefined));
     const batch = useDbQuery((d) => (params.batchId ? getBatch(d, Number(params.batchId)) : undefined));
-    const [meal, setMeal] = useState<Meal>(() => mealForHour(new Date().getHours()));
+    const [meal, setMeal] = useState<Meal>(() => (MEALS.includes(params.meal as Meal) ? (params.meal as Meal) : mealForHour(new Date().getHours())));
     const [mode, setMode] = useState<'weight' | 'portions'>(batch?.portions ? 'portions' : 'weight');
     const [grams, setGrams] = useState('');
     const [portions, setPortions] = useState(1);
@@ -45,11 +48,13 @@ export default function LogScreen() {
 
     const save = () => {
         if (!gramsEaten || !(gramsEaten > 0) || fiberInvalid) return;
-        const date = localDate();
+        const date = past ?? localDate();
         if (food && fiberTyped != null) setFoodFiber(db, food.id, fiberTyped);
         if (food) logFood(db, { date, meal, foodId: food.id, grams: gramsEaten });
         else logBatchPortion(db, { date, meal, batchId: batch!.id, grams: gramsEaten });
-        router.dismissTo('/');
+        // Back to the meal being reviewed, which is under the list and this screen.
+        if (past) router.dismiss(2);
+        else router.dismissTo('/');
     };
 
     let hint = t('log.weighBatch');
@@ -60,6 +65,7 @@ export default function LogScreen() {
     return (
         <Screen pushed footer={<Button label={t('log.save')} disabled={!preview || fiberInvalid} onPress={save} />}>
             <Header title={food?.name ?? batch!.name} />
+            {past ? <AppText variant="label">{t('log.onDay', { date: dayName(past) })}</AppText> : null}
             {food ? <AppText secondary>{foodDetail(food)}</AppText> : null}
             {batch ? <AppText secondary>{t('log.leftInBatch', { grams: formatNumber(batch.leftGrams) })}</AppText> : null}
             {hint ? <AppText variant="caption" secondary>{hint}</AppText> : null}

@@ -66,7 +66,7 @@ export default function Batches() {
 
 function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
     const { colors } = useTheme();
-    const detail = recipe.lastCookedOn ? t('recipes.lastCooked', { date: recipe.lastCookedOn.split('-').reverse().join('/') }) : t('recipes.ingredients', { n: recipe.ingredientCount });
+    const detail = recipe.lastCookedOn ? t('recipes.lastCooked', { date: recipe.lastCookedOn.split('-').reverse().join('/') }) : recipe.ingredientCount === 1 ? t('recipes.ingredientsOne') : t('recipes.ingredients', { n: recipe.ingredientCount });
     return (
         <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/receta/[id]', params: { id: recipe.id } })} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
             <Card style={{ flexDirection: 'row', gap: spacing.m, alignItems: 'center' }}>

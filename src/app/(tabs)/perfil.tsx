@@ -123,7 +123,7 @@ export default function ProfileScreen() {
                                 minHeight: TOUCH_TARGET + 16,
                                 borderRadius: radius.l,
                                 borderWidth: 1.5,
-                                borderColor: selected ? colors.primary : colors.line,
+                                borderColor: selected ? colors.primary : colors.controlLine,
                                 backgroundColor: selected ? colors.primaryFill : colors.surface,
                                 padding: spacing.m,
                                 justifyContent: 'center',

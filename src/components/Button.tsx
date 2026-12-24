@@ -20,7 +20,7 @@ export function Button({ label, kind = 'main', disabled, style, ...rest }: Press
                     paddingHorizontal: spacing.l,
                     backgroundColor: main ? colors.primaryFill : 'transparent',
                     borderWidth: main ? 0 : 1.5,
-                    borderColor: kind === 'danger' ? colors.overFill : colors.line,
+                    borderColor: kind === 'danger' ? colors.overFill : colors.controlLine,
                     opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
                 },
                 style,

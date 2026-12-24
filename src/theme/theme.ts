@@ -8,6 +8,8 @@ export type Theme = {
         background: string;
         surface: string;
         line: string;
+        /** Outline of something to tap or type in: fields, quiet buttons, unselected chips. */
+        controlLine: string;
         text: string;
         textSecondary: string;
         /** Example text in empty fields. */
@@ -46,6 +48,7 @@ export const lightTheme: Theme = {
         background: p.background,
         surface: p.surface,
         line: p.line,
+        controlLine: p.line,
         text: p.ink,
         textSecondary: p.muted,
         placeholder: p.placeholder,
@@ -79,6 +82,7 @@ export const darkTheme: Theme = {
         background: p.darkBackground,
         surface: p.darkSurface,
         line: p.darkLine,
+        controlLine: p.darkControlLine,
         text: p.darkInk,
         textSecondary: p.darkMuted,
         placeholder: p.darkPlaceholder,

@@ -50,7 +50,7 @@ export function DayTypeCard({ split, today }: { split: WeekSplit; today: string 
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 borderWidth: 1.5,
-                                borderColor: isToday ? colors.primary : day.training == null ? 'transparent' : day.training ? colors.primarySoft : colors.line,
+                                borderColor: isToday ? colors.primary : day.training == null ? 'transparent' : day.training ? colors.primarySoft : colors.controlLine,
                                 backgroundColor: day.training ? colors.primarySoft : 'transparent',
                                 opacity: pressed ? 0.7 : past ? 0.55 : 1,
                             })}

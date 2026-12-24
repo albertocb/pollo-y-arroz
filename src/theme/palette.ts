@@ -43,6 +43,7 @@ export const palette = {
     darkBackground: '#1E1813',
     darkSurface: '#2A221B',
     darkLine: '#3D3229',
+    darkControlLine: '#7D6E5F', // field and button outlines: 3:1 against the dark surfaces
     darkInk: '#F6EEE2',
     darkMuted: '#BCAD9B',
     darkPlaceholder: '#7D6E5F',
