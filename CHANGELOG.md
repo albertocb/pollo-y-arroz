@@ -2,7 +2,7 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## v0.8.0 — 2026-12-23
+## v0.8.0 — 2026-12-24
 
 ### Días de entreno y de descanso
 
