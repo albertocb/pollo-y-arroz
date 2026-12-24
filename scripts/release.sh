@@ -132,7 +132,9 @@ step "Building the APK (the first build downloads several GB and takes a while)"
     cd android
     # --no-daemon frees its memory at the end. `gradlew --stop` would also kill EarnBurn's
     # build if it is running: it stops every daemon of the same Gradle version.
-    JAVA_HOME="$JAVA_HOME_17" ANDROID_HOME="$ANDROID_HOME" ./gradlew assembleRelease --no-daemon \
+    # turno.sh waits until the other apps leave room to build; it exits with 75 if they never do.
+    JAVA_HOME="$JAVA_HOME_17" ANDROID_HOME="$ANDROID_HOME" \
+        ../scripts/turno.sh --app polloyarroz compilar -- ./gradlew assembleRelease --no-daemon \
         -PreactNativeArchitectures="$ABIS" --max-workers="$GRADLE_WORKERS"
 )
 
