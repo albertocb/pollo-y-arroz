@@ -39,6 +39,10 @@ export const palette = {
     accentText: '#C65D3B',
     accentSoft: '#FAE3DA',
 
+    // Allergen drawings only: a fish is not green, and a nut is darker than its cap
+    fishFill: '#A8C8D8',
+    nutFill: '#B57A4E',
+
     // Dark mode (derived: warm brown, not black)
     darkBackground: '#1E1813',
     darkSurface: '#2A221B',

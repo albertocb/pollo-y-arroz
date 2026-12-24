@@ -27,6 +27,8 @@ export type Theme = {
         overFill: string;
         overText: string;
         accentFill: string;
+        fishFill: string;
+        nutFill: string;
         accentText: string;
         /** Background of a gentle warning card. */
         accentSoft: string;
@@ -63,6 +65,8 @@ export const lightTheme: Theme = {
         overFill: p.overFill,
         overText: p.overText,
         accentFill: p.accentFill,
+        fishFill: p.fishFill,
+        nutFill: p.nutFill,
         accentText: p.accentText,
         accentSoft: p.accentSoft,
         protein: p.oliveFill,
@@ -97,6 +101,8 @@ export const darkTheme: Theme = {
         overFill: p.overFill,
         overText: p.overFill,
         accentFill: p.accentFill,
+        fishFill: p.fishFill,
+        nutFill: p.nutFill,
         accentText: p.accentFill,
         accentSoft: p.darkAccentSoft,
         protein: p.oliveFill,
