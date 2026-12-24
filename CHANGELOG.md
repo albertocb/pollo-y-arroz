@@ -2,6 +2,23 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.9.0 — 2026-12-24
+
+### Alergias e intolerancias
+
+- Al abrir la app te pregunta si tienes alguna, con los 14 alérgenos que las
+  etiquetas deben declarar en España y el Reino Unido. Si no tienes, toca
+  «Ninguna» y no vuelve a preguntar. Se cambia cuando quieras en Perfil.
+- Si marcas alguna, la app te avisa al buscar, escanear, cocinar y apuntar
+  comidas, y te pide confirmación. No te impide apuntar nada.
+- Si falta el dato, pone «sin confirmar». Puedes revisar la etiqueta de un
+  alimento y guardar lo que dice.
+- También avisa de las trazas («puede contener»); puedes apagarlo para cada
+  alérgeno.
+- Tus alergias se quedan en tu móvil y van en tu copia de seguridad.
+- Es una ayuda: los datos pueden faltar o estar anticuados. Lee siempre la
+  etiqueta. Si tu alergia no está entre las 14, la app no puede avisarte.
+
 ## v0.8.1 — 2026-12-24
 
 ### Arreglos
