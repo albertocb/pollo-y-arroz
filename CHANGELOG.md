@@ -2,7 +2,7 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar
+## v0.8.1 — 2026-12-24
 
 ### Arreglos
 
