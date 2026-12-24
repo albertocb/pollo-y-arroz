@@ -144,6 +144,23 @@ Cálida y de cocina, distinta de EarnBurn (negro y neón).
 - Nunito 600–900, sin mayúsculas, números de ancho fijo; esquinas 16–24 px; una cifra protagonista por pantalla.
 - Modo oscuro derivado (marrón cálido, no negro). Toque mínimo 48 dp, contraste AA.
 
+## Elección de modelo
+
+Regla de Alberto (2026-12-23), para usar los tokens con eficiencia. Al empezar
+cada tarea se elige el modelo según el trabajo, sin preguntarle cada vez:
+
+- **Haiku 5.5** (`claude-haiku-5-5`): cambios de textos, README y consultas sencillas.
+- **Sonnet 5.6** (`claude-sonnet-5-6`): pantallas normales, arreglos pequeños y
+  bien definidos, pruebas en el emulador y publicación de versiones.
+- **Opus 5.6** (`claude-opus-5-6`): lo que puede estropear datos o exige pensar
+  bien, como los cálculos de calorías, la copia de seguridad, los cambios en la
+  base de datos y la conexión con EarnBurn.
+- **Fable 5.2** (`claude-fable-5-2`): si un modelo ya no ha podido con un problema,
+  pasar a Fable 5.2 en vez de repetir intentos; el coste no es motivo para evitarlo.
+
+En caso de duda, el más capaz. Cuando tenga sentido, junta varios cambios
+pequeños en una misma versión.
+
 ## Antes de dar algo por terminado
 
 ```bash
