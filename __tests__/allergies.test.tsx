@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert } from 'react-native';
 import Allergies from '../src/app/alergias';
 import Label from '../src/app/etiqueta';
 import { AllergenNotice } from '../src/components/AllergenNotice';
@@ -8,6 +7,7 @@ import { confirmAllergens } from '../src/components/confirmAllergens';
 import type { Finding } from '../src/domain/allergens/allergens';
 import { foodChecks, getUserAllergies, saveLabel, saveUserAllergies } from '../src/repositories/allergens';
 import { getProfile } from '../src/repositories/profile';
+import * as dialog from '../src/store/dialog';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn(), dismissTo: jest.fn() }, useLocalSearchParams: jest.fn(() => ({})) }));
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
@@ -15,7 +15,7 @@ jest.mock('../src/db/client', () => ({ db: {} }));
 jest.mock('../src/repositories/allergens', () => ({ getUserAllergies: jest.fn(), saveUserAllergies: jest.fn(), foodChecks: jest.fn(), saveLabel: jest.fn() }));
 jest.mock('../src/repositories/profile', () => ({ getProfile: jest.fn() }));
 
-const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+const alert = jest.spyOn(dialog, 'showDialog').mockImplementation(() => {});
 /** Presses a button of the last question asked: 0 goes back, 1 says yes. */
 const answer = (n: number) => alert.mock.calls.at(-1)![2]![n].onPress?.();
 

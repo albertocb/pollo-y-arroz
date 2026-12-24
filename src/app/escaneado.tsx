@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
@@ -19,6 +19,7 @@ import { checkFoods } from '../repositories/allergens';
 import { getFood } from '../repositories/foods';
 import { getRecipe, recipesWithFood } from '../repositories/recipes';
 import { addToDraft, useBatchDraft } from '../store/batchDraft';
+import { showDialog } from '../store/dialog';
 import { SCAN_DESTINATIONS, useScanPrefs, type ScanDestination } from '../store/scanPrefs';
 import { spacing } from '../theme/theme';
 
@@ -43,7 +44,7 @@ export default function Scanned() {
     // Starting another batch replaces the one being written: ask before throwing it away.
     const replacingDraft = (go: () => void) => {
         if (!inProgress) return go();
-        Alert.alert(t('scanned.replaceTitle'), t('scanned.replaceBody', { name: draft.name.trim() || t('scanned.unnamed') }), [
+        showDialog(t('scanned.replaceTitle'), t('scanned.replaceBody', { name: draft.name.trim() || t('scanned.unnamed') }), [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('scanned.replace'), style: 'destructive', onPress: go },
         ]);

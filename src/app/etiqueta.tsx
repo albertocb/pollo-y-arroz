@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 import { AllergenGrid } from '../components/AllergenGrid';
 import { allergenNames } from '../components/allergenLabels';
 import { AppText } from '../components/AppText';
@@ -11,6 +10,7 @@ import { db } from '../db/client';
 import { ALLERGENS, type Allergen } from '../domain/allergens/allergens';
 import { t } from '../i18n';
 import { foodChecks, saveLabel } from '../repositories/allergens';
+import { showDialog } from '../store/dialog';
 
 type Marks = Partial<Record<Allergen, 'contains' | 'may_contain'>>;
 
@@ -39,7 +39,7 @@ export default function Label() {
     const marked = (presence: 'contains' | 'may_contain') => allergenNames(ALLERGENS.filter((a) => marks[a] === presence)) || t('label.nothing');
 
     const save = () =>
-        Alert.alert(t('label.sureTitle'), t('label.sureBody', { contains: marked('contains'), traces: marked('may_contain') }), [
+        showDialog(t('label.sureTitle'), t('label.sureBody', { contains: marked('contains'), traces: marked('may_contain') }), [
             { text: t('allergies.sureNo'), style: 'cancel' },
             {
                 text: t('label.sureYes'),

@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert } from 'react-native';
 import BackupScreen from '../src/app/copia';
 import { pickBackup, restoreBackup, saveBackup, setLastBackup, shareBackup, undoBackup } from '../src/backup/backup';
 import { BackupError, makeBackup } from '../src/repositories/backup';
+import * as dialog from '../src/store/dialog';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
@@ -22,7 +22,7 @@ const backup = makeBackup({ schema: 10, createdAt: '2026-12-22T19:10:00.000Z', a
 let alert: jest.SpyInstance;
 beforeEach(() => {
     jest.clearAllMocks();
-    alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    alert = jest.spyOn(dialog, 'showDialog').mockImplementation(() => {});
 });
 
 test('sends a copy, or saves it in a folder and says so', async () => {

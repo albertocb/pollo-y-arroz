@@ -15,6 +15,8 @@ export const palette = {
     muted: '#6B5E50',
     placeholder: '#B3A594', // hint text in empty fields: clearly lighter than typed text
 
+    scrim: 'rgba(43, 33, 24, 0.45)', // veil behind dialogs: the ink, see-through
+
     // Saffron
     saffron: '#E0A21B', // borders and selection only
     saffronFill: '#F2C662', // hero card, main buttons, FAB, selected chip (text: ink)
@@ -51,4 +53,5 @@ export const palette = {
     darkOliveSoft: '#3A3F27',
     darkAccentSoft: '#4A2F25',
     darkSageSoft: '#2F3A2C',
+    darkScrim: 'rgba(10, 7, 5, 0.65)',
 } as const;

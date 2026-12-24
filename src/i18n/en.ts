@@ -7,6 +7,7 @@ export const en = {
     'common.back': 'Back',
     'common.delete': 'Delete',
     'common.cancel': 'Cancel',
+    'common.ok': 'OK',
     'common.kcalPer100': '{kcal} kcal · {protein} g protein per 100 g',
     'common.macros': '{protein} g protein · {carbs} g carbs · {fat} g fat',
     'common.fiber': '{fiber} g fibre',

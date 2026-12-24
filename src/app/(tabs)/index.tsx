@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -26,6 +26,7 @@ import { isFromIntake } from '../../repositories/intakes';
 import { deleteEntry, entriesForDate, totalOf, type LogEntry } from '../../repositories/log';
 import { doneSlots, getPattern, inPattern, saveDayAsPattern, setSkipped, unclosedMeals, weekStates, type PatternSlot } from '../../repositories/patterns';
 import { currentTargets } from '../../repositories/targets';
+import { showDialog } from '../../store/dialog';
 import { useAvailableUpdate, useUpdates } from '../../store/updates';
 import { spacing, useTheme } from '../../theme/theme';
 
@@ -50,20 +51,20 @@ export default function Today() {
     const dismissUpdate = useUpdates((s) => s.dismiss);
 
     const confirmSaveDay = () =>
-        Alert.alert(t('today.pattern.saveDay', { kind: kindName }), t('today.pattern.saveDayBody', { kind: kindName }), [
+        showDialog(t('today.pattern.saveDay', { kind: kindName }), t('today.pattern.saveDayBody', { kind: kindName }), [
             { text: t('common.cancel'), style: 'cancel' },
             {
                 text: t('today.pattern.save'),
                 onPress: () => {
                     saveDayAsPattern(db, today);
-                    Alert.alert(t('today.pattern.saveDayDone'), t('today.pattern.saveDayDoneBody', { kind: kindName }));
+                    showDialog(t('today.pattern.saveDayDone'), t('today.pattern.saveDayDoneBody', { kind: kindName }));
                 },
             },
         ]);
     const incomplete = useDbQuery((d) => isDayIncomplete(d, today));
 
     const confirmDelete = (entry: LogEntry) =>
-        Alert.alert(t('today.deleteTitle', { name: entry.name }), isFromIntake(db, entry.id) ? t('today.deleteIntake') : undefined, [
+        showDialog(t('today.deleteTitle', { name: entry.name }), isFromIntake(db, entry.id) ? t('today.deleteIntake') : undefined, [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('common.delete'), style: 'destructive', onPress: () => deleteEntry(db, entry.id) },
         ]);
@@ -219,7 +220,7 @@ function PendingSlot({ slot, today }: { slot: PatternSlot; today: string }) {
                     label={t('today.pattern.skip')}
                     kind="quiet"
                     onPress={() =>
-                        Alert.alert(t('today.pattern.skipTitle', { meal: name.toLowerCase() }), t('today.pattern.skipBody'), [
+                        showDialog(t('today.pattern.skipTitle', { meal: name.toLowerCase() }), t('today.pattern.skipBody'), [
                             { text: t('common.cancel'), style: 'cancel' },
                             { text: t('today.pattern.skip'), onPress: () => setSkipped(db, today, slot.meal, true) },
                         ])

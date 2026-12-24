@@ -9,6 +9,7 @@ export const es: Messages = {
     'common.back': 'Volver',
     'common.delete': 'Borrar',
     'common.cancel': 'Cancelar',
+    'common.ok': 'Aceptar',
     'common.kcalPer100': '{kcal} kcal · {protein} g proteína por 100 g',
     'common.macros': '{protein} g proteína · {carbs} g carbohidratos · {fat} g grasa',
     'common.fiber': '{fiber} g fibra',

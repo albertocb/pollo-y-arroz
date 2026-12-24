@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Card } from '../components/Card';
 import { Chips } from '../components/Chips';
@@ -15,6 +15,7 @@ import { DAY_KINDS, parseTime, REMINDER_DELAY_MINUTES, type DayKind } from '../d
 import { t } from '../i18n';
 import { remindersEnabled, setRemindersEnabled } from '../notifications/reminders';
 import { deletePatternItem, getPattern, saveSlot, setPatternItemGrams, type PatternItem, type PatternSlot } from '../repositories/patterns';
+import { showDialog } from '../store/dialog';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 /**
@@ -123,7 +124,7 @@ function ItemRow({ item }: { item: PatternItem }) {
         else setGrams(formatNumber(item.grams, item.grams % 1 ? 1 : 0).replace('.', ''));
     };
     const remove = () =>
-        Alert.alert(t('pattern.deleteItem', { name: item.name }), undefined, [
+        showDialog(t('pattern.deleteItem', { name: item.name }), undefined, [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('common.delete'), style: 'destructive', onPress: () => deletePatternItem(db, item.id) },
         ]);

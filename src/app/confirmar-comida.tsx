@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
@@ -25,6 +25,7 @@ import { checkFoods, foodIdsOf } from '../repositories/allergens';
 import { entriesForDate } from '../repositories/log';
 import { confirmMeal, getPattern, setSkipped, suggestMeal, type DraftLine } from '../repositories/patterns';
 import { currentTargets } from '../repositories/targets';
+import { showDialog } from '../store/dialog';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 type Line = DraftLine & { typed: string; removed: boolean };
@@ -76,7 +77,7 @@ export default function ConfirmMeal() {
 
     const skip = () => {
         const name = title.toLowerCase();
-        Alert.alert(date === localDate() ? t('today.pattern.skipTitle', { meal: name }) : t('confirm.skipTitlePast', { meal: name, date: dayName(date) }), t('today.pattern.skipBody'), [
+        showDialog(date === localDate() ? t('today.pattern.skipTitle', { meal: name }) : t('confirm.skipTitlePast', { meal: name, date: dayName(date) }), t('today.pattern.skipBody'), [
             { text: t('common.cancel'), style: 'cancel' },
             {
                 text: t('confirm.skip'),

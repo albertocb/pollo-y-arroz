@@ -1,6 +1,6 @@
-import { Alert } from 'react-native';
 import { alerts, type Finding } from '../domain/allergens/allergens';
 import { t } from '../i18n';
+import { showDialog } from '../store/dialog';
 import { lines } from './allergenLabels';
 
 /**
@@ -13,7 +13,7 @@ export function confirmAllergens(findings: readonly Finding[], name: string, go:
     if (found.length === 0) return go();
     const dish = new Set(findings.flatMap((f) => f.foods.map((x) => x.id))).size > 1;
     const body = [...lines(found, 'contains', dish), ...lines(found, 'may_contain', dish)].join('\n');
-    Alert.alert(
+    showDialog(
         t('allergens.confirmTitle', { name }),
         `${body}\n\n${t('allergens.confirmBody')}`,
         [

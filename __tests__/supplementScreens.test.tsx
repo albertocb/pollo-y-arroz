@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert } from 'react-native';
 import IntakeScreen from '../src/app/toma';
 import Supplement from '../src/app/suplemento';
 import { INTAKE_KINDS } from '../src/db/schema';
 import { archiveIntakeItem, deleteIntake, getIntake, getIntakeItem, saveIntakeItem } from '../src/repositories/intakes';
+import * as dialog from '../src/store/dialog';
 
 // These open the real screens as the app builds them (React Compiler included): the
 // compiler reads during render what a closure reads later, so a `saved!` can crash.
@@ -52,7 +52,7 @@ test('changing the unit of vitamin D keeps the dose', async () => {
 });
 
 test('a saved supplement can be removed, after confirming', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const alert = jest.spyOn(dialog, 'showDialog').mockImplementation(() => {});
     (getIntakeItem as jest.Mock).mockReturnValue(creatine);
     mockParams = { id: '7' };
     await render(<Supplement />);
@@ -63,7 +63,7 @@ test('a saved supplement can be removed, after confirming', async () => {
 });
 
 test('an intake opens new and already logged, and the logged one can be deleted', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const alert = jest.spyOn(dialog, 'showDialog').mockImplementation(() => {});
     const { unmount } = await render(<IntakeScreen />);
     await unmount();
     (getIntake as jest.Mock).mockReturnValue({ ...creatine, id: 3, itemId: 7, doses: 1, date: '2026-12-20', time: '18:30', logEntryId: null });
