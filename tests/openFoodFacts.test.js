@@ -17,7 +17,7 @@ const yogurt = {
 
 test('a product gives its Spanish name, first brand and values per 100 g', () => {
   const p = parseProduct('8480000123459', yogurt);
-  assert.deepEqual(p, { barcode: '8480000123459', name: 'Yogur griego natural', brand: 'Hacendado', kcal: 121, protein: 3.5, carbs: 5.2, fat: 9.6, fiber: 0, countries: [], packGrams: null });
+  assert.deepEqual(p, { barcode: '8480000123459', name: 'Yogur griego natural', brand: 'Hacendado', kcal: 121, protein: 3.5, carbs: 5.2, fat: 9.6, fiber: 0, countries: [], packGrams: null, allergens: { contains: [], mayContain: [] } });
   assert.ok(isComplete(p));
 });
 

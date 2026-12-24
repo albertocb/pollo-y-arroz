@@ -1,8 +1,11 @@
 import { View } from 'react-native';
+import { useDbQuery } from '../db/useDbQuery';
 import { formatNumber } from '../domain/common/numbers';
 import { t } from '../i18n';
+import { checkEach } from '../repositories/allergens';
 import { USER_SOURCE, type Food } from '../repositories/foods';
 import { OFF_SOURCE } from '../sources/openFoodFacts';
+import { alertLabel } from './allergenLabels';
 import { Card } from './Card';
 import { Divider, ListRow } from './ListRow';
 
@@ -17,13 +20,14 @@ export function foodDetail(food: Food): string {
 }
 
 export function FoodList({ foods, onPick }: { foods: Food[]; onPick: (food: Food) => void }) {
+    const allergens = useDbQuery((d) => checkEach(d, foods.map((f) => f.id)));
     if (foods.length === 0) return null;
     return (
         <Card style={{ paddingVertical: 4 }}>
             {foods.map((food, i) => (
                 <View key={food.id}>
                     {i > 0 ? <Divider /> : null}
-                    <ListRow title={food.name} detail={foodDetail(food)} onPress={() => onPick(food)} />
+                    <ListRow title={food.name} detail={foodDetail(food)} warning={alertLabel(allergens.get(food.id))} onPress={() => onPick(food)} />
                 </View>
             ))}
         </Card>

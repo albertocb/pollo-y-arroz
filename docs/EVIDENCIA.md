@@ -119,6 +119,19 @@ Los 14 alérgenos de declaración obligatoria en la UE (Reglamento 1169/2011,
 anexo II): cereales con gluten, crustáceos, huevo, **pescado**, cacahuete,
 soja, leche, frutos de cáscara, apio, mostaza, sésamo, sulfitos, altramuz y
 moluscos. La alergia al pescado existe y suele ser persistente en adultos.
+El Reino Unido exige los mismos 14
+([guía técnica](https://www.gov.uk/government/publications/food-allergen-labelling-and-information-requirements-technical-guidance/food-allergen-labelling-and-information-requirements-technical-guidance)).
+
+- El «puede contener» es información **voluntaria** (misma guía, párrafo 25): que
+  no aparezca no demuestra que no haya trazas.
+- Open Food Facts lo rellenan voluntarios y su lectura automática falla. En la
+  ficha de la barrita Mars (5000159407236, servidor de pruebas, 2026-12-24) solo
+  dedujo leche y soja, aunque los ingredientes incluyen malta de cebada y clara
+  de huevo. Por eso en la app solo añade avisos.
+- Qué lleva cada alimento genérico: `src/domain/allergens/generic.ts`, revisado
+  a mano. Es criterio propio, prudente: ante la duda, «sin confirmar».
+- La fenilcetonuria (el aviso «contiene una fuente de fenilalanina») es una
+  enfermedad metabólica, no una alergia, y la app no la cubre.
 
 ## 7. Seguridad
 

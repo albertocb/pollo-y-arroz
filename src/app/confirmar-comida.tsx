@@ -2,9 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
+import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { confirmAllergens } from '../components/confirmAllergens';
 import { dayName } from '../components/dayName';
 import { Field } from '../components/Field';
 import { Header } from '../components/Header';
@@ -19,6 +21,7 @@ import { add, ZERO, type Nutrients } from '../domain/nutrition/batch';
 import { MEALS, type Meal } from '../domain/nutrition/meals';
 import { dayKind } from '../domain/patterns/patterns';
 import { t } from '../i18n';
+import { checkFoods, foodIdsOf } from '../repositories/allergens';
 import { entriesForDate } from '../repositories/log';
 import { confirmMeal, getPattern, setSkipped, suggestMeal, type DraftLine } from '../repositories/patterns';
 import { currentTargets } from '../repositories/targets';
@@ -48,6 +51,7 @@ export default function ConfirmMeal() {
     const amounts = chosen.map((l) => parseDecimal(l.typed));
     const valid = chosen.length > 0 && amounts.every((g) => g != null && g > 0);
     const total = chosen.reduce((sum, l, i) => (amounts[i] && amounts[i]! > 0 ? add(sum, times(l.perGram!, amounts[i]!)) : sum), ZERO);
+    const findings = useDbQuery((d) => (chosen.length ? checkFoods(d, foodIdsOf(d, chosen.map((l) => l.source!))) : []));
 
     // What this meal already has that day, so something just added is seen here.
     const logged = useDbQuery((d) => entriesForDate(d, date)).filter((e) => e.meal === meal);
@@ -58,6 +62,9 @@ export default function ConfirmMeal() {
 
     const save = () => {
         if (!valid) return;
+        confirmAllergens(findings, title, store);
+    };
+    const store = () => {
         confirmMeal(
             db,
             date,
@@ -143,6 +150,7 @@ export default function ConfirmMeal() {
                             );
                         })}
                     </Card>
+                    <AllergenNotice findings={findings} />
                 </>
             )}
             <Button label={t('confirm.skip')} kind="quiet" onPress={skip} />

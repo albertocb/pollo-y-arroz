@@ -2,9 +2,11 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import { router, useIsFocused } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { confirmAllergens } from '../components/confirmAllergens';
 import { Field } from '../components/Field';
 import { Header } from '../components/Header';
 import { Divider, ListRow } from '../components/ListRow';
@@ -13,6 +15,7 @@ import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
 import { FOOD_BARCODE_TYPES, isValidBarcode, normalizeBarcode } from '../domain/nutrition/barcode';
 import { t } from '../i18n';
+import { checkFoods } from '../repositories/allergens';
 import { findFoodByBarcode } from '../repositories/foods';
 import { addToShopping, listShopping } from '../repositories/shopping';
 import { radius, spacing, useTheme } from '../theme/theme';
@@ -38,6 +41,9 @@ export default function ScanShop() {
     const scanned = useDbQuery((d) => listShopping(d).filter((i) => i.addedAt >= since));
     // The last one scanned, also when it was new and saved on its own form.
     const last = scanned[0]?.name ?? null;
+    const findings = useDbQuery((d) => (scanned[0] ? checkFoods(d, [scanned[0].id]) : []));
+    // While a warning is on screen the camera must not read the next pack behind it.
+    const asking = useRef(false);
 
     const take = (raw: string): boolean => {
         const code = normalizeBarcode(raw);
@@ -48,12 +54,25 @@ export default function ScanShop() {
             router.push({ pathname: '/alimento-nuevo', params: { barcode: code, for: 'shopping' } });
             return true;
         }
-        addToShopping(db, known.id);
+        asking.current = true;
+        const done = () => {
+            asking.current = false;
+            busyUntil.current = Date.now() + PAUSE_MS;
+        };
+        confirmAllergens(
+            checkFoods(db, [known.id]),
+            known.name,
+            () => {
+                done();
+                addToShopping(db, known.id);
+            },
+            done,
+        );
         return true;
     };
 
     const onScanned = (result: BarcodeScanningResult) => {
-        if (!focused || Date.now() < busyUntil.current) return;
+        if (!focused || asking.current || Date.now() < busyUntil.current) return;
         take(result.data);
     };
 
@@ -94,6 +113,7 @@ export default function ScanShop() {
                     {t('shopScan.hint')}
                 </AppText>
             )}
+            <AllergenNotice findings={findings} foodId={scanned[0]?.id} />
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
                 <Field
                     label={t('scan.typeCode')}

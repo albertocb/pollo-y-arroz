@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLastBackup } from '../../backup/backup';
+import { allergenNames } from '../../components/allergenLabels';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -21,6 +22,7 @@ import { trendWeights } from '../../domain/energy/trend';
 import { PHASE_RATES, type Phase } from '../../domain/targets/phases';
 import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
+import { getUserAllergies } from '../../repositories/allergens';
 import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
 import { canShare, setSharing, useSharing } from '../../sharing/earnBurn';
 import { THEME_MODES, useAppearance } from '../../store/appearance';
@@ -222,6 +224,8 @@ export default function ProfileScreen() {
 
             <Button label={justSaved ? t('profile.saved') : t('profile.save')} onPress={save} />
 
+            <Allergies />
+
             <TrainingSettings />
 
             <AppText variant="heading">{t('supplements.title')}</AppText>
@@ -257,6 +261,20 @@ export default function ProfileScreen() {
                 {t('profile.sources')}
             </AppText>
         </Screen>
+    );
+}
+
+/** What the user said they are allergic to, and the button to change it. */
+function Allergies() {
+    const { declared, allergens } = useDbQuery(getUserAllergies);
+    return (
+        <>
+            <AppText variant="heading">{t('allergies.title')}</AppText>
+            <View style={{ gap: spacing.xs }}>
+                <AppText>{!declared ? t('allergies.undeclared') : allergens.length ? allergenNames(allergens.map((a) => a.allergen)) : t('allergies.noneDeclared')}</AppText>
+                <Button label={t(declared ? 'allergies.change' : 'allergies.declare')} kind="quiet" onPress={() => router.push('/alergias')} />
+            </View>
+        </>
     );
 }
 

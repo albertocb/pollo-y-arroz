@@ -39,7 +39,9 @@ async function usedPhone() {
     INSERT INTO day_marks (date, set_on, training) VALUES ('2026-12-21', '2026-12-20', 1);
     INSERT INTO intake_items (id, name, kind, creatine_g) VALUES (3, 'Creatina', 'creatine', 5);
     INSERT INTO intakes (date, item_id, name, creatine_g, log_entry_id) VALUES ('2026-12-21', 3, 'Creatina', 5, 40);
-    INSERT INTO shopping_items (food_id, added_at) VALUES (900, '2026-12-21T10:00:00Z');`);
+    INSERT INTO shopping_items (food_id, added_at) VALUES (900, '2026-12-21T10:00:00Z');
+    INSERT INTO user_allergens (allergen, traces) VALUES ('milk', 0);
+    INSERT INTO food_allergens (food_id, allergen, presence, source, checked_on) VALUES (900, 'milk', 'may_contain', 'label', '2026-12-24');`);
   return phone;
 }
 

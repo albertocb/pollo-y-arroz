@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, View } from 'react-native';
+import { AllergenNotice } from '../../components/AllergenNotice';
 import { AppText } from '../../components/AppText';
 import { leftLabel } from '../../components/batchLabels';
 import { Button } from '../../components/Button';
@@ -14,6 +15,7 @@ import { formatNumber } from '../../domain/common/numbers';
 import { per100gCooked, portionByFraction } from '../../domain/nutrition/batch';
 import { t } from '../../i18n';
 import { changesFromRecipe, scaleAmounts, type Change } from '../../domain/nutrition/recipe';
+import { checkFoods } from '../../repositories/allergens';
 import { finishBatch, getBatch } from '../../repositories/batches';
 import { getRecipe, recipeFromBatch } from '../../repositories/recipes';
 import { radius, spacing, useTheme } from '../../theme/theme';
@@ -29,6 +31,7 @@ export default function BatchDetail() {
     const { colors } = useTheme();
     const batch = useDbQuery((d) => getBatch(d, Number(id)));
     const recipe = useDbQuery((d) => (batch?.recipe ? getRecipe(d, batch.recipe.id) : undefined));
+    const findings = useDbQuery((d) => (batch ? checkFoods(d, batch.ingredients.map((i) => i.foodId)) : []));
     if (!batch) return <Screen pushed><Header title={t('batches.title')} /></Screen>;
 
     const [y, m, d] = batch.cookedOn.split('-');
@@ -54,6 +57,7 @@ export default function BatchDetail() {
             <AppText secondary>
                 {t('batch.cookedOn', { date: `${d}/${m}/${y}` })} · {leftLabel(batch)}
             </AppText>
+            <AllergenNotice findings={findings} />
             {batch.portions ? <NutrientsCard title={t('batch.perPortion')} n={portionByFraction(batch, batch.portions)} /> : null}
             <NutrientsCard title={t('batch.per100')} n={per100gCooked(batch, batch.cookedGrams)} />
             <Card style={{ paddingVertical: 4 }}>

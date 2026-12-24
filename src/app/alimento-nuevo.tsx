@@ -1,17 +1,22 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
+import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { Chips } from '../components/Chips';
+import { confirmAllergens } from '../components/confirmAllergens';
 import { Field } from '../components/Field';
 import { Header } from '../components/Header';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
+import { useDbQuery } from '../db/useDbQuery';
+import { check } from '../domain/allergens/allergens';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { pickFood } from '../domain/nutrition/pickedFood';
 import { deviceLanguage, t } from '../i18n';
+import { getUserAllergies, offFacts, saveOffAllergens } from '../repositories/allergens';
 import { createFood, getFood } from '../repositories/foods';
 import { addToShopping } from '../repositories/shopping';
 import { COFID_ATTRIBUTION, suggestFoods, type Suggestion } from '../sources/cofid';
@@ -100,6 +105,9 @@ export default function NewFood() {
     };
 
     const current = fromOff ? lookup.product : null;
+    // Not saved yet, so checked from Open Food Facts' answer; the label can be gone through once it is.
+    const mine = useDbQuery(getUserAllergies).allergens;
+    const findings = lookup === 'loading' ? [] : check([{ id: 0, name, generic: null, facts: current ? offFacts(current.allergens) : [] }], mine);
     const canAdd = barcode != null && lookup !== 'loading' && lookup != null && lookup.kind !== 'offline' && !offComplete && canContribute(barcode, current);
 
     const addToOff = () => {
@@ -132,23 +140,29 @@ export default function NewFood() {
         if (packGrams.trim() && !(pack != null && pack > 0)) return setError(t('food.errorPack'));
         // Values the user corrected are theirs, not Open Food Facts' or CoFID's.
         const source = valuesFrom === 'off' ? OFF_SOURCE : valuesFrom ? SOURCE_NAMES[valuesFrom] : undefined;
-        const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source, packGrams: pack });
-        if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id, ...(params.date ? { date: params.date, meal: params.meal } : {}) } });
-        // The pack weight is saved with the food: a quick batch starts from it, now and next time.
-        if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id } });
-        if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: id } });
-        // Scanning the whole shop: onto the list and back to the camera for the next pack.
-        if (target === 'shopping') {
-            addToShopping(db, id);
-            return router.back();
-        }
-        if (target === 'supplement') {
-            useSupplementFood.getState().pick(id);
-            return router.back();
-        }
-        const food = getFood(db, id)!;
-        addToDraft(target, pickFood(food));
-        router.back();
+        const store = () => {
+            const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source, packGrams: pack });
+            if (current) saveOffAllergens(db, id, current.allergens);
+            if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id, ...(params.date ? { date: params.date, meal: params.meal } : {}) } });
+            // The pack weight is saved with the food: a quick batch starts from it, now and next time.
+            if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id } });
+            if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: id } });
+            // Scanning the whole shop: onto the list and back to the camera for the next pack.
+            if (target === 'shopping') {
+                addToShopping(db, id);
+                return router.back();
+            }
+            if (target === 'supplement') {
+                useSupplementFood.getState().pick(id);
+                return router.back();
+            }
+            const food = getFood(db, id)!;
+            addToDraft(target, pickFood(food));
+            router.back();
+        };
+        // The other destinations are screens that ask before anything is added.
+        if (target === 'batch' || target === 'recipe' || target === 'shopping') confirmAllergens(findings, name.trim(), store);
+        else store();
     };
 
     let notice: string | null = null;
@@ -195,6 +209,7 @@ export default function NewFood() {
                     </View>
                 </>
             ) : null}
+            {barcode ? <AllergenNotice findings={findings} /> : null}
             {suggestions.length ? (
                 <Card style={{ gap: spacing.s }}>
                     <View>

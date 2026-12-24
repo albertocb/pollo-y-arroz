@@ -64,6 +64,33 @@ calcula con tus propios datos: lo que comes y cómo cambia tu peso.
 - **Avisos opcionales** si se te pasa una comida.
 - **Aviso de versión nueva**, con sus novedades y el enlace de descarga.
 
+### Alergias e intolerancias
+
+- Al empezar, marcas las tuyas o «Ninguna». Se cambian en Perfil.
+- La app **avisa** al escanear, comprar, cocinar, apuntar una comida o tomar un
+  suplemento si algo contiene o puede contener un alérgeno tuyo.
+- Si falta el dato dice **«sin confirmar»**, nunca que no lo lleva. Solo cuando
+  revisas la etiqueta dice que no lo declara.
+
+Cubre los **14 alérgenos de declaración obligatoria**: cereales con gluten,
+crustáceos, huevo, pescado, cacahuete, soja, leche, frutos de cáscara, apio,
+mostaza, sésamo, sulfitos, altramuz y moluscos. Son los que exigen:
+
+- **España** y el resto de la **Unión Europea**
+  (Reglamento 1169/2011, anexo II; lo explica [AESAN](https://aesan.gob.es/seguridad-alimentaria/informacion-alimentaria/etiquetado-sustancias)).
+- El **Reino Unido**
+  ([guía oficial](https://www.gov.uk/government/publications/food-allergy-and-intolerance-advice-for-consumers/food-allergy-and-intolerance-advice-for-consumers)).
+- **Noruega** ([Mattilsynet](https://mattilsynet.no/mat-og-drikke/merking-av-mat/slik-skal-allergenene-merkes))
+  y **Suiza** ([anexo 6 de su ordenanza](https://justement.ch/de/doc/act/ch/817_022_16/annex_6)).
+
+Otros países tienen listas distintas
+([comparación de la Universidad de Nebraska](https://farrp.unl.edu/IRChart)). La
+app no cubre otras alergias, como al kiwi o al melocotón.
+
+> [!WARNING]
+> Es una ayuda, no un producto sanitario. Los datos pueden faltar o estar mal:
+> **lee siempre la etiqueta**.
+
 ### Copia de seguridad
 
 - Un archivo con todos tus datos y las fotos de tus recetas, para guardarlo
@@ -88,8 +115,8 @@ datos se conservan. La app te avisa cuando sale una.
 
 ## Privacidad
 
-Sin cuenta, sin anuncios y sin analíticas. Tu registro, tu peso y tus fotos se
-guardan en el móvil. La app solo se conecta para dos cosas:
+Sin cuenta, sin anuncios y sin analíticas. Tu registro, tu peso, tus
+alergias y tus fotos se guardan en el móvil. La app solo se conecta para dos cosas:
 
 - **Open Food Facts**, al buscar un producto: envía su código de barras. Si
   decides añadir uno que falta, envía también lo que ves en pantalla antes de
@@ -160,7 +187,7 @@ hacen entrenamiento de fuerza (también llamado entrenamiento resistido). Si
 tienes una enfermedad, estás embarazada o has tenido un trastorno de la
 conducta alimentaria, consulta antes con un profesional.
 
-La app todavía no gestiona alérgenos: comprueba siempre la etiqueta.
+Los avisos de alérgenos son una ayuda y no sustituyen a la etiqueta: compruébala siempre.
 
 ## Desarrollo
 

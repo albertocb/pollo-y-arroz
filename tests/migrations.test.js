@@ -94,3 +94,16 @@ test('updating from v0.5 adds an empty shop list and keeps the foods and batches
   client.raw.exec(`DELETE FROM batches; DELETE FROM foods;`);
   assert.equal(client.raw.prepare('SELECT count(*) AS n FROM shopping_items').get().n, 0);
 });
+
+test('updating from v0.8.1 leaves allergies unsaid and the profile and foods as they were', async () => {
+  const client = openDatabaseSync();
+  client.execSync('PRAGMA foreign_keys = ON;');
+  const db = drizzle(client);
+  await migrate(db, 11);
+  client.raw.exec(`INSERT INTO profile (id, sex, height_cm) VALUES (1, 'male', 180);
+    INSERT INTO foods (name, state, kcal, protein, carbs, fat, source) VALUES ('Pollo', 'raw', 106, 24, 0, 1.1, 'user');`);
+  await migrate(db);
+  assert.deepEqual({ ...client.raw.prepare('SELECT height_cm, allergies_declared_on FROM profile').get() }, { height_cm: 180, allergies_declared_on: null });
+  assert.equal(client.raw.prepare('SELECT count(*) AS n FROM foods').get().n, 1);
+  assert.equal(client.raw.prepare('SELECT count(*) AS n FROM food_allergens').get().n, 0);
+});

@@ -2,9 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Chips } from '../components/Chips';
+import { confirmAllergens } from '../components/confirmAllergens';
 import { Field } from '../components/Field';
 import { foodDetail } from '../components/FoodList';
 import { Header } from '../components/Header';
@@ -16,6 +18,7 @@ import { localDate } from '../domain/common/dates';
 import { parseDecimal } from '../domain/common/numbers';
 import { batchTotal, portionByFraction, type BatchIngredient } from '../domain/nutrition/batch';
 import { t } from '../i18n';
+import { checkFoods } from '../repositories/allergens';
 import { getFood, getGenericFood, setFoodPackGrams } from '../repositories/foods';
 import { createQuickBatch } from '../repositories/recipes';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
@@ -42,6 +45,7 @@ export default function QuickBatch() {
     const [portions, setPortions] = useState(2);
     const [saveAsRecipe, setSaveAsRecipe] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const findings = useDbQuery((d) => (food ? checkFoods(d, withOil && oil ? [food.id, oil.id] : [food.id]) : []));
 
     if (!food) return <Screen pushed><Header title={t('quick.title')} /></Screen>;
 
@@ -59,6 +63,9 @@ export default function QuickBatch() {
     const save = () => {
         if (!batchName.trim() || !raw || !(raw > 0) || !cooked || !(cooked > 0)) return setError(t('quick.errorRequired'));
         if (withOil && oil && oilGrams.trim() && oilG == null) return setError(t('quick.errorOil'));
+        confirmAllergens(findings, batchName, () => store(raw, cooked));
+    };
+    const store = (raw: number, cooked: number) => {
         const { batchId } = createQuickBatch(db, {
             name: batchName,
             foodId: food.id,
@@ -85,6 +92,7 @@ export default function QuickBatch() {
         <Screen pushed footer={<Button label={t('quick.save')} onPress={save} />}>
             <Header title={t('quick.title')} />
             <AppText secondary>{foodDetail(food)}</AppText>
+            <AllergenNotice findings={findings} />
             <View style={{ flexDirection: 'row' }}>
                 <Field label={t('batchNew.name')} placeholder={t('quick.namePlaceholder')} value={batchName} onChangeText={setName} />
             </View>

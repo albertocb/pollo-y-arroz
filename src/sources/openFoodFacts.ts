@@ -8,6 +8,7 @@
  * it. Adding what is missing is in offContribute.ts.
  */
 
+import type { Allergen } from '../domain/allergens/allergens';
 import { isRestrictedCode } from '../domain/nutrition/barcode';
 
 export const OFF_SOURCE = 'Open Food Facts';
@@ -25,7 +26,7 @@ export const OFF_SERVER: { url: string; headers: Record<string, string> } = OFF_
     : { url: 'https://world.openfoodfacts.org', headers: {} };
 
 // `quantity` must be asked for too: without it OFF leaves out `product_quantity`.
-const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit';
+const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit,allergens_tags,traces_tags';
 
 /**
  * Where Alberto shops (2026-12-21): the United Kingdom. Chain-internal codes
@@ -59,7 +60,33 @@ export type OffProduct = {
     countries: string[];
     /** Net weight of the pack in grams, when OFF has it in g or kg (a drink in ml is left out). */
     packGrams: number | null;
+    /** Only what OFF says it has or may have. What is not here is unknown, not absent: volunteers fill it in. */
+    allergens: { contains: Allergen[]; mayContain: Allergen[] };
 };
+
+/** OFF's tags of the 14 (its taxonomy also has others, such as kiwi, and "none", which is not believed). */
+const ALLERGEN_TAGS: Record<string, Allergen> = {
+    'en:gluten': 'gluten',
+    'en:crustaceans': 'crustaceans',
+    'en:eggs': 'eggs',
+    'en:fish': 'fish',
+    'en:red-caviar': 'fish',
+    'en:peanuts': 'peanuts',
+    'en:soybeans': 'soybeans',
+    'en:milk': 'milk',
+    'en:nuts': 'nuts',
+    'en:celery': 'celery',
+    'en:mustard': 'mustard',
+    'en:sesame-seeds': 'sesame',
+    'en:sulphur-dioxide-and-sulphites': 'sulphites',
+    'en:lupin': 'lupin',
+    'en:molluscs': 'molluscs',
+};
+
+function allergenTags(value: unknown): Allergen[] {
+    if (!Array.isArray(value)) return [];
+    return [...new Set(value.flatMap((tag) => (typeof tag === 'string' && Object.hasOwn(ALLERGEN_TAGS, tag) ? [ALLERGEN_TAGS[tag]] : [])))];
+}
 
 const KJ_PER_KCAL = 4.184;
 
@@ -111,6 +138,7 @@ export function parseProduct(code: string, body: unknown): OffProduct | null {
         fiber: number(n['fiber_100g']),
         countries,
         packGrams: packGrams(product.product_quantity, product.product_quantity_unit),
+        allergens: { contains: allergenTags(product.allergens_tags), mayContain: allergenTags(product.traces_tags) },
     };
 }
 

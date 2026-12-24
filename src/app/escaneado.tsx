@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
+import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { Chips } from '../components/Chips';
+import { confirmAllergens } from '../components/confirmAllergens';
 import { foodDetail } from '../components/FoodList';
 import { Header } from '../components/Header';
 import { Divider, ListRow } from '../components/ListRow';
@@ -13,6 +15,7 @@ import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
 import { pickFood } from '../domain/nutrition/pickedFood';
 import { t } from '../i18n';
+import { checkFoods } from '../repositories/allergens';
 import { getFood } from '../repositories/foods';
 import { getRecipe, recipesWithFood } from '../repositories/recipes';
 import { addToDraft, useBatchDraft } from '../store/batchDraft';
@@ -29,6 +32,7 @@ export default function Scanned() {
     const params = useLocalSearchParams<{ foodId: string; packGrams?: string }>();
     const foodId = Number(params.foodId);
     const food = useDbQuery((d) => getFood(d, foodId));
+    const findings = useDbQuery((d) => (food ? checkFoods(d, [food.id]) : []));
     const recipes = useDbQuery((d) => recipesWithFood(d, foodId).slice(0, 3));
     const draft = useBatchDraft();
     const [destination, setDestination] = useState<ScanDestination>(() => useScanPrefs.getState().destination);
@@ -45,19 +49,21 @@ export default function Scanned() {
         ]);
     };
 
-    const addToCurrent = () => {
-        addToDraft('batch', pickFood(food));
-        router.replace('/lote-nuevo');
-    };
+    const addToCurrent = () =>
+        confirmAllergens(findings, food.name, () => {
+            addToDraft('batch', pickFood(food));
+            router.replace('/lote-nuevo');
+        });
+    const asked = (go: () => void) => confirmAllergens(findings, food.name, () => replacingDraft(go));
     const anotherBatchOf = (recipeId: number) =>
-        replacingDraft(() => {
+        asked(() => {
             const recipe = getRecipe(db, recipeId);
             if (!recipe) return;
             useBatchDraft.getState().startFromRecipe({ id: recipe.id, name: recipe.name, portions: recipe.lastBatch?.portions ?? null, ingredients: recipe.ingredients });
             router.replace('/lote-nuevo');
         });
     const newBatch = () =>
-        replacingDraft(() => {
+        asked(() => {
             useBatchDraft.getState().reset();
             addToDraft('batch', pickFood(food));
             router.replace('/lote-nuevo');
@@ -79,6 +85,7 @@ export default function Scanned() {
         <Screen pushed footer={footer}>
             <Header title={food.name} />
             <AppText secondary>{foodDetail(food)}</AppText>
+            <AllergenNotice findings={findings} foodId={food.id} />
 
             <View style={{ gap: spacing.xs }}>
                 <AppText variant="label" secondary>

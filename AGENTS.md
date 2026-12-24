@@ -26,7 +26,12 @@ volumen, mantenimiento y definición. Sin esteroides ni GLP-1. Detalle en
 5. Lotes: suma de ingredientes en crudo + peso total cocinado; las raciones
    se calculan por proporción de peso.
 6. Mostrar rangos y redondeos honestos (kcal a 10), no falsa precisión.
-7. Alérgenos: los 14 de la UE (Reglamento 1169/2011).
+7. Alérgenos: los 14 de la UE (Reglamento 1169/2011), con reglas fijas en
+   `src/domain/allergens/`, nunca a criterio de una IA. Sin dato es «sin
+   confirmar», nunca «no lleva»; solo la etiqueta leída por el usuario permite
+   decir «no lo declara»; Open Food Facts solo añade avisos. La app avisa y pide
+   confirmación, no bloquea, y nunca dice «seguro» ni «apto». Un alimento
+   genérico nuevo va también en `generic.ts`.
 8. Seguridad: respetar suelos de ingesta y avisos de `EVIDENCIA §7`. No es
    consejo médico.
 9. Datos de salud **locales**; nada sale del móvil sin acción explícita del
@@ -123,6 +128,8 @@ src/app/                Pantallas y rutas (Expo Router)
   confirmar-comida.tsx  Repasar y confirmar una comida del patrón (nunca se apunta sola)
   tomas.tsx             Tomas del día (agua, cafeína, suplementos); toma.tsx apunta o corrige una
   suplementos.tsx       Productos con botón en Hoy y objetivos; suplemento.tsx configura uno
+  alergias.tsx          Qué alergias tiene el usuario (primer paso al estrenar la app, y desde Perfil)
+  etiqueta.tsx          Revisar los 14 alérgenos en la etiqueta de un alimento
   copia.tsx             Copia de seguridad: enviar, guardar, restaurar y deshacer la restauración
   receta/[id].tsx       Receta; receta-editar.tsx la crea o edita
   (tabs)/progreso.tsx   Peso en tendencia, gasto, ritmo real vs objetivo
@@ -133,7 +140,7 @@ src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   nutrition/            Lotes, raciones, crudo/cocinado
   intake/               Agua, cafeína y suplementos: referencias y sumas
   patterns/             Patrones de comidas, estado semanal, plan de avisos
-  allergens/            Los 14 alérgenos UE
+  allergens/            Los 14 alérgenos UE: reglas y lo que lleva cada genérico
 src/db/                 Esquema Drizzle y cliente
 src/repositories/       Acceso a datos
 src/sources/            Open Food Facts, alimentos genéricos (CoFID, USDA), versiones nuevas (GitHub Releases)

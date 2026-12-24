@@ -5,7 +5,7 @@ import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 import { AppText } from './AppText';
 
 /** A tappable row inside a card: title, optional detail and a value or chevron on the right. */
-export function ListRow({ title, detail, right, onPress, onLongPress, accessibilityHint }: { title: string; detail?: string; right?: ReactNode; onPress?: () => void; onLongPress?: () => void; accessibilityHint?: string }) {
+export function ListRow({ title, detail, warning, right, onPress, onLongPress, accessibilityHint }: { title: string; detail?: string; /** An alert about it, such as an allergen the user has. */ warning?: string | null; right?: ReactNode; onPress?: () => void; onLongPress?: () => void; accessibilityHint?: string }) {
     const { colors } = useTheme();
     return (
         <Pressable
@@ -23,6 +23,11 @@ export function ListRow({ title, detail, right, onPress, onLongPress, accessibil
                 {detail ? (
                     <AppText variant="caption" secondary numberOfLines={2}>
                         {detail}
+                    </AppText>
+                ) : null}
+                {warning ? (
+                    <AppText variant="caption" style={{ color: colors.overText }}>
+                        {warning}
                     </AppText>
                 ) : null}
             </View>
