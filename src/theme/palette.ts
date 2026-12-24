@@ -57,5 +57,6 @@ export const palette = {
     darkOliveSoft: '#3A3F27',
     darkAccentSoft: '#4A2F25',
     darkSageSoft: '#2F3A2C',
+    darkNeutralFill: '#4A3E33', // apart from the dark surfaces, under light ink
     darkScrim: 'rgba(10, 7, 5, 0.65)',
 } as const;

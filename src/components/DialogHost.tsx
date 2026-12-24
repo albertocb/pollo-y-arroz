@@ -42,7 +42,7 @@ export function DialogHost() {
                     </ScrollView>
                     <View style={{ gap: spacing.s }}>
                         {ordered.map((b) => (
-                            <Button key={b.text} label={b.text} kind={KIND[b.style ?? 'default']} onPress={() => closeDialog(id, b.onPress)} />
+                            <Button key={b.text} filled label={b.text} kind={KIND[b.style ?? 'default']} onPress={() => closeDialog(id, b.onPress)} />
                         ))}
                     </View>
                 </View>
