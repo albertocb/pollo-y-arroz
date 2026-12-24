@@ -4,7 +4,9 @@ import { Alert } from 'react-native';
 import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
 import { t } from '../i18n';
+import { checkFoods } from '../repositories/allergens';
 import { deleteIntake, drinkWater, intakeDay, takeItem, type IntakeItem } from '../repositories/intakes';
+import { confirmAllergens } from './confirmAllergens';
 import { IntakeCard } from './IntakeCard';
 
 const UNDO_MS = 6000;
@@ -21,7 +23,8 @@ export function IntakeToday({ today }: { today: string }) {
         setLast({ id, name });
         timer.current = setTimeout(() => setLast(null), UNDO_MS);
     };
-    const take = (item: IntakeItem) => logged(takeItem(db, item.id, { date: today }), item.name);
+    const take = (item: IntakeItem) =>
+        confirmAllergens(item.foodId != null ? checkFoods(db, [item.foodId]) : [], item.name, () => logged(takeItem(db, item.id, { date: today }), item.name));
 
     return (
         <IntakeCard

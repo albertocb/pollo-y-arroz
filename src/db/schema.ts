@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { ALLERGENS, FACT_SOURCES, PRESENCES } from '../domain/allergens/allergens';
 
 /** One row (id 1): body data, phase and rate. Nutrients and targets are derived, never stored here. */
 export const profile = sqliteTable('profile', {
@@ -20,6 +21,8 @@ export const profile = sqliteTable('profile', {
     trainingWeekdays: text('training_weekdays'),
     /** The day the training/rest split was turned on; null while it is off. */
     trainingSince: text('training_since'), // YYYY-MM-DD
+    /** The day the user said which allergies they have, or that they have none. Null: never said, which is not "none". */
+    allergiesDeclaredOn: text('allergies_declared_on'), // YYYY-MM-DD
 });
 
 export const weighIns = sqliteTable('weigh_ins', {
@@ -279,3 +282,30 @@ export const shoppingItems = sqliteTable('shopping_items', {
         .references(() => foods.id, { onDelete: 'cascade' }),
     addedAt: text('added_at').notNull(), // ISO date-time of the last scan
 });
+
+/** What the user is allergic to. No rows means "none" only once `profile.allergiesDeclaredOn` is set. */
+export const userAllergens = sqliteTable('user_allergens', {
+    allergen: text('allergen', { enum: ALLERGENS }).primaryKey(),
+    /** Whether "may contain" also gives a warning. */
+    traces: integer('traces', { mode: 'boolean' }).notNull().default(true),
+});
+
+/**
+ * What is known of a food's allergens. A missing row means "unconfirmed",
+ * never "does not have it". What the bundled foods have by nature is in the
+ * code (domain/allergens/generic.ts), so restoring an old copy cannot lose it.
+ */
+export const foodAllergens = sqliteTable(
+    'food_allergens',
+    {
+        foodId: integer('food_id')
+            .notNull()
+            .references(() => foods.id, { onDelete: 'cascade' }),
+        allergen: text('allergen', { enum: ALLERGENS }).notNull(),
+        presence: text('presence', { enum: PRESENCES }).notNull(),
+        /** Only the label, read by the user, can say "not declared". */
+        source: text('source', { enum: FACT_SOURCES }).notNull(),
+        checkedOn: text('checked_on').notNull(), // YYYY-MM-DD
+    },
+    (t) => [primaryKey({ columns: [t.foodId, t.allergen] })],
+);

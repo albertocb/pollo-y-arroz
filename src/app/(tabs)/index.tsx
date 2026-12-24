@@ -18,6 +18,7 @@ import { addDays } from '../../domain/common/dates';
 import { formatNumber } from '../../domain/common/numbers';
 import { MEALS } from '../../domain/nutrition/meals';
 import { dayKind } from '../../domain/patterns/patterns';
+import { useAllergySetup } from '../../hooks/useAllergySetup';
 import { useToday } from '../../hooks/useToday';
 import { t } from '../../i18n';
 import { isDayIncomplete } from '../../repositories/incompleteDays';
@@ -33,6 +34,7 @@ const kcal10 = (n: number) => formatNumber(Math.round(n / 10) * 10);
 export default function Today() {
     const { colors } = useTheme();
     const today = useToday();
+    useAllergySetup();
     const current = useDbQuery((d) => currentTargets(d, today));
     const entries = useDbQuery((d) => entriesForDate(d, today));
     const eaten = totalOf(entries);

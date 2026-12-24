@@ -1,9 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
+import { useDbQuery } from '../db/useDbQuery';
 import { t } from '../i18n';
+import { checkFoods } from '../repositories/allergens';
 import type { IngredientDraft } from '../store/batchDraft';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
+import { AllergenNotice } from './AllergenNotice';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Card } from './Card';
@@ -15,6 +18,7 @@ import { Field } from './Field';
  */
 export function IngredientEditor({ draft, target }: { draft: IngredientDraft; target: 'batch' | 'recipe' }) {
     const { colors } = useTheme();
+    const findings = useDbQuery((d) => (draft.ingredients.length ? checkFoods(d, draft.ingredients.map((i) => i.foodId)) : []));
 
     return (
         <Card style={{ gap: spacing.m }}>
@@ -44,6 +48,7 @@ export function IngredientEditor({ draft, target }: { draft: IngredientDraft; ta
                     ) : null}
                 </View>
             ))}
+            <AllergenNotice findings={findings} />
             <View style={{ flexDirection: 'row', gap: spacing.s }}>
                 <Button label={t('batchNew.searchIngredient')} kind="quiet" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/ingrediente', params: { for: target } })} />
                 <Pressable

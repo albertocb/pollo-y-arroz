@@ -1,19 +1,23 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
+import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
+import { confirmAllergens } from '../components/confirmAllergens';
 import { dayName } from '../components/dayName';
 import { Field } from '../components/Field';
 import { Header } from '../components/Header';
 import { amountsLabel } from '../components/intakeLabels';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
+import { useDbQuery } from '../db/useDbQuery';
 import { isValidDate, localDate, localTime } from '../domain/common/dates';
 import { parseDecimal } from '../domain/common/numbers';
 import { NO_AMOUNTS, scaleAmounts } from '../domain/intake/intake';
 import { parseTime } from '../domain/patterns/patterns';
 import { t } from '../i18n';
+import { checkFoods } from '../repositories/allergens';
 import { deleteIntake, drinkWater, getIntake, getIntakeItem, takeItem, updateIntake } from '../repositories/intakes';
 import { spacing } from '../theme/theme';
 
@@ -39,7 +43,14 @@ export default function IntakeScreen() {
     const valid = value != null && value > 0 && !timeError;
     const perUnit = saved ? scaleAmounts(saved, 1 / before!) : item ? item : { ...NO_AMOUNTS, waterMl: 1 };
 
+    // Plain water has nothing to check.
+    const findings = useDbQuery((d) => (item ? checkFoods(d, item.foodId != null ? [item.foodId] : []) : []));
+
     const save = () => {
+        if (!valid) return;
+        confirmAllergens(findings, name, store);
+    };
+    const store = () => {
         if (!valid) return;
         if (saved) updateIntake(db, saved.id, { time: parsedTime, times: value / before! });
         else if (item) takeItem(db, item.id, { date, time: parsedTime }, value);
@@ -72,6 +83,7 @@ export default function IntakeScreen() {
                     {t('intakeEdit.foodHint')}
                 </AppText>
             ) : null}
+            <AllergenNotice findings={findings} foodId={item?.foodId} />
             {saved ? <Button label={t('common.delete')} kind="danger" onPress={() => remove(saved.id)} /> : null}
         </Screen>
     );

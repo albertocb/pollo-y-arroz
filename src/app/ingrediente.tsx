@@ -3,8 +3,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { alertLabel } from '../components/allergenLabels';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
+import { confirmAllergens } from '../components/confirmAllergens';
 import { Field } from '../components/Field';
 import { foodDetail } from '../components/FoodList';
 import { Header } from '../components/Header';
@@ -12,6 +14,7 @@ import { Divider, ListRow } from '../components/ListRow';
 import { useDbQuery } from '../db/useDbQuery';
 import { pickFood } from '../domain/nutrition/pickedFood';
 import { t } from '../i18n';
+import { checkEach } from '../repositories/allergens';
 import { searchFoods } from '../repositories/foods';
 import { listShopping } from '../repositories/shopping';
 import { addToDraft, useBatchDraft, useRecipeDraft, type FoodTarget } from '../store/batchDraft';
@@ -33,6 +36,7 @@ export default function PickIngredient() {
     // Before typing: the foods of the shop not cooked yet, minus those already in this batch or recipe.
     const inDraft = (target === 'recipe' ? useRecipeDraft : useBatchDraft).getState().ingredients.map((i) => i.foodId);
     const shop = useDbQuery((d) => (searching ? [] : listShopping(d).filter((f) => target === 'quick' || !inDraft.includes(f.id))));
+    const allergens = useDbQuery((d) => checkEach(d, (searching ? results : shop).map((f) => f.id)));
 
     return (
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -61,11 +65,14 @@ export default function PickIngredient() {
                         <ListRow
                             title={f.name}
                             detail={foodDetail(f)}
+                            warning={alertLabel(allergens.get(f.id))}
                             onPress={() => {
                                 // A quick batch is of this one food: on to its own screen.
                                 if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: f.id } });
-                                addToDraft(target, pickFood(f));
-                                router.back();
+                                confirmAllergens(allergens.get(f.id) ?? [], f.name, () => {
+                                    addToDraft(target, pickFood(f));
+                                    router.back();
+                                });
                             }}
                         />
                     )}

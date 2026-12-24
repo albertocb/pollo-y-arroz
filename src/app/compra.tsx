@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Alert, Pressable, View } from 'react-native';
+import { alertLabel } from '../components/allergenLabels';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -11,6 +12,7 @@ import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
 import { t } from '../i18n';
+import { checkEach } from '../repositories/allergens';
 import { clearShopping, listShopping, removeFromShopping } from '../repositories/shopping';
 import { radius, TOUCH_TARGET, useTheme } from '../theme/theme';
 
@@ -22,6 +24,7 @@ import { radius, TOUCH_TARGET, useTheme } from '../theme/theme';
 export default function Shop() {
     const { colors } = useTheme();
     const items = useDbQuery(listShopping);
+    const allergens = useDbQuery((d) => checkEach(d, items.map((f) => f.id)));
     const confirmClear = () =>
         Alert.alert(t('shop.clearTitle'), t('shop.clearBody'), [
             { text: t('common.cancel'), style: 'cancel' },
@@ -46,6 +49,9 @@ export default function Shop() {
                             <ListRow
                                 title={f.name}
                                 detail={foodDetail(f)}
+                                warning={alertLabel(allergens.get(f.id))}
+                                onPress={allergens.size ? () => router.push({ pathname: '/etiqueta', params: { foodId: f.id } }) : undefined}
+                                accessibilityHint={allergens.size ? t('allergens.review') : undefined}
                                 right={
                                     <Pressable
                                         accessibilityRole="button"

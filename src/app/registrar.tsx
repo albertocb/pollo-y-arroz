@@ -1,9 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Chips } from '../components/Chips';
+import { confirmAllergens } from '../components/confirmAllergens';
 import { dayName } from '../components/dayName';
 import { Field } from '../components/Field';
 import { foodDetail } from '../components/FoodList';
@@ -17,6 +19,7 @@ import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { portionByWeight, scale, type Nutrients } from '../domain/nutrition/batch';
 import { mealForHour, MEALS, type Meal } from '../domain/nutrition/meals';
 import { t } from '../i18n';
+import { batchFoodIds, checkFoods } from '../repositories/allergens';
 import { getBatch } from '../repositories/batches';
 import { getFood, setFoodFiber } from '../repositories/foods';
 import { logBatchPortion, logFood } from '../repositories/log';
@@ -29,6 +32,7 @@ export default function LogScreen() {
     const past = params.date && isValidDate(params.date) && params.date < localDate() ? params.date : null;
     const food = useDbQuery((d) => (params.foodId ? getFood(d, Number(params.foodId)) : undefined));
     const batch = useDbQuery((d) => (params.batchId ? getBatch(d, Number(params.batchId)) : undefined));
+    const findings = useDbQuery((d) => (food ? checkFoods(d, [food.id]) : batch ? checkFoods(d, batchFoodIds(d, batch.id)) : []));
     const [meal, setMeal] = useState<Meal>(() => (MEALS.includes(params.meal as Meal) ? (params.meal as Meal) : mealForHour(new Date().getHours())));
     const [mode, setMode] = useState<'weight' | 'portions'>(batch?.portions ? 'portions' : 'weight');
     const [grams, setGrams] = useState('');
@@ -48,10 +52,13 @@ export default function LogScreen() {
 
     const save = () => {
         if (!gramsEaten || !(gramsEaten > 0) || fiberInvalid) return;
+        confirmAllergens(findings, food?.name ?? batch!.name, () => store(gramsEaten));
+    };
+    const store = (eaten: number) => {
         const date = past ?? localDate();
         if (food && fiberTyped != null) setFoodFiber(db, food.id, fiberTyped);
-        if (food) logFood(db, { date, meal, foodId: food.id, grams: gramsEaten });
-        else logBatchPortion(db, { date, meal, batchId: batch!.id, grams: gramsEaten });
+        if (food) logFood(db, { date, meal, foodId: food.id, grams: eaten });
+        else logBatchPortion(db, { date, meal, batchId: batch!.id, grams: eaten });
         // Back to the meal being reviewed, which is under the list and this screen.
         if (past) router.dismiss(2);
         else router.dismissTo('/');
@@ -68,6 +75,7 @@ export default function LogScreen() {
             {past ? <AppText variant="label">{t('log.onDay', { date: dayName(past) })}</AppText> : null}
             {food ? <AppText secondary>{foodDetail(food)}</AppText> : null}
             {batch ? <AppText secondary>{t('log.leftInBatch', { grams: formatNumber(batch.leftGrams) })}</AppText> : null}
+            <AllergenNotice findings={findings} foodId={food?.id} />
             {hint ? <AppText variant="caption" secondary>{hint}</AppText> : null}
 
             {batch?.portions ? (

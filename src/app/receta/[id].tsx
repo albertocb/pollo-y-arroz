@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, View } from 'react-native';
+import { AllergenNotice } from '../../components/AllergenNotice';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -14,6 +15,7 @@ import { formatNumber } from '../../domain/common/numbers';
 import { portionByFraction } from '../../domain/nutrition/batch';
 import { t } from '../../i18n';
 import { deleteRecipePhoto } from '../../media/recipePhotos';
+import { checkFoods } from '../../repositories/allergens';
 import { deleteRecipe, getRecipe } from '../../repositories/recipes';
 import { useBatchDraft, useRecipeDraft } from '../../store/batchDraft';
 import { radius, spacing, useTheme } from '../../theme/theme';
@@ -24,6 +26,7 @@ export default function RecipeDetail() {
     const { colors } = useTheme();
     const { id } = useLocalSearchParams<{ id: string }>();
     const recipe = useDbQuery((d) => getRecipe(d, Number(id)));
+    const findings = useDbQuery((d) => (recipe ? checkFoods(d, recipe.ingredients.map((i) => i.foodId)) : []));
     if (!recipe) return <Screen pushed><Header title={t('recipes.title')} /></Screen>;
 
     const last = recipe.lastBatch;
@@ -57,6 +60,7 @@ export default function RecipeDetail() {
                 <FreezeBadge freezes={recipe.freezes} />
                 <AppText secondary>{recipe.timesCooked ? t(recipe.timesCooked === 1 ? 'recipe.timesCookedOne' : 'recipe.timesCooked', { n: recipe.timesCooked, date: dmy(last!.cookedOn) }) : t('recipe.neverCooked')}</AppText>
             </View>
+            <AllergenNotice findings={findings} />
             {recipe.notes ? (
                 <Card>
                     <AppText>{recipe.notes}</AppText>

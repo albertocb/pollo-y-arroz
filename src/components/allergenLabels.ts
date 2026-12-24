@@ -1,0 +1,29 @@
+import { alerts, type Allergen, type Finding, type Status } from '../domain/allergens/allergens';
+import { t } from '../i18n';
+
+/** "leche, gluten" with the first letter up: "Leche, gluten". */
+export function allergenNames(allergens: readonly Allergen[]): string {
+    const names = allergens.map((a) => t(`allergen.${a}`).toLowerCase()).join(', ');
+    return names.charAt(0).toUpperCase() + names.slice(1);
+}
+
+const date = (iso: string) => iso.split('-').reverse().join('/');
+
+const names = (f: Finding) => [...new Set(f.foods.map((x) => x.name))].join(', ');
+
+/** One line per finding of that status. In a dish, it says which ingredients are behind it. */
+export function lines(findings: readonly Finding[], status: Status, dish: boolean): string[] {
+    return findings
+        .filter((f) => f.status === status)
+        .map((f) => {
+            const text = t(`allergens.${status}`, { allergen: t(`allergen.${f.allergen}`).toLowerCase(), date: f.checkedOn ? date(f.checkedOn) : '' });
+            const because = status === 'contains' || status === 'may_contain' || status === 'unconfirmed' || status === 'traces_off';
+            return dish && because && f.foods.length ? `${text}: ${names(f)}` : text;
+        });
+}
+
+/** "Contiene leche · Puede contener soja", or null when there is nothing to warn of. */
+export function alertLabel(findings: readonly Finding[] | undefined, dish = false): string | null {
+    const found = alerts(findings ?? []);
+    return found.length ? [...lines(found, 'contains', dish), ...lines(found, 'may_contain', dish)].join(' · ') : null;
+}
