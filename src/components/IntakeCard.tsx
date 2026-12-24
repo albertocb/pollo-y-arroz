@@ -157,7 +157,7 @@ function Pill({ label, done, accessibilityLabel, onPress, onLongPress }: { label
                 gap: spacing.xs,
                 backgroundColor: done ? colors.onTargetSoft : colors.surface,
                 borderWidth: 1.5,
-                borderColor: done ? colors.onTargetFill : colors.line,
+                borderColor: done ? colors.onTargetFill : colors.controlLine,
                 opacity: pressed ? 0.6 : 1,
             })}
         >

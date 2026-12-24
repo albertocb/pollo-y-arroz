@@ -24,7 +24,7 @@ export function Chips<T extends string | number>({ options, value, onChange }: {
                             justifyContent: 'center',
                             backgroundColor: selected ? colors.primaryFill : colors.surface,
                             borderWidth: 1.5,
-                            borderColor: selected ? colors.primary : colors.line,
+                            borderColor: selected ? colors.primary : colors.controlLine,
                         }}
                         hitSlop={4}
                     >

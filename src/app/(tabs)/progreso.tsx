@@ -169,7 +169,7 @@ function MaintenanceCard({ current, today }: { current: NonNullable<ReturnType<t
                     ? t('progress.maintenanceData', { date: dayLabel(adaptive.nextUpdate) })
                     : recent.enough
                       ? t('progress.maintenanceReady', { date: dayLabel(adaptive.nextUpdate) })
-                      : t('progress.maintenanceFormula', { days: MIN_LOGGED_DAYS, weighIns: MIN_WEIGH_INS, logged: recent.loggedDays, weighed: recent.weighIns })}
+                      : t('progress.maintenanceFormula', { days: MIN_LOGGED_DAYS, weighIns: MIN_WEIGH_INS, logged: recent.loggedDays === 1 ? t('count.day') : t('count.days', { n: recent.loggedDays }), weighed: recent.weighIns === 1 ? t('count.weighIn') : t('count.weighIns', { n: recent.weighIns }) })}
             </AppText>
             {pending ? (
                 <AppText variant="caption" secondary>
@@ -215,7 +215,7 @@ function LastDays({ today }: { today: string }) {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 borderWidth: state === 'empty' ? 1.5 : 0,
-                                borderColor: colors.line,
+                                borderColor: colors.controlLine,
                                 backgroundColor: state === 'marked' ? colors.accentSoft : state === 'logged' ? colors.onTargetSoft : 'transparent',
                                 opacity: pressed ? 0.7 : 1,
                             })}

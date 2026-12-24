@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -62,6 +62,21 @@ export default function ConfirmMeal() {
         router.back();
     };
 
+    const skip = () => {
+        const name = title.toLowerCase();
+        Alert.alert(date === localDate() ? t('today.pattern.skipTitle', { meal: name }) : t('confirm.skipTitlePast', { meal: name, date: dayName(date) }), t('today.pattern.skipBody'), [
+            { text: t('common.cancel'), style: 'cancel' },
+            {
+                text: t('confirm.skip'),
+                onPress: () => {
+                    setSkipped(db, date, meal, true);
+                    router.back();
+                },
+            },
+        ]);
+    };
+    const addOther = () => (date < localDate() ? router.push({ pathname: '/apuntar', params: { date, meal } }) : router.navigate('/anadir'));
+
     return (
         <Screen pushed footer={<Button label={chosen.length > 1 ? t('confirm.saveN', { n: chosen.length }) : t('confirm.save')} disabled={!valid} onPress={save} />}>
             <Header title={t('confirm.title', { meal: title, date: dayName(date) })} />
@@ -112,15 +127,8 @@ export default function ConfirmMeal() {
                     </Card>
                 </>
             )}
-            <Button
-                label={t('confirm.skip')}
-                kind="quiet"
-                onPress={() => {
-                    setSkipped(db, date, meal, true);
-                    router.back();
-                }}
-            />
-            {date === localDate() ? <Button label={t('confirm.addOther')} kind="quiet" onPress={() => router.navigate('/anadir')} /> : null}
+            <Button label={t('confirm.skip')} kind="quiet" onPress={skip} />
+            {date <= localDate() ? <Button label={t('confirm.addOther')} kind="quiet" onPress={addOther} /> : null}
             {chosen.length > 0 ? <NutrientsCard title={t('confirm.adds')} n={total} /> : null}
         </Screen>
     );

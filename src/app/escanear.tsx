@@ -23,7 +23,8 @@ import { radius, spacing, useTheme } from '../theme/theme';
  * The code can also be typed, for a crumpled label or a phone without a camera.
  */
 export default function Scan() {
-    const params = useLocalSearchParams<{ for?: FoodTarget }>();
+    const params = useLocalSearchParams<{ for?: FoodTarget; date?: string; meal?: string }>();
+    const when = params.date ? { date: params.date, meal: params.meal } : {};
     const target: FoodTarget = params.for ?? 'log';
     const { colors } = useTheme();
     const [permission, requestPermission] = useCameraPermissions();
@@ -40,10 +41,10 @@ export default function Scan() {
         if (!isValidBarcode(code)) return setError(t('scan.invalid'));
         handled.current = true;
         const known = findFoodByBarcode(db, code);
-        if (!known) return router.replace({ pathname: '/alimento-nuevo', params: { barcode: code, for: target } });
+        if (!known) return router.replace({ pathname: '/alimento-nuevo', params: { barcode: code, for: target, ...when } });
         if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: known.id } });
         if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: known.id } });
-        if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: known.id } });
+        if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: known.id, ...when } });
         addToDraft(target, pickFood(known));
         router.back();
     };

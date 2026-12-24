@@ -49,7 +49,7 @@ export function TrainingSettings() {
                                             alignItems: 'center',
                                             justifyContent: 'center',
                                             borderWidth: 1.5,
-                                            borderColor: checked ? colors.primary : colors.line,
+                                            borderColor: checked ? colors.primary : colors.controlLine,
                                             backgroundColor: checked ? colors.primaryFill : colors.surface,
                                         }}
                                     >

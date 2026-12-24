@@ -17,7 +17,7 @@ export function Field({ label, suffix, numeric, error, style, ...rest }: TextInp
                     minHeight: TOUCH_TARGET + 4,
                     borderRadius: radius.s,
                     borderWidth: 1.5,
-                    borderColor: error ? colors.overFill : colors.line,
+                    borderColor: error ? colors.overFill : colors.controlLine,
                     backgroundColor: colors.surface,
                     paddingHorizontal: spacing.m,
                 }}
@@ -29,7 +29,7 @@ export function Field({ label, suffix, numeric, error, style, ...rest }: TextInp
                     cursorColor={colors.primary}
                     selectionColor={colors.primarySoft}
                     selectionHandleColor={colors.primary}
-                    style={[typography.body, { flex: 1, color: colors.text, fontSize: 17, paddingVertical: spacing.s, fontVariant: ['tabular-nums'] }, style]}
+                    style={[typography.body, { flex: 1, color: colors.text, fontSize: 17, minHeight: TOUCH_TARGET + 1, paddingVertical: spacing.s, fontVariant: ['tabular-nums'] }, style]}
                     {...rest}
                 />
                 {suffix ? <AppText secondary>{suffix}</AppText> : null}
