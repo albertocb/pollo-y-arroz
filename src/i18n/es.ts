@@ -636,7 +636,6 @@ export const es: Messages = {
     'allergen.lupin': 'Altramuz',
     'allergen.molluscs': 'Moluscos',
     'allergies.title': 'Alergias e intolerancias',
-    'allergies.step': 'Paso 1 de 2',
     'allergies.question': '¿Tienes alguna alergia o intolerancia?',
     'allergies.hint': 'Marca las tuyas y la app te avisará. Se quedan en tu móvil.',
     'allergies.only14': 'Son los 14 alérgenos que las etiquetas deben declarar en España y el Reino Unido. «Frutos secos» son almendras, nueces, avellanas, anacardos y similares; el cacahuete va aparte. Si tu alergia no está aquí, la app no puede avisarte de ella.',

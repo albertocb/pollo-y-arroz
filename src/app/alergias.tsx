@@ -57,14 +57,7 @@ export default function Allergies() {
             }
         >
             {setup ? (
-                <View>
-                    {isNew ? (
-                        <AppText variant="caption" secondary>
-                            {t('allergies.step')}
-                        </AppText>
-                    ) : null}
-                    <AppText variant="title">{t('allergies.question')}</AppText>
-                </View>
+                <AppText variant="title">{t('allergies.question')}</AppText>
             ) : (
                 <Header title={t('allergies.title')} />
             )}

@@ -634,7 +634,6 @@ export const en = {
     'allergen.lupin': 'Lupin',
     'allergen.molluscs': 'Molluscs',
     'allergies.title': 'Allergies and intolerances',
-    'allergies.step': 'Step 1 of 2',
     'allergies.question': 'Do you have any allergy or intolerance?',
     'allergies.hint': 'Mark yours and the app will warn you. They stay on your phone.',
     'allergies.only14': 'These are the 14 allergens labels must declare in Spain and the UK. “Tree nuts” are almonds, walnuts, hazelnuts, cashews and the like; peanuts are apart. If your allergy is not here, the app cannot warn you about it.',
