@@ -461,6 +461,7 @@ export const es: Messages = {
     'unclosed.more': 'Y otros días de esta semana: {n}.',
     'unclosed.body': 'Confírmalas o márcalas como no hechas. Un día a medias no entra en el cálculo del mantenimiento, pero es mejor cerrarlo que dejarlo en el aire.',
     'unclosed.action': 'Cerrar ahora',
+    'confirm.logged': 'Ya apuntado en esta comida',
     'confirm.skip': 'No la hice',
     'confirm.skipTitlePast': '¿No hiciste {meal} el {date}?',
     'today.pattern.skipTitle': '¿No hiciste {meal} hoy?',

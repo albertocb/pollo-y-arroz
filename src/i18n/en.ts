@@ -459,6 +459,7 @@ export const en = {
     'unclosed.more': 'And other days this week: {n}.',
     'unclosed.body': 'Confirm them or mark them as not had. A half-logged day is left out of the maintenance estimate, but closing it is better than leaving it open.',
     'unclosed.action': 'Close now',
+    'confirm.logged': 'Already logged for this meal',
     'confirm.skip': 'I did not have it',
     'confirm.skipTitlePast': 'Did you skip {meal} on {date}?',
     'today.pattern.skipTitle': 'Did you skip {meal} today?',

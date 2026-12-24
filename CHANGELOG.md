@@ -11,6 +11,7 @@ Formato: una sección por versión publicada, la más reciente arriba.
 - «No la hice», al repasar una comida, ahora pide confirmación.
 - «Añadir otra cosa» aparece también al repasar un día anterior, y lo que
   añades se apunta en ese día.
+- Al repasar una comida se ve lo que ya está apuntado en ella.
 - La gráfica de peso tiene fechas y leyenda.
 - «1 día», «1 pesada», «1 ingrediente», en vez de «1 días» y similares.
 - El borde de un campo ya no se corta con el teclado abierto.
