@@ -1,7 +1,7 @@
 import type { Allergen } from '../domain/allergens/allergens';
 
 /** The theme colours a drawing may use: the outline is always the text colour. */
-export type IconFill = 'primaryFill' | 'accentFill' | 'onTargetFill' | 'overFill' | 'surface' | 'none';
+export type IconFill = 'primaryFill' | 'accentFill' | 'onTargetFill' | 'overFill' | 'fishFill' | 'nutFill' | 'surface' | 'none';
 export type IconPath = { d: string; fill: IconFill };
 
 const circle = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
@@ -29,7 +29,7 @@ export const ALLERGEN_ICONS: Readonly<Record<Allergen, readonly IconPath[]>> = {
         { d: circle(24, 28, 7), fill: 'primaryFill' },
     ],
     fish: [
-        { d: 'M5 24c6 -10 20 -14 30 -3l8 -8c1 7 1 15 0 22l-8 -8c-10 11 -24 7 -30 -3Z', fill: 'onTargetFill' },
+        { d: 'M5 24c6 -10 20 -14 30 -3l8 -8c1 7 1 15 0 22l-8 -8c-10 11 -24 7 -30 -3Z', fill: 'fishFill' },
         { d: 'M18 16c3 5 3 11 0 16', fill: 'none' },
         { d: circle(12.5, 22.5, 0.9), fill: 'none' },
     ],
@@ -54,7 +54,7 @@ export const ALLERGEN_ICONS: Readonly<Record<Allergen, readonly IconPath[]>> = {
     ],
     // A hazelnut
     nuts: [
-        { d: 'M9 21c0 12 8 20 15 23c7 -3 15 -11 15 -23Z', fill: 'accentFill' },
+        { d: 'M9 21c0 12 8 20 15 23c7 -3 15 -11 15 -23Z', fill: 'nutFill' },
         { d: 'M24 7c10 0 17 6 18 14c-3 3 -6 3 -9 0c-3 3 -6 3 -9 0c-3 3 -6 3 -9 0c-3 3 -6 3 -9 0c1 -8 8 -14 18 -14Z', fill: 'primaryFill' },
         { d: 'M24 7c0 -2 1 -3 3 -4', fill: 'none' },
     ],
