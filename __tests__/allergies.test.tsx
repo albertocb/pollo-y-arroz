@@ -85,6 +85,14 @@ test('asks before adding what has an allergen, and only then', () => {
     expect(go).toHaveBeenCalledTimes(2);
 });
 
+test('for a batch, the question says which ingredient it is; for a food, it does not repeat its name', () => {
+    const body = () => alert.mock.calls.at(-1)![1];
+    confirmAllergens([finding('contains')], 'Macarrones', jest.fn());
+    expect(body()).toMatch(/^(Contiene leche|Contains milk): Pesto\n/);
+    confirmAllergens([finding('contains')], 'Pesto', jest.fn());
+    expect(body()).toMatch(/^(Contiene leche|Contains milk)\n/);
+});
+
 test('the notice names the ingredient of a dish and offers to read its label', async () => {
     const view = await render(<AllergenNotice findings={[finding('contains')]} />);
     expect(screen.getByText(/^(Contiene leche|Contains milk): Pesto$/)).toBeTruthy();

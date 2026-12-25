@@ -1,5 +1,5 @@
 import { asc, eq, inArray } from 'drizzle-orm';
-import { batchIngredients, foodAllergens, foods, profile, userAllergens } from '../db/schema';
+import { batchIngredients, foodAllergens, foods, profile, recipeIngredients, userAllergens } from '../db/schema';
 import { localDate } from '../domain/common/dates';
 import { ALLERGENS, check, type Allergen, type Fact, type FactSource, type Finding, type FoodCheck, type Presence, type UserAllergen } from '../domain/allergens/allergens';
 import { GENERIC_ALLERGENS } from '../domain/allergens/generic';
@@ -90,6 +90,23 @@ export function checkEach(db: Db, foodIds: readonly number[]): Map<number, Findi
     if (!allergens.length) return new Map();
     const checks = foodChecks(db, ids);
     return new Map(ids.map((id, i) => [id, check([checks[i]], allergens)]));
+}
+
+/** The user's allergens in each batch or recipe, through its ingredients, for lists. */
+export function checkDishes(db: Db, kind: 'batch' | 'recipe', ids: readonly number[]): Map<number, Finding[]> {
+    const { allergens } = getUserAllergies(db);
+    if (!allergens.length || !ids.length) return new Map();
+    const rows =
+        kind === 'batch'
+            ? db.select({ dish: batchIngredients.batchId, foodId: batchIngredients.foodId }).from(batchIngredients).where(inArray(batchIngredients.batchId, [...ids])).orderBy(asc(batchIngredients.id)).all()
+            : db.select({ dish: recipeIngredients.recipeId, foodId: recipeIngredients.foodId }).from(recipeIngredients).where(inArray(recipeIngredients.recipeId, [...ids])).orderBy(asc(recipeIngredients.id)).all();
+    const checks = new Map(foodChecks(db, rows.map((r) => r.foodId)).map((c) => [c.id, c]));
+    return new Map(
+        ids.map((id) => {
+            const foodIds = new Set(rows.filter((r) => r.dish === id).map((r) => r.foodId));
+            return [id, check([...foodIds].map((f) => checks.get(f)!), allergens)];
+        }),
+    );
 }
 
 export function batchFoodIds(db: Db, batchId: number): number[] {
