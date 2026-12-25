@@ -53,3 +53,7 @@ TreeStructureofProject.txt
 
 # tests 
 .tmp-test/
+
+# Subtítulos de un vídeo, solo en local (docs/COCINA-Y-RECETAS.md)
+/recursos_extra/🔴 #Sobremesa： Cómo escribir una receta l Sumito Estévez \[DIzme2irJFQ\].es-orig.srt
+/recursos_extra/🔴 #Sobremesa： Cómo escribir una receta l Sumito Estévez \[DIzme2irJFQ\].es.srt
