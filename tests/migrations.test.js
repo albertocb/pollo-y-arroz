@@ -107,3 +107,16 @@ test('updating from v0.8.1 leaves allergies unsaid and the profile and foods as 
   assert.equal(client.raw.prepare('SELECT count(*) AS n FROM foods').get().n, 1);
   assert.equal(client.raw.prepare('SELECT count(*) AS n FROM food_allergens').get().n, 0);
 });
+
+test('updating from v0.9 leaves every food by weight, with its values and what was logged untouched', async () => {
+  const client = openDatabaseSync();
+  client.execSync('PRAGMA foreign_keys = ON;');
+  const db = drizzle(client);
+  await migrate(db, 12);
+  client.raw.exec(`INSERT INTO foods (name, state, kcal, protein, carbs, fat, source, pack_grams) VALUES ('Leche', 'ready', 50, 3.6, 4.8, 1.8, 'user', 1136);
+    INSERT INTO log_entries (date, meal, food_id, name, grams, kcal, protein, carbs, fat, fiber) VALUES ('2026-12-24', 'breakfast', 1, 'Leche', 200, 100, 7.2, 9.6, 3.6, 0);`);
+  const read = () => ['foods', 'log_entries'].map((t) => ({ ...client.raw.prepare(`SELECT * FROM ${t}`).get() }));
+  const [food, entry] = read();
+  await migrate(db);
+  assert.deepEqual(read(), [{ ...food, density: null }, entry]);
+});

@@ -9,7 +9,9 @@
  */
 
 import type { Allergen } from '../domain/allergens/allergens';
+import { normalizeForSearch } from '../domain/common/text';
 import { isRestrictedCode } from '../domain/nutrition/barcode';
+import { ICE_CREAM } from '../domain/nutrition/liquid';
 
 export const OFF_SOURCE = 'Open Food Facts';
 
@@ -26,7 +28,7 @@ export const OFF_SERVER: { url: string; headers: Record<string, string> } = OFF_
     : { url: 'https://world.openfoodfacts.org', headers: {} };
 
 // `quantity` must be asked for too: without it OFF leaves out `product_quantity`.
-const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit,allergens_tags,traces_tags,categories_tags';
+const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,nutrition_data_per,quantity,product_quantity,product_quantity_unit,allergens_tags,traces_tags,categories_tags';
 
 /**
  * Where Alberto shops (2026-12-21): the United Kingdom. Chain-internal codes
@@ -46,7 +48,7 @@ export function productUrl(code: string): string {
     return `${OFF_SERVER.url}/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`;
 }
 
-/** What a scanned product gives: name, brand and nutrients per 100 g, each missing value as null. */
+/** What a scanned product gives: name, brand and nutrients per 100 g (or 100 ml, see `per`), each missing value as null. */
 export type OffProduct = {
     barcode: string;
     name: string;
@@ -58,8 +60,12 @@ export type OffProduct = {
     fiber: number | null;
     /** Countries OFF says it is sold in, as OFF tags ("en:united-kingdom"); empty when unknown. */
     countries: string[];
-    /** Net weight of the pack in grams, when OFF has it in g or kg (a drink in ml is left out). */
+    /** Net weight of the pack in grams, when OFF has it in g or kg. */
     packGrams: number | null;
+    /** Contents of the pack in ml, when OFF has it by volume. */
+    packMl: number | null;
+    /** What the values are for. OFF keeps a drink's "per 100 ml" in the same fields, so it is a best guess to check against the label. */
+    per: '100g' | '100ml';
     /** Only what OFF says it has or may have. What is not here is unknown, not absent: volunteers fill it in. */
     allergens: { contains: Allergen[]; mayContain: Allergen[] };
 };
@@ -161,9 +167,21 @@ export function packGrams(quantity: unknown, unit: unknown): number | null {
     return null;
 }
 
+/** The pack's contents in ml, when OFF has them by volume. */
+export function packVolume(quantity: unknown, unit: unknown): number | null {
+    const n = number(quantity);
+    const ml = typeof unit === 'string' ? { ml: 1, cl: 10, l: 1000 }[unit.trim().toLowerCase()] : undefined;
+    return n && ml ? Math.round(n * ml) : null;
+}
+
+/** What is sold by volume is labelled per 100 ml, except ice cream, usually per 100 g. */
+function valuesPer(declared: unknown, name: string, soldInMl: boolean): '100g' | '100ml' {
+    return declared === '100ml' || (soldInMl && !ICE_CREAM.test(normalizeForSearch(name))) ? '100ml' : '100g';
+}
+
 /**
  * Reads OFF's answer for one barcode. Returns null when OFF does not know
- * the product. Values are per 100 g as sold; energy in kJ only is converted.
+ * the product. Values are per 100 g or ml as sold; energy in kJ only is converted.
  */
 export function parseProduct(code: string, body: unknown): OffProduct | null {
     if (!body || typeof body !== 'object') return null;
@@ -176,6 +194,7 @@ export function parseProduct(code: string, body: unknown): OffProduct | null {
     const brand = text(product.brands)?.split(',')[0].trim() ?? null;
     const name = text(product.product_name_es) ?? text(product.product_name_en) ?? text(product.product_name) ?? text(product.generic_name_es) ?? '';
     const countries = Array.isArray(product.countries_tags) ? product.countries_tags.filter((c): c is string => typeof c === 'string') : [];
+    const packMl = packVolume(product.product_quantity, product.product_quantity_unit);
     return {
         barcode: code,
         name,
@@ -187,6 +206,8 @@ export function parseProduct(code: string, body: unknown): OffProduct | null {
         fiber: number(n['fiber_100g']),
         countries,
         packGrams: packGrams(product.product_quantity, product.product_quantity_unit),
+        packMl,
+        per: valuesPer(product.nutrition_data_per, name, packMl != null),
         allergens: { contains: [...new Set([...allergenTags(product.allergens_tags), ...allergensByCategory(product.categories_tags)])], mayContain: allergenTags(product.traces_tags) },
     };
 }

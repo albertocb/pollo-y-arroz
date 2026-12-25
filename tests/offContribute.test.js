@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { canContribute, missingValues, productFields, sendContribution } = require('../.tmp-test/sources/offContribute');
 const { parseProduct } = require('../.tmp-test/sources/openFoodFacts');
 
-const milk = { barcode: '5060033810033', name: 'Semi skimmed milk', brand: 'Creamline', packGrams: null, language: 'en', per: '100ml', values: { kcal: 50, protein: 3.6, carbs: 4.8, fat: 1.8, fiber: null } };
+const milk = { barcode: '5060033810033', name: 'Semi skimmed milk', brand: 'Creamline', pack: null, language: 'en', per: '100ml', values: { kcal: 50, protein: 3.6, carbs: 4.8, fat: 1.8, fiber: null } };
 const account = { user: 'cook', password: 'a&b=ñ', appUuid: 'f00d' };
 const known = (product) => ({ status: 200, body: { status: 1, product } });
 const unknown = { status: 404, body: { status: 0 } };
@@ -41,14 +41,15 @@ test('a new product is sent with its label values, signed, and never in the addr
 
 test('only what Open Food Facts lacks is sent: nothing already there is written over', () => {
   const coffee = parseProduct('8711000518441', { status: 1, product: { product_name: 'Kenco Smooth', brands: 'Kenco', nutriments: { proteins_100g: 0 } } });
-  const fields = productFields({ ...milk, barcode: '8711000518441', packGrams: 500, per: '100g' }, coffee);
+  const fields = productFields({ ...milk, barcode: '8711000518441', pack: { amount: 500, unit: 'g' }, per: '100g' }, coffee);
   assert.deepEqual(Object.keys(fields).sort(), ['nutriment_carbohydrates', 'nutriment_carbohydrates_unit', 'nutriment_energy-kcal', 'nutriment_energy-kcal_unit', 'nutriment_fat', 'nutriment_fat_unit', 'nutrition_data_per'].sort());
   assert.deepEqual(missingValues(milk.values, coffee), ['kcal', 'carbs', 'fat']);
 });
 
-test('the pack weight goes only with values per 100 g, and values not typed are left out', () => {
-  assert.equal(productFields({ ...milk, packGrams: 500, per: '100g' }, null).quantity, '500 g');
-  assert.equal(productFields({ ...milk, packGrams: 500 }, null).quantity, undefined);
+test('the pack contents go as printed, in g or ml, and values not typed are left out', () => {
+  assert.equal(productFields({ ...milk, pack: { amount: 500, unit: 'g' }, per: '100g' }, null).quantity, '500 g');
+  assert.equal(productFields({ ...milk, pack: { amount: 1136, unit: 'ml' } }, null).quantity, '1136 ml');
+  assert.equal(productFields(milk, null).quantity, undefined);
   const none = productFields({ ...milk, values: { kcal: null, protein: null, carbs: null, fat: null, fiber: null } }, null);
   assert.ok(!Object.keys(none).some((k) => k.startsWith('nutri')));
 });

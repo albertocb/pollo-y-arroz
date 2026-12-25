@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
+import { AmountField } from '../components/AmountField';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Chips } from '../components/Chips';
@@ -17,6 +18,7 @@ import { useDbQuery } from '../db/useDbQuery';
 import { isValidDate, localDate } from '../domain/common/dates';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { portionByWeight, scale, type Nutrients } from '../domain/nutrition/batch';
+import { defaultUnit, per100gFromMl, toGrams, type AmountUnit } from '../domain/nutrition/liquid';
 import { mealForHour, MEALS, type Meal } from '../domain/nutrition/meals';
 import { t } from '../i18n';
 import { batchFoodIds, checkFoods } from '../repositories/allergens';
@@ -36,17 +38,21 @@ export default function LogScreen() {
     const [meal, setMeal] = useState<Meal>(() => (MEALS.includes(params.meal as Meal) ? (params.meal as Meal) : mealForHour(new Date().getHours())));
     const [mode, setMode] = useState<'weight' | 'portions'>(batch?.portions ? 'portions' : 'weight');
     const [grams, setGrams] = useState('');
+    const [unit, setUnit] = useState<AmountUnit>(() => defaultUnit(food?.density));
     const [portions, setPortions] = useState(1);
     const [fiber, setFiber] = useState('');
 
     if (!food && !batch) return <Screen pushed><Header title={t('log.title')} /></Screen>;
 
-    let gramsEaten: number | null = parseDecimal(grams);
+    const amount = parseDecimal(grams);
+    let gramsEaten: number | null = amount == null ? null : toGrams(amount, unit, food?.density);
     if (batch && mode === 'portions' && batch.portions) gramsEaten = (batch.cookedGrams * portions) / batch.portions;
     // A food without fibre data can get it here, from its label, before it is logged.
     const askFiber = !!food && !food.fiberKnown;
-    const fiberTyped = askFiber && fiber.trim() ? parseDecimal(fiber) : null;
-    const fiberInvalid = askFiber && !!fiber.trim() && fiberTyped == null;
+    const fiberLabel = askFiber && fiber.trim() ? parseDecimal(fiber) : null;
+    const fiberInvalid = askFiber && !!fiber.trim() && fiberLabel == null;
+    // Typed as the label gives it, per 100 ml for a drink; kept per 100 g like the rest.
+    const fiberTyped = fiberLabel != null && food?.density ? per100gFromMl(fiberLabel, food.density) : fiberLabel;
     let preview: Nutrients | null = null;
     if (gramsEaten && gramsEaten > 0) preview = food ? scale(fiberTyped != null ? { ...food, fiber: fiberTyped, fiberKnown: true } : food, gramsEaten) : portionByWeight(batch!, batch!.cookedGrams, gramsEaten);
 
@@ -98,7 +104,7 @@ export default function LogScreen() {
                 </View>
             ) : (
                 <View style={{ flexDirection: 'row' }}>
-                    <Field label={t('log.grams')} suffix="g" numeric autoFocus value={grams} onChangeText={setGrams} placeholder="150" />
+                    <AmountField label={t('log.grams')} density={food?.density} unit={unit} onUnit={setUnit} autoFocus value={grams} onChangeText={setGrams} placeholder="150" />
                 </View>
             )}
 
@@ -112,7 +118,7 @@ export default function LogScreen() {
             {askFiber ? (
                 <View style={{ gap: spacing.xs }}>
                     <View style={{ flexDirection: 'row', gap: spacing.m }}>
-                        <Field label={t('log.fiber')} suffix="g" numeric value={fiber} onChangeText={setFiber} placeholder={t('food.fiberNoData')} error={fiberInvalid ? t('food.errorFiber') : null} />
+                        <Field label={t(food?.density ? 'log.fiberMl' : 'log.fiber')} suffix="g" numeric value={fiber} onChangeText={setFiber} placeholder={t('food.fiberNoData')} error={fiberInvalid ? t('food.errorFiber') : null} />
                         <View style={{ flex: 1 }} />
                     </View>
                     <AppText variant="caption" secondary>

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { LabelValues } from '../sources/offContribute';
+import type { LabelPer, LabelValues, PackContents } from '../sources/offContribute';
 import type { OffProduct } from '../sources/openFoodFacts';
 
 /** What the product form hands to the screen that sends it to Open Food Facts. */
@@ -9,7 +9,9 @@ export type ContributionDraft = {
     current: OffProduct | null;
     name: string;
     brand: string;
-    packGrams: number | null;
+    pack: PackContents | null;
+    /** Whether the label gives its values per 100 g or 100 ml. */
+    per: LabelPer;
     /** Only what the user typed from the label: null for the rest, such as values picked from CoFID. */
     values: LabelValues;
 };

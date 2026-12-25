@@ -16,6 +16,7 @@ import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
 import { addDays } from '../../domain/common/dates';
 import { formatNumber } from '../../domain/common/numbers';
+import { amountLabel } from '../../domain/nutrition/liquid';
 import { MEALS } from '../../domain/nutrition/meals';
 import { dayKind } from '../../domain/patterns/patterns';
 import { useAllergySetup } from '../../hooks/useAllergySetup';
@@ -137,7 +138,7 @@ export default function Today() {
                                     {i > 0 ? <Divider /> : null}
                                     <ListRow
                                         title={e.name}
-                                        detail={`${formatNumber(e.grams)} g · ${formatNumber(e.protein)} g ${t('today.protein').toLowerCase()}`}
+                                        detail={`${amountLabel(e.grams, e.density)} · ${formatNumber(e.protein)} g ${t('today.protein').toLowerCase()}`}
                                         right={<AppText variant="label" style={{ fontVariant: ['tabular-nums'] }}>{kcal10(e.kcal)}</AppText>}
                                         onLongPress={() => confirmDelete(e)}
                                         accessibilityHint={t('today.deleteHint')}

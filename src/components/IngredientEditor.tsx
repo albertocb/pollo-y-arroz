@@ -7,10 +7,10 @@ import { checkFoods } from '../repositories/allergens';
 import type { IngredientDraft } from '../store/batchDraft';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 import { AllergenNotice } from './AllergenNotice';
+import { AmountField } from './AmountField';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Card } from './Card';
-import { Field } from './Field';
 
 /**
  * The raw ingredients of a batch or recipe: grams for each, plus three ways
@@ -31,7 +31,7 @@ export function IngredientEditor({ draft, target }: { draft: IngredientDraft; ta
             {draft.ingredients.map((i, n) => (
                 <View key={`${i.foodId}-${n}`} style={{ gap: spacing.xs }}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
-                        <Field label={i.name} suffix="g" numeric value={i.rawGrams} onChangeText={(g) => draft.setRawGrams(n, g)} placeholder={t('batchNew.rawGrams')} />
+                        <AmountField label={i.name} density={i.density} unit={i.unit ?? 'g'} onUnit={(u) => draft.setUnit(n, u)} value={i.rawGrams} onChangeText={(g) => draft.setRawGrams(n, g)} placeholder={i.density ? undefined : t('batchNew.rawGrams')} />
                         <Pressable
                             accessibilityRole="button"
                             accessibilityLabel={`${t('common.delete')} ${i.name}`}

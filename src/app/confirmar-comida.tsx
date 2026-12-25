@@ -3,12 +3,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
+import { AmountField } from '../components/AmountField';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { confirmAllergens } from '../components/confirmAllergens';
 import { dayName } from '../components/dayName';
-import { Field } from '../components/Field';
 import { Header } from '../components/Header';
 import { Divider, ListRow } from '../components/ListRow';
 import { NutrientsCard } from '../components/NutrientsCard';
@@ -18,6 +18,7 @@ import { useDbQuery } from '../db/useDbQuery';
 import { isValidDate, localDate } from '../domain/common/dates';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { add, ZERO, type Nutrients } from '../domain/nutrition/batch';
+import { amountLabel, amountText, defaultUnit, toGrams, type AmountUnit } from '../domain/nutrition/liquid';
 import { MEALS, type Meal } from '../domain/nutrition/meals';
 import { dayKind } from '../domain/patterns/patterns';
 import { t } from '../i18n';
@@ -28,7 +29,9 @@ import { currentTargets } from '../repositories/targets';
 import { showDialog } from '../store/dialog';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
-type Line = DraftLine & { typed: string; removed: boolean };
+type Line = DraftLine & { typed: string; unit: AmountUnit; removed: boolean };
+
+const usual = (l: DraftLine, unit: AmountUnit) => (l.density ? amountText(l.grams, unit, l.density) : formatNumber(l.grams, l.grams % 1 ? 1 : 0).replace('.', ''));
 
 const times = (n: Nutrients, k: number): Nutrients => ({ kcal: n.kcal * k, protein: n.protein * k, carbs: n.carbs * k, fat: n.fat * k, fiber: n.fiber * k, fiberPartial: n.fiberPartial });
 
@@ -42,14 +45,17 @@ export default function ConfirmMeal() {
     const date = params.date && isValidDate(params.date) ? params.date : localDate();
     const meal: Meal = MEALS.includes(params.meal as Meal) ? (params.meal as Meal) : 'breakfast';
     const { colors } = useTheme();
-    const [lines, setLines] = useState<Line[]>(() => suggestMeal(db, date, meal).map((l) => ({ ...l, typed: formatNumber(l.grams, l.grams % 1 ? 1 : 0).replace('.', ''), removed: l.alreadyTaken })));
+    const [lines, setLines] = useState<Line[]>(() => suggestMeal(db, date, meal).map((l) => ({ ...l, unit: defaultUnit(l.density), typed: usual(l, defaultUnit(l.density)), removed: l.alreadyTaken })));
     const slot = getPattern(db, dayKind(date)).find((s) => s.meal === meal);
     const title = slot?.label || t(`meal.${meal}`);
 
     const update = (key: string, change: Partial<Line>) => setLines((all) => all.map((l) => (l.key === key ? { ...l, ...change } : l)));
 
     const chosen = lines.filter((l) => !l.removed && l.source && l.perGram);
-    const amounts = chosen.map((l) => parseDecimal(l.typed));
+    const amounts = chosen.map((l) => {
+        const amount = parseDecimal(l.typed);
+        return amount == null ? null : toGrams(amount, l.unit, l.density);
+    });
     const valid = chosen.length > 0 && amounts.every((g) => g != null && g > 0);
     const total = chosen.reduce((sum, l, i) => (amounts[i] && amounts[i]! > 0 ? add(sum, times(l.perGram!, amounts[i]!)) : sum), ZERO);
     const findings = useDbQuery((d) => (chosen.length ? checkFoods(d, foodIdsOf(d, chosen.map((l) => l.source!))) : []));
@@ -101,7 +107,7 @@ export default function ConfirmMeal() {
                     {logged.map((e, i) => (
                         <View key={e.id}>
                             {i > 0 ? <Divider /> : null}
-                            <ListRow title={e.name} detail={`${formatNumber(e.grams)} g · ${formatNumber(e.protein)} g ${t('today.protein').toLowerCase()}`} />
+                            <ListRow title={e.name} detail={`${amountLabel(e.grams, e.density)} · ${formatNumber(e.protein)} g ${t('today.protein').toLowerCase()}`} />
                         </View>
                     ))}
                 </Card>
@@ -125,7 +131,15 @@ export default function ConfirmMeal() {
                             return (
                                 <View key={l.key} style={{ gap: spacing.xs }}>
                                     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s, opacity: off ? 0.5 : 1 }}>
-                                        <Field label={l.name} suffix="g" numeric editable={!off} value={l.typed} onChangeText={(typed) => update(l.key, { typed })} selectTextOnFocus />
+                                        <AmountField
+                                            label={l.name}
+                                            density={l.density}
+                                            unit={l.unit}
+                                            // The usual amount stays the same in the other unit; a number typed is kept as typed.
+                                            onUnit={(unit) => update(l.key, l.typed === usual(l, l.unit) ? { unit, typed: usual(l, unit) } : { unit })}
+                                            editable={!off} value={l.typed} onChangeText={(typed) => update(l.key, { typed })}
+                                            selectTextOnFocus
+                                        />
                                         {usable ? (
                                             <Pressable
                                                 accessibilityRole="button"

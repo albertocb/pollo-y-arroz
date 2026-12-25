@@ -7,7 +7,7 @@ import { GENERIC_FOODS, SOURCE_NAMES, type FoodState } from '../sources/genericF
 import type { Db } from './types';
 
 export type Food = typeof foods.$inferSelect;
-export type NewFood = { name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; /** null or left out: the label gave no fibre ("no data", not 0). */ fiber?: number | null; barcode?: string | null; brand?: string | null; source?: string; /** Net weight of the pack in grams; null or left out: unknown. */ packGrams?: number | null };
+export type NewFood = { name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; /** null or left out: the label gave no fibre ("no data", not 0). */ fiber?: number | null; barcode?: string | null; brand?: string | null; source?: string; /** Net weight of the pack in grams; null or left out: unknown. */ packGrams?: number | null; /** g/ml when it is measured by volume; its values here are per 100 g all the same. */ density?: number | null };
 
 export const USER_SOURCE = 'user';
 
@@ -31,9 +31,10 @@ export function createFood(db: Db, food: NewFood): number {
     const name = food.name.trim();
     if (!name) throw new RangeError('a food needs a name');
     for (const n of [food.kcal, food.protein, food.carbs, food.fat, food.fiber ?? 0]) if (!(n >= 0)) throw new RangeError('nutrients must be zero or more');
-    if (food.protein + food.carbs + food.fat > 100) throw new RangeError('more than 100 g of macros in 100 g');
+    if (food.protein + food.carbs + food.fat > 100 + 1e-6) throw new RangeError('more than 100 g of macros in 100 g');
     if (food.packGrams != null && !(food.packGrams > 0)) throw new RangeError('a pack weighs more than 0 g');
-    const values = { ...food, name, fiber: food.fiber ?? 0, fiberKnown: food.fiber != null, source: food.source ?? USER_SOURCE, barcode: food.barcode || null, brand: food.brand?.trim() || null, packGrams: food.packGrams ?? null };
+    if (food.density != null && !(food.density > 0)) throw new RangeError('density must be more than 0');
+    const values = { ...food, name, fiber: food.fiber ?? 0, fiberKnown: food.fiber != null, source: food.source ?? USER_SOURCE, barcode: food.barcode || null, brand: food.brand?.trim() || null, packGrams: food.packGrams ?? null, density: food.density ?? null };
     // Scanning a known barcode again corrects that food instead of adding a second one; an unknown pack weight keeps the one saved.
     const row = db
         .insert(foods)

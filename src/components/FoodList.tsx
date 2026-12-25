@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { useDbQuery } from '../db/useDbQuery';
 import { formatNumber } from '../domain/common/numbers';
+import { labelValue } from '../domain/nutrition/liquid';
 import { t } from '../i18n';
 import { checkEach } from '../repositories/allergens';
 import { USER_SOURCE, type Food } from '../repositories/foods';
@@ -11,7 +12,8 @@ import { Divider, ListRow } from './ListRow';
 
 /** "en crudo · 120 kcal · 22,5 g proteína por 100 g" */
 export function foodDetail(food: Food): string {
-    const per100 = t('common.kcalPer100', { kcal: formatNumber(food.kcal), protein: formatNumber(food.protein, food.protein % 1 ? 1 : 0) });
+    const protein = food.density ? labelValue(food.protein, food.density) : food.protein;
+    const per100 = t(food.density ? 'common.kcalPer100ml' : 'common.kcalPer100', { kcal: formatNumber(food.kcal * (food.density ?? 1)), protein: formatNumber(protein, protein % 1 ? 1 : 0) });
     let origin = '';
     if (food.source === OFF_SOURCE) origin = ` · ${OFF_SOURCE}`;
     else if (food.source === USER_SOURCE) origin = ` · ${t('food.sourceUser')}`;
