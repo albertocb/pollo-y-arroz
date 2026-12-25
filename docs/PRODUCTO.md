@@ -109,6 +109,12 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
 - **v0.3**: alérgenos, exportar/importar, fibra.
 - **v0.4+**: OCR de etiqueta, texto libre, enlace con EarnBurn.
 
+### Tareas pendientes, sin fecha
+
+- [ ] **Modo cocina y recetas con pasos, técnicas y medidas**: resumen y lo que
+  falta por aportar, en [COCINA-Y-RECETAS.md](COCINA-Y-RECETAS.md). No programar
+  todavía (Alberto, 2026-12-25).
+
 ### Recetas: qué entra y qué no (decidido con Alberto el 2026-12-15)
 
 - **Sí**: recetas propias reutilizables con variaciones por tanda, foto local
