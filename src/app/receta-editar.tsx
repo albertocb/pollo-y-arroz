@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Chips } from '../components/Chips';
@@ -18,6 +18,7 @@ import { t } from '../i18n';
 import { deleteRecipePhoto, pickRecipePhoto } from '../media/recipePhotos';
 import { createRecipe, updateRecipe, type Freezes } from '../repositories/recipes';
 import { useRecipeDraft } from '../store/batchDraft';
+import { showDialog } from '../store/dialog';
 import { radius, spacing, useTheme } from '../theme/theme';
 
 /** Writes a new recipe or edits one: photo, usual raw amounts, how it freezes, notes. */
@@ -103,7 +104,7 @@ export default function EditRecipe() {
                     label={t('recipeEdit.startOver')}
                     kind="quiet"
                     onPress={() =>
-                        Alert.alert(t('recipeEdit.startOver'), t('recipeEdit.startOverBody'), [
+                        showDialog(t('recipeEdit.startOver'), t('recipeEdit.startOverBody'), [
                             { text: t('common.cancel'), style: 'cancel' },
                             {
                                 text: t('recipeEdit.startOver'),

@@ -168,7 +168,8 @@ docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md
 
 La lógica de cálculo va en `src/domain/` y nunca en componentes. Las
 pantallas solo usan los tokens de `theme.ts`; ningún color en crudo fuera de
-`palette.ts`.
+`palette.ts`. Los avisos y confirmaciones se piden con `showDialog`
+(`src/store/dialog.ts`), nunca con `Alert.alert`, que dibuja el diálogo de Android.
 
 ### Estética
 

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { alertLabel } from '../components/allergenLabels';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
@@ -14,6 +14,7 @@ import { useDbQuery } from '../db/useDbQuery';
 import { t } from '../i18n';
 import { checkEach } from '../repositories/allergens';
 import { clearShopping, listShopping, removeFromShopping } from '../repositories/shopping';
+import { showDialog } from '../store/dialog';
 import { radius, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 /**
@@ -26,7 +27,7 @@ export default function Shop() {
     const items = useDbQuery(listShopping);
     const allergens = useDbQuery((d) => checkEach(d, items.map((f) => f.id)));
     const confirmClear = () =>
-        Alert.alert(t('shop.clearTitle'), t('shop.clearBody'), [
+        showDialog(t('shop.clearTitle'), t('shop.clearBody'), [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('shop.clear'), style: 'destructive', onPress: () => clearShopping(db) },
         ]);

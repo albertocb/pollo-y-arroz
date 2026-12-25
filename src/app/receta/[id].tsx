@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Image, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { AllergenNotice } from '../../components/AllergenNotice';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
@@ -18,6 +18,7 @@ import { deleteRecipePhoto } from '../../media/recipePhotos';
 import { checkFoods } from '../../repositories/allergens';
 import { deleteRecipe, getRecipe } from '../../repositories/recipes';
 import { useBatchDraft, useRecipeDraft } from '../../store/batchDraft';
+import { showDialog } from '../../store/dialog';
 import { radius, spacing, useTheme } from '../../theme/theme';
 
 const dmy = (date: string) => date.split('-').reverse().join('/');
@@ -39,7 +40,7 @@ export default function RecipeDetail() {
         router.push('/receta-editar');
     };
     const confirmDelete = () =>
-        Alert.alert(t('recipe.deleteTitle', { name: recipe.name }), t('recipe.deleteBody'), [
+        showDialog(t('recipe.deleteTitle', { name: recipe.name }), t('recipe.deleteBody'), [
             { text: t('common.cancel'), style: 'cancel' },
             {
                 text: t('common.delete'),

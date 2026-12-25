@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Image, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { AllergenNotice } from '../../components/AllergenNotice';
 import { AppText } from '../../components/AppText';
 import { leftLabel } from '../../components/batchLabels';
@@ -18,6 +18,7 @@ import { changesFromRecipe, scaleAmounts, type Change } from '../../domain/nutri
 import { checkFoods } from '../../repositories/allergens';
 import { finishBatch, getBatch } from '../../repositories/batches';
 import { getRecipe, recipeFromBatch } from '../../repositories/recipes';
+import { showDialog } from '../../store/dialog';
 import { radius, spacing, useTheme } from '../../theme/theme';
 
 function changeLabel(c: Change): string {
@@ -36,7 +37,7 @@ export default function BatchDetail() {
 
     const [y, m, d] = batch.cookedOn.split('-');
     const confirmFinish = () =>
-        Alert.alert(t('batch.finish'), t('batch.finishBody'), [
+        showDialog(t('batch.finish'), t('batch.finishBody'), [
             { text: t('common.cancel'), style: 'cancel' },
             {
                 text: t('batch.finish'),

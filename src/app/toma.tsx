@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
@@ -19,6 +19,7 @@ import { parseTime } from '../domain/patterns/patterns';
 import { t } from '../i18n';
 import { checkFoods } from '../repositories/allergens';
 import { deleteIntake, drinkWater, getIntake, getIntakeItem, takeItem, updateIntake } from '../repositories/intakes';
+import { showDialog } from '../store/dialog';
 import { spacing } from '../theme/theme';
 
 const typed = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
@@ -58,7 +59,7 @@ export default function IntakeScreen() {
         router.back();
     };
     const remove = (intakeId: number) =>
-        Alert.alert(t('today.deleteTitle', { name }), saved?.logEntryId != null ? t('intakeEdit.deleteFood') : undefined, [
+        showDialog(t('today.deleteTitle', { name }), saved?.logEntryId != null ? t('intakeEdit.deleteFood') : undefined, [
             { text: t('common.cancel'), style: 'cancel' },
             {
                 text: t('common.delete'),

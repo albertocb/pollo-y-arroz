@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
 import { t } from '../i18n';
 import { checkFoods } from '../repositories/allergens';
 import { deleteIntake, drinkWater, intakeDay, takeItem, type IntakeItem } from '../repositories/intakes';
+import { showDialog } from '../store/dialog';
 import { confirmAllergens } from './confirmAllergens';
 import { IntakeCard } from './IntakeCard';
 
@@ -43,7 +43,7 @@ export function IntakeToday({ today }: { today: string }) {
             onOtherWater={() => router.push({ pathname: '/toma', params: { date: today } })}
             onTake={(item, done) => {
                 if (!done) return take(item);
-                Alert.alert(t('intake.againTitle', { name: item.name }), t('intake.againBody'), [
+                showDialog(t('intake.againTitle', { name: item.name }), t('intake.againBody'), [
                     { text: t('common.cancel'), style: 'cancel' },
                     { text: t('intake.again'), onPress: () => take(item) },
                 ]);

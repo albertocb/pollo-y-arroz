@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { AllergenGrid } from '../components/AllergenGrid';
 import { allergenNames } from '../components/allergenLabels';
 import { AppText } from '../components/AppText';
@@ -13,6 +13,7 @@ import { ALLERGENS, type Allergen } from '../domain/allergens/allergens';
 import { t } from '../i18n';
 import { getUserAllergies, saveUserAllergies } from '../repositories/allergens';
 import { getProfile } from '../repositories/profile';
+import { showDialog } from '../store/dialog';
 import { spacing } from '../theme/theme';
 
 /**
@@ -41,7 +42,7 @@ export default function Allergies() {
         else router.back();
     };
     const confirm = (allergens: readonly Allergen[]) =>
-        Alert.alert(allergens.length ? t('allergies.sureTitle') : t('allergies.sureNoneTitle'), allergens.length ? t('allergies.sureBody', { names: allergenNames(allergens) }) : t('allergies.sureNoneBody'), [
+        showDialog(allergens.length ? t('allergies.sureTitle') : t('allergies.sureNoneTitle'), allergens.length ? t('allergies.sureBody', { names: allergenNames(allergens) }) : t('allergies.sureNoneBody'), [
             { text: t('allergies.sureNo'), style: 'cancel' },
             { text: t('allergies.sureYes'), onPress: () => store(allergens) },
         ]);

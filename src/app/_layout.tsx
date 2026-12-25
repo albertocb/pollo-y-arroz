@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 import { Appearance, AppState, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DialogHost } from '../components/DialogHost';
 import { db } from '../db/client';
 import { useRunMigrations } from '../db/migrations';
 import { deviceLanguage } from '../i18n';
@@ -36,7 +37,7 @@ function seed(): Error | null {
 export default function RootLayout() {
     const theme = useTheme();
     const themeMode = useAppearance((s) => s.mode);
-    // Native parts (keyboard, system dialogs) follow the chosen theme too.
+    // Native parts (keyboard, permission prompts) follow the chosen theme too.
     useEffect(() => {
         Appearance.setColorScheme(themeMode === 'system' ? 'unspecified' : themeMode);
     }, [themeMode]);
@@ -63,6 +64,7 @@ export default function RootLayout() {
         <SafeAreaProvider>
             <StatusBar style={theme.dark ? 'light' : 'dark'} />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }} />
+            <DialogHost />
         </SafeAreaProvider>
     );
 }

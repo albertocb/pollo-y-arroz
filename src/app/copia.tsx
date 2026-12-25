@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { BackupError, pickBackup, restoreBackup, saveBackup, setLastBackup, shareBackup, undoBackup, useLastBackup } from '../backup/backup';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
@@ -9,6 +9,7 @@ import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { t } from '../i18n';
 import { type Backup, summarize } from '../repositories/backup';
+import { showDialog } from '../store/dialog';
 import { spacing } from '../theme/theme';
 
 /** Makes a copy of everything in the app as a file, and puts one back. */
@@ -28,21 +29,21 @@ export default function BackupScreen() {
         try {
             await job();
         } catch (e) {
-            Alert.alert(t('backup.errorTitle'), t(`backup.error.${e instanceof BackupError ? e.problem : 'other'}`));
+            showDialog(t('backup.errorTitle'), t(`backup.error.${e instanceof BackupError ? e.problem : 'other'}`));
         }
         setBusy(false);
     };
 
     const share = async () => {
         const at = await shareBackup(db);
-        Alert.alert(t('backup.sentTitle'), t('backup.sentBody'), [
+        showDialog(t('backup.sentTitle'), t('backup.sentBody'), [
             { text: t('backup.sentNo'), style: 'cancel' },
             { text: t('backup.sentYes'), onPress: () => setLastBackup(at) },
         ]);
     };
 
     const confirmRestore = (backup: Backup) =>
-        Alert.alert(t('backup.confirmTitle'), t('backup.confirmBody', { date: dateTimeLabel(backup.createdAt), ...summarize(backup.tables) }), [
+        showDialog(t('backup.confirmTitle'), t('backup.confirmBody', { date: dateTimeLabel(backup.createdAt), ...summarize(backup.tables) }), [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('backup.confirm'), style: 'destructive', onPress: () => void run(() => restoreBackup(db, backup)) },
         ]);

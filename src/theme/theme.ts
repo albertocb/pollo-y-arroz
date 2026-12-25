@@ -32,6 +32,10 @@ export type Theme = {
         accentText: string;
         /** Background of a gentle warning card. */
         accentSoft: string;
+        /** Fill of the way back in dialogs. */
+        neutralFill: string;
+        /** Veil over the screen behind a dialog. */
+        scrim: string;
         /** Macro bars: fill and track. */
         protein: string;
         proteinTrack: string;
@@ -69,6 +73,8 @@ export const lightTheme: Theme = {
         nutFill: p.nutFill,
         accentText: p.accentText,
         accentSoft: p.accentSoft,
+        scrim: p.scrim,
+        neutralFill: p.line,
         protein: p.oliveFill,
         proteinTrack: p.oliveSoft,
         carbs: p.saffronFill,
@@ -105,6 +111,8 @@ export const darkTheme: Theme = {
         nutFill: p.nutFill,
         accentText: p.accentFill,
         accentSoft: p.darkAccentSoft,
+        scrim: p.darkScrim,
+        neutralFill: p.darkNeutralFill,
         protein: p.oliveFill,
         proteinTrack: p.darkOliveSoft,
         carbs: p.saffronFill,

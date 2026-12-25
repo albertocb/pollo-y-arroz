@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
@@ -20,6 +20,7 @@ import { t } from '../i18n';
 import { checkFoods } from '../repositories/allergens';
 import { getFood, searchFoods } from '../repositories/foods';
 import { archiveIntakeItem, getIntakeItem, itemWithFood, saveIntakeItem, type IntakeItem, type IntakeKind } from '../repositories/intakes';
+import { showDialog } from '../store/dialog';
 import { useSupplementFood } from '../store/supplementFood';
 import { spacing, useTheme } from '../theme/theme';
 
@@ -97,13 +98,13 @@ export default function Supplement() {
         };
         // Weight rises with water in the muscle at first: said once, when it is added.
         const go = () => confirmAllergens(findings, name.trim(), store);
-        if (kind === 'creatine' && !saved) return Alert.alert(t('supplement.creatineTitle'), t('supplement.creatineBody'), [{ text: t('supplement.understood'), onPress: go }]);
+        if (kind === 'creatine' && !saved) return showDialog(t('supplement.creatineTitle'), t('supplement.creatineBody'), [{ text: t('supplement.understood'), onPress: go }]);
         go();
     };
 
     // Takes the item instead of reading `saved!`: the React Compiler would read it on every render, also when there is none.
     const remove = (item: IntakeItem) =>
-        Alert.alert(t('supplement.removeTitle', { name: item.name }), t('supplement.removeBody'), [
+        showDialog(t('supplement.removeTitle', { name: item.name }), t('supplement.removeBody'), [
             { text: t('common.cancel'), style: 'cancel' },
             {
                 text: t('supplement.remove'),

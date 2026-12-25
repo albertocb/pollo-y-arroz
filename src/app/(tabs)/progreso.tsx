@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -23,6 +23,7 @@ import { kcalByDay, proteinByDay } from '../../repositories/log';
 import { getProfile } from '../../repositories/profile';
 import { currentTargets } from '../../repositories/targets';
 import { deleteWeighIn, listWeighIns, saveWeighIn } from '../../repositories/weighIns';
+import { showDialog } from '../../store/dialog';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../../theme/theme';
 
 const signed = (pct: number) => `${pct > 0 ? '+' : ''}${formatNumber(pct, 2)}`;
@@ -58,7 +59,7 @@ export default function Progress() {
     const targetRate = profile?.phase ? (profile.ratePctPerWeek ?? PHASE_RATES[profile.phase].default) : null;
 
     const confirmDelete = (date: string) =>
-        Alert.alert(t('progress.deleteTitle', { date: dayLabel(date) }), undefined, [
+        showDialog(t('progress.deleteTitle', { date: dayLabel(date) }), undefined, [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('common.delete'), style: 'destructive', onPress: () => deleteWeighIn(db, date) },
         ]);
