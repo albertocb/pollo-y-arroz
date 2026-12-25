@@ -2,6 +2,17 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.9.1 — 2026-12-25
+
+### Cambios de aspecto
+
+- Los avisos y confirmaciones tienen ahora el estilo de la app, en claro y en
+  oscuro, con todos los botones rellenos de color.
+- En los dibujos de alérgenos, el pescado ya no es verde y el fruto seco es más
+  oscuro.
+- En modo oscuro, los botones de los alérgenos son claros, para que se lean
+  mejor.
+
 ## v0.9.0 — 2026-12-24
 
 ### Alergias e intolerancias
