@@ -164,7 +164,7 @@ __tests__/              Jest (componentes)
 plugins/                Plugins de configuración (firma de release, conexión con EarnBurn)
 scripts/release.sh      Publicar un APK firmado
 scripts/turno.sh        Turno para compilar y abrir emuladores (idéntico en todas las apps)
-docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md
+docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md, COCINA-Y-RECETAS.md (idea sin programar)
 ```
 
 La lógica de cálculo va en `src/domain/` y nunca en componentes. Las
