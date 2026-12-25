@@ -10,7 +10,7 @@ import * as dialog from '../src/store/dialog';
 let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() }, useLocalSearchParams: () => mockParams }));
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
-jest.mock('../src/repositories/allergens', () => ({ getUserAllergies: () => ({ declared: true, allergens: [] }), checkFoods: () => [], checkEach: () => new Map(), offFacts: () => [], saveOffAllergens: jest.fn() }));
+jest.mock('../src/repositories/allergens', () => ({ getUserAllergies: () => ({ declared: true, allergens: [] }), checkFoods: () => [], checkEach: () => new Map(), productFacts: () => [], saveProductAllergens: jest.fn() }));
 jest.mock('../src/db/client', () => ({ db: {} }));
 jest.mock('../src/db/useDbQuery', () => ({ useDbQuery: (read: (db: unknown) => unknown) => read({}) }));
 jest.mock('../src/repositories/foods', () => ({ getFood: jest.fn(), searchFoods: jest.fn(() => []) }));

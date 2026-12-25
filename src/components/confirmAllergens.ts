@@ -1,7 +1,7 @@
 import { alerts, type Finding } from '../domain/allergens/allergens';
 import { t } from '../i18n';
 import { showDialog } from '../store/dialog';
-import { lines } from './allergenLabels';
+import { alertLines } from './allergenLabels';
 
 /**
  * Asks before adding or logging something with an allergen the user has. It
@@ -12,7 +12,7 @@ export function confirmAllergens(findings: readonly Finding[], name: string, go:
     const found = alerts(findings);
     if (found.length === 0) return go();
     const dish = new Set(findings.flatMap((f) => f.foods.map((x) => x.id))).size > 1;
-    const body = [...lines(found, 'contains', dish), ...lines(found, 'may_contain', dish)].join('\n');
+    const body = alertLines(found, dish).join('\n');
     showDialog(
         t('allergens.confirmTitle', { name }),
         `${body}\n\n${t('allergens.confirmBody')}`,

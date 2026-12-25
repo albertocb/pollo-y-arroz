@@ -98,3 +98,15 @@ test('nothing is shown to who has no allergies', async () => {
     await render(<AllergenNotice findings={[]} foodId={7} />);
     expect(screen.toJSON()).toBeNull();
 });
+
+test('what is likely warns, is not said twice, and is asked before adding', async () => {
+    await render(<AllergenNotice findings={[{ ...finding('unconfirmed', [{ id: 7, name: 'Skimmed Milk' }]), likely: [{ id: 7, name: 'Skimmed Milk' }] }]} foodId={7} />);
+    expect(screen.getByText(/^(Probablemente lleva leche|Probably contains milk) \(/)).toBeTruthy();
+    expect(screen.queryByText(/^(Sin confirmar si lleva|Not confirmed whether)/)).toBeNull();
+    expect(screen.getByText(/^(Revisar etiqueta|Go through the label)$/)).toBeTruthy();
+    const go = jest.fn();
+    confirmAllergens([{ ...finding('unconfirmed'), likely: [{ id: 7, name: 'Pesto' }] }], 'Pesto', go);
+    expect(go).not.toHaveBeenCalled();
+    answer(1);
+    expect(go).toHaveBeenCalled();
+});

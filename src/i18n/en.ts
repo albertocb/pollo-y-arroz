@@ -665,6 +665,7 @@ export const en = {
     'allergens.contains': 'Contains {allergen}',
     'allergens.may_contain': 'May contain {allergen}',
     'allergens.unconfirmed': 'Not confirmed whether it has {allergen}',
+    'allergens.likely': 'Probably contains {allergen} (not confirmed)',
     'allergens.traces_off': 'May contain {allergen} (you turned off its traces warning)',
     'allergens.not_declared': 'The label does not declare {allergen} (read on {date})',
     'allergens.by_nature': 'Has no {allergen} by nature',

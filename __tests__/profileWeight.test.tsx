@@ -6,7 +6,7 @@ import { logWeighIn } from '../src/sharing/weight';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
-jest.mock('../src/repositories/allergens', () => ({ getUserAllergies: () => ({ declared: true, allergens: [] }), checkFoods: () => [], checkEach: () => new Map(), offFacts: () => [], saveOffAllergens: jest.fn() }));
+jest.mock('../src/repositories/allergens', () => ({ getUserAllergies: () => ({ declared: true, allergens: [] }), checkFoods: () => [], checkEach: () => new Map(), productFacts: () => [], saveProductAllergens: jest.fn() }));
 jest.mock('../src/db/client', () => ({ db: {} }));
 jest.mock('../src/db/useDbQuery', () => ({ useDbQuery: (read: (db: unknown) => unknown) => read({}) }));
 jest.mock('../src/backup/backup', () => ({ useLastBackup: () => null }));
