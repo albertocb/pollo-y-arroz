@@ -26,7 +26,7 @@ export const OFF_SERVER: { url: string; headers: Record<string, string> } = OFF_
     : { url: 'https://world.openfoodfacts.org', headers: {} };
 
 // `quantity` must be asked for too: without it OFF leaves out `product_quantity`.
-const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit,allergens_tags,traces_tags';
+const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit,allergens_tags,traces_tags,categories_tags';
 
 /**
  * Where Alberto shops (2026-12-21): the United Kingdom. Chain-internal codes
@@ -88,6 +88,55 @@ function allergenTags(value: unknown): Allergen[] {
     return [...new Set(value.flatMap((tag) => (typeof tag === 'string' && Object.hasOwn(ALLERGEN_TAGS, tag) ? [ALLERGEN_TAGS[tag]] : [])))];
 }
 
+/**
+ * OFF's categories whose foods have the allergen by nature. Its allergen list
+ * comes from the ingredients, which volunteers often leave out: many plain
+ * milks have none. Only categories that leave no doubt: "nuts" also has
+ * chestnuts, and breads may be gluten free.
+ */
+const ALLERGEN_CATEGORIES: Record<string, Allergen> = {
+    'en:dairies': 'milk',
+    'en:milks': 'milk',
+    'en:cheeses': 'milk',
+    'en:yogurts': 'milk',
+    'en:butters': 'milk',
+    'en:eggs': 'eggs',
+    'en:fishes': 'fish',
+    'en:fishes-and-their-products': 'fish',
+    'en:crustaceans': 'crustaceans',
+    'en:mollusc': 'molluscs',
+    'en:peanuts': 'peanuts',
+    'en:peanut-butters': 'peanuts',
+    'en:almonds': 'nuts',
+    'en:hazelnuts': 'nuts',
+    'en:walnuts': 'nuts',
+    'en:cashew-nuts': 'nuts',
+    'en:pecan-nuts': 'nuts',
+    'en:pistachios': 'nuts',
+    'en:brazil-nuts': 'nuts',
+    'en:macadamia-nuts': 'nuts',
+    'en:mixed-nuts': 'nuts',
+    'en:wheats': 'gluten',
+    'en:wheat-flours': 'gluten',
+    'en:wheat-breads': 'gluten',
+    'en:tofu': 'soybeans',
+    'en:soy-based-drinks': 'soybeans',
+    'en:mustards': 'mustard',
+    'en:tahini': 'sesame',
+    'en:sesame': 'sesame',
+    'en:celery': 'celery',
+};
+
+/** Vegan versions are sometimes filed under what they imitate: then the category proves nothing of animal origin. */
+const IMITATIONS = ['en:dairy-substitutes', 'en:milk-substitutes', 'en:egg-substitutes', 'en:vegan-products'];
+const ANIMAL: readonly Allergen[] = ['milk', 'eggs', 'fish', 'crustaceans', 'molluscs'];
+
+function allergensByCategory(value: unknown): Allergen[] {
+    if (!Array.isArray(value)) return [];
+    const imitation = IMITATIONS.some((tag) => value.includes(tag));
+    return value.flatMap((tag) => (typeof tag === 'string' && Object.hasOwn(ALLERGEN_CATEGORIES, tag) ? [ALLERGEN_CATEGORIES[tag]] : [])).filter((a) => !(imitation && ANIMAL.includes(a)));
+}
+
 const KJ_PER_KCAL = 4.184;
 
 function number(value: unknown): number | null {
@@ -138,7 +187,7 @@ export function parseProduct(code: string, body: unknown): OffProduct | null {
         fiber: number(n['fiber_100g']),
         countries,
         packGrams: packGrams(product.product_quantity, product.product_quantity_unit),
-        allergens: { contains: allergenTags(product.allergens_tags), mayContain: allergenTags(product.traces_tags) },
+        allergens: { contains: [...new Set([...allergenTags(product.allergens_tags), ...allergensByCategory(product.categories_tags)])], mayContain: allergenTags(product.traces_tags) },
     };
 }
 

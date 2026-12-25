@@ -12,14 +12,15 @@ import { Header } from '../components/Header';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
-import { check } from '../domain/allergens/allergens';
+import { check, type Allergen } from '../domain/allergens/allergens';
+import { allergensInName } from '../domain/allergens/names';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { pickFood } from '../domain/nutrition/pickedFood';
 import { deviceLanguage, t } from '../i18n';
-import { getUserAllergies, offFacts, saveOffAllergens } from '../repositories/allergens';
+import { getUserAllergies, productFacts, saveProductAllergens } from '../repositories/allergens';
 import { createFood, getFood } from '../repositories/foods';
 import { addToShopping } from '../repositories/shopping';
-import { COFID_ATTRIBUTION, suggestFoods, type Suggestion } from '../sources/cofid';
+import { COFID_ATTRIBUTION, sharedAllergens, suggestFoods, type Suggestion } from '../sources/cofid';
 import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/genericFoods';
 import { canContribute, type LabelValues } from '../sources/offContribute';
 import { isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
@@ -56,6 +57,8 @@ export default function NewFood() {
     const [packGrams, setPackGrams] = useState('');
     const [valuesFrom, setValuesFrom] = useState<ValuesFrom>(null);
     const [picked, setPicked] = useState<string | null>(null);
+    // Stays if the user then corrects the values: only going through the label takes a warning off.
+    const [similar, setSimilar] = useState<readonly Allergen[]>([]);
     const [error, setError] = useState<string | null>(null);
     // What the user copied from the label: the only values that may be sent to Open Food Facts.
     const [typed, setTyped] = useState<(keyof Values)[]>([]);
@@ -101,13 +104,16 @@ export default function NewFood() {
         setValues({ kcal: show(f.kcal), protein: show(f.protein), carbs: show(f.carbs), fat: show(f.fat), fiber: show(f.fiber) });
         setValuesFrom(f.source);
         setPicked(f.name);
+        setSimilar(f.allergens);
         setTyped([]);
     };
 
     const current = fromOff ? lookup.product : null;
-    // Not saved yet, so checked from Open Food Facts' answer; the label can be gone through once it is.
+    // Not saved yet, so checked from Open Food Facts' answer and the similar food picked; the label can be gone through once it is.
     const mine = useDbQuery(getUserAllergies).allergens;
-    const findings = lookup === 'loading' ? [] : check([{ id: 0, name, generic: null, facts: current ? offFacts(current.allergens) : [] }], mine);
+    const findings = lookup === 'loading' ? [] : check([{ id: 0, name, generic: null, facts: productFacts(current?.allergens ?? null, similar), hints: [...allergensInName(name), ...sharedAllergens(suggestions)] }], mine);
+    // A food typed by hand says something only when there is something to say.
+    const showNotice = barcode != null || findings.some((f) => f.status === 'contains' || f.likely);
     const canAdd = barcode != null && lookup !== 'loading' && lookup != null && lookup.kind !== 'offline' && !offComplete && canContribute(barcode, current);
 
     const addToOff = () => {
@@ -142,7 +148,7 @@ export default function NewFood() {
         const source = valuesFrom === 'off' ? OFF_SOURCE : valuesFrom ? SOURCE_NAMES[valuesFrom] : undefined;
         const store = () => {
             const id = createFood(db, { name, brand, state, kcal, protein, carbs, fat, fiber, barcode, source, packGrams: pack });
-            if (current) saveOffAllergens(db, id, current.allergens);
+            saveProductAllergens(db, id, current?.allergens ?? null, similar);
             if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: id, ...(params.date ? { date: params.date, meal: params.meal } : {}) } });
             // The pack weight is saved with the food: a quick batch starts from it, now and next time.
             if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: id } });
@@ -209,7 +215,7 @@ export default function NewFood() {
                     </View>
                 </>
             ) : null}
-            {barcode ? <AllergenNotice findings={findings} /> : null}
+            {showNotice ? <AllergenNotice findings={findings} /> : null}
             {suggestions.length ? (
                 <Card style={{ gap: spacing.s }}>
                     <View>

@@ -98,3 +98,10 @@ test('nothing is shown to who has no allergies', async () => {
     await render(<AllergenNotice findings={[]} foodId={7} />);
     expect(screen.toJSON()).toBeNull();
 });
+
+test('what the name points to stands out, and is not said twice', async () => {
+    await render(<AllergenNotice findings={[{ ...finding('unconfirmed', [{ id: 7, name: 'Skimmed Milk' }]), likely: [{ id: 7, name: 'Skimmed Milk' }] }]} foodId={7} />);
+    expect(screen.getByText(/^(Sin confirmar, pero parece llevar leche|Not confirmed, but it seems to contain milk)$/)).toBeTruthy();
+    expect(screen.queryByText(/^(Sin confirmar si lleva|Not confirmed whether)/)).toBeNull();
+    expect(screen.getByText(/^(Revisar etiqueta|Go through the label)$/)).toBeTruthy();
+});

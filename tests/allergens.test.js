@@ -7,12 +7,14 @@ const { drizzle } = require('drizzle-orm/expo-sqlite');
 const schema = require('../.tmp-test/db/schema');
 const { alerts, ALLERGENS, check, FACT_SOURCES, PRESENCES } = require('../.tmp-test/domain/allergens/allergens');
 const { GENERIC_ALLERGENS } = require('../.tmp-test/domain/allergens/generic');
+const { allergensInName } = require('../.tmp-test/domain/allergens/names');
 const repo = require('../.tmp-test/repositories/allergens');
 const { createFood, getGenericFood, seedGenericFoods } = require('../.tmp-test/repositories/foods');
 const { createBatch } = require('../.tmp-test/repositories/batches');
 const { getProfile, saveProfile } = require('../.tmp-test/repositories/profile');
 const { dumpTables, restoreTables } = require('../.tmp-test/repositories/backup');
 const { GENERIC_FOODS } = require('../.tmp-test/sources/genericFoods');
+const { sharedAllergens, suggestFoods } = require('../.tmp-test/sources/cofid');
 const { parseProduct, productUrl } = require('../.tmp-test/sources/openFoodFacts');
 
 const DAY = '2026-12-24';
@@ -109,13 +111,13 @@ test('the label the user read stays above Open Food Facts', async () => {
   const id = packed(db, 'Pesto', '8076809513753');
   const now = () => repo.checkFoods(db, [id])[0];
   assert.equal(now().status, 'unconfirmed');
-  repo.saveOffAllergens(db, id, { contains: [], mayContain: ['milk'] }, DAY);
+  repo.saveProductAllergens(db, id, { contains: [], mayContain: ['milk'] }, [], DAY);
   assert.equal(now().status, 'may_contain');
-  repo.saveOffAllergens(db, id, { contains: ['milk'], mayContain: ['milk'] }, DAY);
+  repo.saveProductAllergens(db, id, { contains: ['milk'], mayContain: ['milk'] }, [], DAY);
   assert.equal(now().status, 'contains');
   repo.saveLabel(db, id, { soybeans: 'contains' }, DAY);
   assert.deepEqual(now(), { allergen: 'milk', status: 'not_declared', foods: [{ id, name: 'Pesto' }], checkedOn: DAY });
-  repo.saveOffAllergens(db, id, { contains: ['milk'], mayContain: [] }, DAY);
+  repo.saveProductAllergens(db, id, { contains: ['milk'], mayContain: [] }, [], DAY);
   assert.equal(now().status, 'not_declared');
 });
 
@@ -142,4 +144,71 @@ test('an old copy restores as "never said", and keeps what bundled foods have', 
   assert.equal(repo.getUserAllergies(db).declared, false);
   repo.saveUserAllergies(db, milk, DAY);
   assert.equal(repo.checkFoods(db, [getGenericFood(db, 'butter').id])[0].status, 'contains');
+});
+
+test('a name gives a hint, in Spanish and English, and is not fooled by lookalikes', () => {
+  const cases = {
+    'British Skimmed Milk': ['milk'],
+    'Leche desnatada sin lactosa': ['milk'],
+    'Leche de coco': [],
+    'Almond milk': ['nuts'],
+    'Leche de soja': ['soybeans'],
+    'Peanut butter': ['peanuts'],
+    'Crema de cacahuete': ['peanuts'],
+    'Butter beans': [],
+    'Butternut squash': [],
+    'Gluten free bread': [],
+    'Rice noodles': [],
+    'Atún al natural': ['fish'],
+    'Nuez moscada': [],
+    'Oyster mushrooms': [],
+    'Arroz redondo': [],
+  };
+  for (const [name, expected] of Object.entries(cases)) assert.deepEqual(allergensInName(name), expected, name);
+  // The bundled foods, whose allergens were checked by hand, agree with their names.
+  for (const f of GENERIC_FOODS)
+    for (const name of [f.name.es, f.name.en])
+      for (const a of allergensInName(name)) assert.ok(GENERIC_ALLERGENS[f.key].contains.includes(a), `${name}: ${a}`);
+});
+
+test('a hint makes "unconfirmed" stand out, and never says more or less than that', () => {
+  const hinted = { ...food(), hints: ['milk'] };
+  const [found] = check([hinted, food([], null, 2)], milk);
+  assert.equal(found.status, 'unconfirmed');
+  assert.deepEqual(found.likely, [{ id: 1, name: 'food 1' }]);
+  assert.equal(alerts([found]).length, 0);
+  const [read] = check([{ ...hinted, facts: [fact('not_declared')] }], milk);
+  assert.equal(read.status, 'not_declared');
+  assert.equal(read.likely, undefined);
+});
+
+test('Open Food Facts files a milk without allergens under milks: that counts', () => {
+  assert.match(productUrl('1'), /categories_tags/);
+  const parse = (categories_tags, rest = {}) => parseProduct('1', { status: 1, product: { categories_tags, ...rest } }).allergens.contains;
+  // Cowbelle skimmed milk, 4088600003788.
+  assert.deepEqual(parse(['en:dairies', 'en:milks-liquid-and-powder', 'en:milks', 'en:skimmed-milks']), ['milk']);
+  assert.deepEqual(parse(['en:milks'], { allergens_tags: ['en:milk'] }), ['milk']);
+  assert.deepEqual(parse(['en:dairies', 'en:dairy-substitutes', 'en:tofu']), ['soybeans']);
+  assert.deepEqual(parse(['en:nuts', 'en:breads', 'toString', 3]), []);
+  assert.deepEqual(parse('en:milks'), []);
+});
+
+test('the similar food picked for a product brings its allergens, below the label', async () => {
+  const db = await freshDb();
+  repo.saveUserAllergies(db, milk, DAY);
+  const offered = suggestFoods('Skimmed milk', 'es');
+  assert.deepEqual(sharedAllergens(offered), ['milk']);
+  assert.deepEqual(sharedAllergens(offered.slice(0, 1)), []);
+  const id = packed(db, 'Producto', '4088600003788');
+  const now = () => repo.checkFoods(db, [id])[0];
+  assert.equal(now().status, 'unconfirmed');
+  // The same allergen from both: one fact, the worst.
+  repo.saveProductAllergens(db, id, { contains: [], mayContain: ['milk'] }, offered[0].allergens, DAY);
+  assert.equal(now().status, 'contains');
+  repo.saveLabel(db, id, {}, DAY);
+  assert.equal(now().status, 'not_declared');
+  repo.saveProductAllergens(db, id, null, ['milk'], DAY);
+  assert.equal(now().status, 'not_declared');
+  // A product saved before this, with nothing known, is hinted by its name.
+  assert.equal(repo.checkFoods(db, [packed(db, 'Semi Skimmed Milk')])[0].likely.length, 1);
 });

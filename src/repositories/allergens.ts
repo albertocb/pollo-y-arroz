@@ -1,8 +1,9 @@
 import { asc, eq, inArray } from 'drizzle-orm';
 import { batchIngredients, foodAllergens, foods, profile, userAllergens } from '../db/schema';
 import { localDate } from '../domain/common/dates';
-import { ALLERGENS, check, type Allergen, type Fact, type Finding, type FoodCheck, type Presence, type UserAllergen } from '../domain/allergens/allergens';
+import { ALLERGENS, check, type Allergen, type Fact, type FactSource, type Finding, type FoodCheck, type Presence, type UserAllergen } from '../domain/allergens/allergens';
 import { GENERIC_ALLERGENS } from '../domain/allergens/generic';
+import { allergensInName } from '../domain/allergens/names';
 import type { Db } from './types';
 
 /** `declared` false: the user has never said, which is not the same as having none. */
@@ -26,18 +27,24 @@ export function saveUserAllergies(db: Db, allergens: readonly UserAllergen[], to
 /** What Open Food Facts says of a product: it only ever adds warnings. */
 export type OffAllergens = { contains: Allergen[]; mayContain: Allergen[] };
 
-export function offFacts(off: OffAllergens, today = localDate()): Fact[] {
-    const fact = (presence: Presence) => (allergen: Allergen): Fact => ({ allergen, presence, source: 'off', checkedOn: today });
-    return [...off.contains.map(fact('contains')), ...off.mayContain.filter((a) => !off.contains.includes(a)).map(fact('may_contain'))];
+/** With `similar`, also what the generic food picked for it contains. One fact per allergen, the worst. */
+export function productFacts(off: OffAllergens | null, similar: readonly Allergen[] = [], today = localDate()): Fact[] {
+    const { contains, mayContain } = off ?? { contains: [], mayContain: [] };
+    const fact = (presence: Presence, source: FactSource) => (allergen: Allergen): Fact => ({ allergen, presence, source, checkedOn: today });
+    return [
+        ...contains.map(fact('contains', 'off')),
+        ...similar.filter((a) => !contains.includes(a)).map(fact('contains', 'similar')),
+        ...mayContain.filter((a) => !contains.includes(a) && !similar.includes(a)).map(fact('may_contain', 'off')),
+    ];
 }
 
-/** Keeps what Open Food Facts said when the product was scanned. A label the user read stays above it. */
-export function saveOffAllergens(db: Db, foodId: number, off: OffAllergens, today = localDate()): void {
+/** Keeps what Open Food Facts and the similar food said when the product was added. A label the user read stays above it. */
+export function saveProductAllergens(db: Db, foodId: number, off: OffAllergens | null, similar: readonly Allergen[] = [], today = localDate()): void {
     db.transaction((tx) => {
         const known = tx.select().from(foodAllergens).where(eq(foodAllergens.foodId, foodId)).all();
         if (known.some((f) => f.source === 'label')) return;
         tx.delete(foodAllergens).where(eq(foodAllergens.foodId, foodId)).run();
-        const facts = offFacts(off, today);
+        const facts = productFacts(off, similar, today);
         if (facts.length) tx.insert(foodAllergens).values(facts.map((f) => ({ foodId, ...f }))).run();
     });
 }
@@ -65,6 +72,7 @@ export function foodChecks(db: Db, foodIds: readonly number[]): FoodCheck[] {
             name: food?.name ?? '?',
             generic: (food?.genericKey && GENERIC_ALLERGENS[food.genericKey]) || null,
             facts: facts.filter((f) => f.foodId === id),
+            hints: food ? allergensInName(food.name) : [],
         };
     });
 }

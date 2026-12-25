@@ -128,6 +128,10 @@ El Reino Unido exige los mismos 14
   ficha de la barrita Mars (5000159407236, servidor de pruebas, 2026-12-24) solo
   dedujo leche y soja, aunque los ingredientes incluyen malta de cebada y clara
   de huevo. Por eso en la app solo añade avisos.
+- A muchas fichas de Open Food Facts les falta el alérgeno: de 12 leches
+  Cowbelle, 7 no lo tenían (servidor de pruebas, 2026-12-25). Por eso la app
+  también usa la categoría del producto y el alimento parecido que elige el
+  usuario. El nombre solo es una pista: destaca «sin confirmar», no afirma nada.
 - Qué lleva cada alimento genérico: `src/domain/allergens/generic.ts`, revisado
   a mano. Es criterio propio, prudente: ante la duda, «sin confirmar».
 - La fenilcetonuria (el aviso «contiene una fuente de fenilalanina») es una

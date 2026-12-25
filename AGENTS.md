@@ -29,7 +29,8 @@ volumen, mantenimiento y definición. Sin esteroides ni GLP-1. Detalle en
 7. Alérgenos: los 14 de la UE (Reglamento 1169/2011), con reglas fijas en
    `src/domain/allergens/`, nunca a criterio de una IA. Sin dato es «sin
    confirmar», nunca «no lleva»; solo la etiqueta leída por el usuario permite
-   decir «no lo declara»; Open Food Facts solo añade avisos. La app avisa y pide
+   decir «no lo declara»; Open Food Facts, el alimento parecido que se elige y el nombre
+   (`names.ts`, solo una pista) solo añaden avisos. La app avisa y pide
    confirmación, no bloquea, y nunca dice «seguro» ni «apto». Un alimento
    genérico nuevo va también en `generic.ts`.
 8. Seguridad: respetar suelos de ingesta y avisos de `EVIDENCIA §7`. No es

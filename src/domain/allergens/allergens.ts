@@ -13,7 +13,8 @@ export type Allergen = (typeof ALLERGENS)[number];
 export const PRESENCES = ['contains', 'may_contain', 'not_declared'] as const;
 export type Presence = (typeof PRESENCES)[number];
 
-export const FACT_SOURCES = ['label', 'off'] as const;
+/** `similar`: the generic food the user picked as the closest to the product. Like `off`, it only adds warnings. */
+export const FACT_SOURCES = ['label', 'off', 'similar'] as const;
 export type FactSource = (typeof FACT_SOURCES)[number];
 
 /** One allergen the user has, and whether "may contain" warns too. */
@@ -35,10 +36,10 @@ export type Status = 'contains' | 'may_contain' | 'unconfirmed' | 'traces_off' |
 /** Worst first. */
 const ORDER: readonly Status[] = ['contains', 'may_contain', 'unconfirmed', 'traces_off', 'not_declared', 'by_nature'];
 
-export type FoodCheck = { id: number; name: string; generic: GenericFacts | null; facts: readonly Fact[] };
+export type FoodCheck = { id: number; name: string; generic: GenericFacts | null; facts: readonly Fact[]; /** What its name, or the foods like it, point to. */ hints?: readonly Allergen[] };
 
 /** What the app says of one of the user's allergens in a food or dish: the worst status, and the foods that give it. */
-export type Finding = { allergen: Allergen; status: Status; foods: { id: number; name: string }[]; /** Oldest label reading behind a "not declared". */ checkedOn: string | null };
+export type Finding = { allergen: Allergen; status: Status; foods: { id: number; name: string }[]; /** Oldest label reading behind a "not declared". */ checkedOn: string | null; /** Of the unconfirmed foods, those that by their name seem to have it. */ likely?: { id: number; name: string }[] };
 
 function statusOf(food: FoodCheck, { allergen, traces }: UserAllergen): { status: Status; checkedOn: string | null } {
     const fact = food.facts.find((f) => f.allergen === allergen);
@@ -59,11 +60,12 @@ export function check(foods: readonly FoodCheck[], user: readonly UserAllergen[]
         const mine = user.find((u) => u.allergen === allergen);
         if (!mine) return [];
         if (foods.length === 0) return [{ allergen, status: 'unconfirmed', foods: [], checkedOn: null }];
-        const each = foods.map((food) => ({ id: food.id, name: food.name, ...statusOf(food, mine) }));
+        const each = foods.map((food) => ({ id: food.id, name: food.name, hinted: !!food.hints?.includes(allergen), ...statusOf(food, mine) }));
         const status = ORDER.find((s) => each.some((e) => e.status === s))!;
         const behind = each.filter((e) => e.status === status);
         const dates = behind.map((e) => e.checkedOn).filter((d) => d != null);
-        return [{ allergen, status, foods: behind.map(({ id, name }) => ({ id, name })), checkedOn: dates.sort()[0] ?? null }];
+        const likely = status === 'unconfirmed' ? behind.filter((e) => e.hinted).map(({ id, name }) => ({ id, name })) : [];
+        return [{ allergen, status, foods: behind.map(({ id, name }) => ({ id, name })), checkedOn: dates.sort()[0] ?? null, ...(likely.length ? { likely } : null) }];
     });
 }
 

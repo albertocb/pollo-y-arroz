@@ -8,6 +8,9 @@
  * as genericFoods.ts (docs/EVIDENCIA.md §8). They are not added to the user's
  * food list: only the one the user picks is saved, under its own name.
  */
+import type { Allergen } from '../domain/allergens/allergens';
+import { GENERIC_ALLERGENS } from '../domain/allergens/generic';
+import { allergensInName } from '../domain/allergens/names';
 import { bestMatches, prepareName, type PreparedName } from '../domain/nutrition/foodMatch';
 import type { Language } from '../i18n';
 import { COFID_ROWS } from './cofidFoods';
@@ -17,7 +20,7 @@ import { GENERIC_FOODS, type FoodState, type GenericSource } from './genericFood
 export type CofidRow = readonly [string, string, FoodState, number, number, number, number, number | null];
 
 /** A food the app can offer for a product it does not know, per 100 g. */
-export type Suggestion = { id: string; name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; fiber: number | null; source: GenericSource };
+export type Suggestion = { id: string; name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; fiber: number | null; source: GenericSource; /** What it contains by nature, for the product it is picked for. */ allergens: readonly Allergen[] };
 
 /** What OGL v3 asks to show next to CoFID's values. */
 export const COFID_ATTRIBUTION = 'CoFID 2021, Public Health England. Contains public sector information licensed under the Open Government Licence v3.0.';
@@ -26,7 +29,7 @@ type Candidate = { names: readonly PreparedName[]; suggestion: (language: Langua
 
 const fromRow = ([code, name, state, kcal, protein, carbs, fat, fiber]: CofidRow): Candidate => ({
     names: [prepareName(name)],
-    suggestion: () => ({ id: `cofid:${code}:${name}`, name, state, kcal, protein, carbs, fat, fiber, source: 'cofid' }),
+    suggestion: () => ({ id: `cofid:${code}:${name}`, name, state, kcal, protein, carbs, fat, fiber, source: 'cofid', allergens: allergensInName(name) }),
 });
 
 /**
@@ -43,12 +46,17 @@ const allCandidates = (): Candidate[] =>
     ...GENERIC_FOODS.map(
         (g): Candidate => ({
             names: [prepareName(g.name.es), prepareName(g.name.en)],
-            suggestion: (language) => ({ id: `generic:${g.key}`, name: g.name[language], state: g.state, kcal: g.kcal, protein: g.protein, carbs: g.carbs, fat: g.fat, fiber: g.fiber, source: g.source }),
+            suggestion: (language) => ({ id: `generic:${g.key}`, name: g.name[language], state: g.state, kcal: g.kcal, protein: g.protein, carbs: g.carbs, fat: g.fat, fiber: g.fiber, source: g.source, allergens: GENERIC_ALLERGENS[g.key]?.contains ?? [] }),
         }),
     ),
     // A CoFID food already bundled is offered once, under its bundled name.
     ...COFID_ROWS.filter((r) => !BUNDLED.has(r[0])).map(fromRow),
     ]);
+
+/** The allergens all of these foods have: with every likely match a milk, so is probably the product. One alone proves little. */
+export function sharedAllergens(foods: readonly Suggestion[]): Allergen[] {
+    return foods.length < 2 ? [] : foods[0].allergens.filter((a) => foods.every((f) => f.allergens.includes(a)));
+}
 
 /** The foods closest to a product name (English or common Spanish words), best first. */
 export function suggestFoods(name: string, language: Language, limit = 3): Suggestion[] {
