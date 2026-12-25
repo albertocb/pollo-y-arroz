@@ -19,6 +19,7 @@ import { deviceLanguage } from '../i18n';
 import { syncReminders } from '../notifications/reminders';
 import { seedGenericFoods } from '../repositories/foods';
 import { syncSharing } from '../sharing/earnBurn';
+import { syncWeight } from '../sharing/weight';
 import { useAppearance } from '../store/appearance';
 import { useUpdates } from '../store/updates';
 import { useTheme } from '../theme/theme';
@@ -54,6 +55,7 @@ export default function RootLayout() {
 
     useMealReminders(ready && success && !error);
     useSharedTotals(ready && success && !error);
+    useSharedWeight(ready && success && !error);
     useDailyUpdateCheck();
 
     if (!ready) return null;
@@ -119,6 +121,18 @@ function useSharedTotals(dbReady: boolean) {
             changes.remove();
             state.remove();
         };
+    }, [dbReady]);
+}
+
+/** Brings in the weigh-ins of other apps on opening the app and on coming back to it. Those typed here go out as they are saved. */
+function useSharedWeight(dbReady: boolean) {
+    useEffect(() => {
+        if (!dbReady) return;
+        void syncWeight(db);
+        const state = AppState.addEventListener('change', (s) => {
+            if (s === 'active') void syncWeight(db);
+        });
+        return () => state.remove();
     }, [dbReady]);
 }
 

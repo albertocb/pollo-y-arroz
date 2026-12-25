@@ -187,6 +187,22 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   decidirá más adelante.
 - Compartir con EarnBurn no viaja en la copia: se activa a mano en cada móvil.
 
+### Peso con Health Connect (pedido por Alberto el 2026-12-25)
+
+- **Solo el peso**, no la grasa corporal. Se lee y se escribe, para apuntarlo una
+  vez en esta app o en EarnBurn. Apagado hasta que se activa en Perfil; no viaja
+  en la copia de seguridad.
+- **Cuenta la última pesada de cada día**, venga de donde venga. Lo que llega de
+  otra app nunca se vuelve a escribir, para que no rebote entre las dos.
+- **Al activarlo se respetan las pesadas que ya había** (no se sabe a qué hora
+  fueron) y se rellenan los días vacíos, hasta 30 atrás. Cuentan para la
+  tendencia y el mantenimiento medido, así que pueden moverlo algo.
+- **Borrar una pesada** la borra de Health Connect si se escribió desde aquí. Si
+  es de otra app no se puede, pero se recuerda para que no reaparezca.
+- `react-native-health-connect` se queda en la 5.x: la 6 pide React Native 0.89.
+  Exige Android 8 (`minSdkVersion` 26). Reglas del otro lado, en
+  `docs/body-sharing.md` de EarnBurn.
+
 ### Patrones de comidas (decidido con Alberto el 2026-12-17)
 
 - **Dos patrones fijos**: lunes a viernes y fin de semana. Cada uno tiene

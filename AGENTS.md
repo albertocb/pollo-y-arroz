@@ -150,7 +150,9 @@ src/hooks/              Hooks comunes. `useToday` da la fecha de hoy a las panta
                         queda en el día en que se abrió la app
 src/store/              Stores de Zustand (borradores, apariencia, aviso de actualizaciones)
 src/media/              Fotos de recetas (solo en la carpeta de la app)
-src/sharing/            Totales del día para EarnBurn (shared-health-contract), apagado por defecto
+src/sharing/            Totales del día para EarnBurn (shared-health-contract) y peso con Health Connect, apagados por
+                        defecto. Una pesada del usuario se guarda o borra con `logWeighIn` y `removeWeighIn` (weight.ts),
+                        nunca directamente en el repositorio, o no se compartiría
 src/backup/             Copia de seguridad: archivo, fotos y ajustes (las tablas, en repositories/backup.ts)
 src/notifications/      Avisos locales de comidas (expo-notifications)
 src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta "Azafrán · rellenos suaves")

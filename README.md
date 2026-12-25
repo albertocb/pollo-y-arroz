@@ -129,6 +129,10 @@ Si lo activas en Perfil, EarnBurn puede leer en tu mismo móvil los totales de
 cada día (calorías, macros, agua, cafeína y suplementos), sin pasar por internet.
 Viene apagado.
 
+También puedes activar que el peso se comparta con otras apps mediante Health
+Connect, el almacén de datos de salud de Android: se lee y se escribe en el
+móvil, sin internet, y cada app necesita tu permiso. También viene apagado.
+
 La copia de seguridad solo sale del móvil si la envías tú. No lleva contraseña:
 guárdala donde solo tú puedas verla. La app no entra en la copia automática de
 Google de Android.

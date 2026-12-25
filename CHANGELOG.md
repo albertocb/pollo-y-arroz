@@ -11,6 +11,9 @@ Formato: una sección por versión publicada, la más reciente arriba.
   prefieres pesarlos, cambia a gramos y la app tiene en cuenta que un litro de
   aceite pesa menos que uno de leche.
 - Lo que ya tenías guardado no cambia.
+- El peso puede ir y venir con EarnBurn y otras apps mediante Health Connect,
+  para apuntarlo una sola vez. Se activa en Perfil y viene apagado.
+- La app necesita ahora Android 8 o posterior.
 
 ## v0.9.1 — 2026-12-25
 
