@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
+import { UnitField } from '../components/AmountField';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -253,11 +254,8 @@ export default function NewFood() {
                         <Field label={t('food.brand')} value={brand} onChangeText={setBrand} />
                     </View>
                     <View style={{ gap: spacing.xs }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.m }}>
-                            <Field label={t('food.pack')} numeric value={pack} onChangeText={setPack} placeholder={packUnit === 'L' ? '1,136' : t('food.packPlaceholder')} />
-                            <View style={{ flex: 1, paddingBottom: 6 }}>
-                                <Chips<PackUnit> options={(['g', 'L'] as const).map((u) => ({ value: u, label: u }))} value={packUnit} onChange={choosePackUnit} />
-                            </View>
+                        <View style={{ flexDirection: 'row' }}>
+                            <UnitField<PackUnit> label={t('food.pack')} units={['g', 'L']} unit={packUnit} onUnit={choosePackUnit} value={pack} onChangeText={setPack} placeholder={packUnit === 'L' ? '1,136' : t('food.packPlaceholder')} />
                         </View>
                         {packUnit === 'L' && pack.trim() ? (
                             <AppText variant="caption" secondary={!packInvalid} style={packInvalid ? { color: colors.overText } : undefined}>

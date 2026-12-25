@@ -9,14 +9,16 @@ import { AppText } from './AppText';
  */
 const REVEAL = 6;
 
-/** A labelled text box. Numbers get the numeric keyboard straight away with `numeric`. */
-export function Field({ label, suffix, numeric, error, style, ...rest }: TextInputProps & { label: string; suffix?: string; numeric?: boolean; error?: string | null }) {
+/** A labelled text box. Numbers get the numeric keyboard straight away with `numeric`. With `hideLabel` the label is only read aloud: it is drawn elsewhere. */
+export function Field({ label, hideLabel, suffix, numeric, error, style, ...rest }: TextInputProps & { label: string; hideLabel?: boolean; suffix?: string; numeric?: boolean; error?: string | null }) {
     const { colors } = useTheme();
     return (
         <View style={{ gap: spacing.xs, flex: 1 }}>
-            <AppText variant="label" secondary>
-                {label}
-            </AppText>
+            {hideLabel ? null : (
+                <AppText variant="label" secondary>
+                    {label}
+                </AppText>
+            )}
             <View
                 style={{
                     flexDirection: 'row',
