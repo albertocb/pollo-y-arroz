@@ -35,7 +35,7 @@ function ContributeForm({ draft }: { draft: ContributionDraft }) {
     const [name, setName] = useState(current?.name || draft.name);
     // Packs are bought in the United Kingdom unless the user says otherwise.
     const [language, setLanguage] = useState<PackLanguage>('en');
-    const [per, setPer] = useState<LabelPer>('100g');
+    const [per, setPer] = useState<LabelPer>(draft.per);
     const [photos, setPhotos] = useState<Photos>({});
     const [account, setAccount] = useState(loadOffAccount);
     const [user, setUser] = useState('');
@@ -75,7 +75,7 @@ function ContributeForm({ draft }: { draft: ContributionDraft }) {
         const signedBy = account ?? newOffAccount(user, password);
         setError(null);
         setBusy(true);
-        const result = await sendContribution({ barcode, name, brand: draft.brand, packGrams: draft.packGrams, language, per, values: draft.values }, taken, signedBy, INSTALLED_VERSION);
+        const result = await sendContribution({ barcode, name, brand: draft.brand, pack: draft.pack, language, per, values: draft.values }, taken, signedBy, INSTALLED_VERSION);
         setBusy(false);
         if (result.kind === 'bad_login') {
             if (account) await removeAccount();

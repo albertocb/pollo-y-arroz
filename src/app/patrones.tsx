@@ -12,6 +12,7 @@ import { db } from '../db/client';
 import { useDbQuery } from '../db/useDbQuery';
 import { formatNumber, parseDecimal } from '../domain/common/numbers';
 import { DAY_KINDS, parseTime, REMINDER_DELAY_MINUTES, type DayKind } from '../domain/patterns/patterns';
+import { amountText, defaultUnit, toGrams } from '../domain/nutrition/liquid';
 import { t } from '../i18n';
 import { remindersEnabled, setRemindersEnabled } from '../notifications/reminders';
 import { deletePatternItem, getPattern, saveSlot, setPatternItemGrams, type PatternItem, type PatternSlot } from '../repositories/patterns';
@@ -117,11 +118,15 @@ function SlotCard({ kind, slot }: { kind: DayKind; slot: PatternSlot }) {
 
 function ItemRow({ item }: { item: PatternItem }) {
     const { colors } = useTheme();
-    const [grams, setGrams] = useState(formatNumber(item.grams, item.grams % 1 ? 1 : 0).replace('.', ''));
+    const unit = defaultUnit(item.density);
+    const saved = item.density ? amountText(item.grams, unit, item.density) : formatNumber(item.grams, item.grams % 1 ? 1 : 0).replace('.', '');
+    const [grams, setGrams] = useState(saved);
     const saveGrams = () => {
+        // Left as it was: nothing to save, and no rounding of what is kept.
+        if (grams === saved) return;
         const g = parseDecimal(grams);
-        if (g && g > 0) setPatternItemGrams(db, item.id, g);
-        else setGrams(formatNumber(item.grams, item.grams % 1 ? 1 : 0).replace('.', ''));
+        if (g && g > 0) setPatternItemGrams(db, item.id, toGrams(g, unit, item.density));
+        else setGrams(saved);
     };
     const remove = () =>
         showDialog(t('pattern.deleteItem', { name: item.name }), undefined, [
@@ -130,7 +135,7 @@ function ItemRow({ item }: { item: PatternItem }) {
         ]);
     return (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s, paddingVertical: spacing.s }}>
-            <Field label={item.name} suffix="g" numeric value={grams} onChangeText={setGrams} onEndEditing={saveGrams} />
+            <Field label={item.name} suffix={unit} numeric value={grams} onChangeText={setGrams} onEndEditing={saveGrams} />
             <Pressable accessibilityRole="button" accessibilityLabel={`${t('common.delete')} ${item.name}`} onPress={remove} style={{ width: TOUCH_TARGET, height: TOUCH_TARGET + 4, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
             </Pressable>

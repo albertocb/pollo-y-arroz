@@ -186,6 +186,29 @@ proteína, grasa o carbohidratos; y el estado (crudo, cocinado o listo) se
 deduce del nombre. Atribución OGL v3 visible al usar sus valores. CoFID no
 tiene la alubia negra (caraotas): se añade de USDA SR Legacy (16014 y 16015).
 
+**Líquidos: por volumen, no por peso** (Alberto, 2026-12-25). Las etiquetas de
+las bebidas dan los valores por 100 ml. La app los guarda por 100 g, como todo
+lo demás, junto con la densidad usada. Al apuntar en ml se usa esa misma
+densidad, que así se anula: el resultado es exactamente el de la etiqueta. La
+densidad solo influye al **pesar** un producto etiquetado por 100 ml (en el
+aceite, un 8–9 % más de kcal que tratando los gramos como ml).
+
+| Producto (por su nombre) | g/ml | Fuente |
+|---|---|---|
+| Leche, bebida de avena o de soja | 1,03 | FAO 1,03–1,036; FSANZ 1,03–1,04 |
+| Aceite (o 80 g de grasa o más) | 0,92 | FAO 0,918 (oliva); FSANZ 0,91–0,92 |
+| Zumo | 1,05 | FAO 1,04–1,06; FSANZ 1,05 |
+| Licores de unos 40° | 0,95 | FAO 0,950; FSANZ 0,95–0,96 |
+| Sirope | 1,33 | FAO 1,31–1,38; FSANZ 1,33–1,39 |
+| Leche condensada / evaporada / de coco | 1,29 / 1,07 / 1,01 | FSANZ |
+| Nata muy grasa («double cream») | 0,94 | FAO |
+| Helado | 0,56 | FSANZ (0,55–0,63 según la grasa) |
+| Lo demás (agua, vino, cerveza, refrescos, vinagre) | 1 | Entre 0,99 y 1,04 en ambas |
+
+Son valores típicos, no de cada marca. En Open Food Facts lo vendido en ml se
+toma por 100 ml aunque la ficha ponga «100 g», salvo el helado, que suele
+etiquetarse por 100 g; el usuario lo ve y puede cambiarlo.
+
 **Códigos internos de cadena.** Los códigos de 8 cifras que empiezan por 0 o 2
 (y los de tienda de 13 cifras que empiezan por 2) son números de circulación
 restringida de GS1: cada cadena (Aldi y Lidl en el Reino Unido, por ejemplo)
@@ -300,6 +323,8 @@ que "no haya estudios": los hay, pero débiles.
 - Public Health England / OHID. *McCance and Widdowson's The Composition of Foods Integrated Dataset 2021.* Open Government Licence v3.0. https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
 - AESAN/BEDCA. *Base de Datos Española de Composición de Alimentos v1.0 (2010)* y condiciones de uso. https://www.bedca.net/bdpub/UsoBD.pdf
 - Reglamento (UE) 1169/2011, anexo XIV (factores de conversión para el valor energético).
+- FAO/INFOODS. *Density Database Version 2.0.* 2012. https://www.fao.org/4/ap815e/ap815e.pdf
+- Food Standards Australia New Zealand (FSANZ). *Specific gravities.* https://www.foodstandards.gov.au/business/labelling/nutrition-panel-calculator/specific-gravities
 - Reynolds A, Mann J, Cummings J et al. *Carbohydrate quality and human health: a series of systematic reviews and meta-analyses.* Lancet 2019;393:434–445. https://pubmed.ncbi.nlm.nih.gov/30638909/
 - EFSA Panel on Dietetic Products, Nutrition and Allergies. *Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre.* EFSA Journal 2010;8(3):1462. https://www.efsa.europa.eu/en/efsajournal/pub/1462
 - Institute of Medicine. *Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids.* National Academies Press, 2005. https://nap.nationalacademies.org/catalog/10490

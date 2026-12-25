@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
+import { AmountField } from '../components/AmountField';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Chips } from '../components/Chips';
@@ -17,6 +18,7 @@ import { useDbQuery } from '../db/useDbQuery';
 import { localDate } from '../domain/common/dates';
 import { parseDecimal } from '../domain/common/numbers';
 import { batchTotal, portionByFraction, type BatchIngredient } from '../domain/nutrition/batch';
+import { amountText, defaultUnit, toGrams, type AmountUnit } from '../domain/nutrition/liquid';
 import { t } from '../i18n';
 import { checkFoods } from '../repositories/allergens';
 import { getFood, getGenericFood, setFoodPackGrams } from '../repositories/foods';
@@ -39,6 +41,7 @@ export default function QuickBatch() {
     const [name, setName] = useState<string | null>(null);
     // Until the user types, the raw weight is the pack's: just scanned, or saved with the food.
     const [typedRaw, setRawGrams] = useState<string | null>(null);
+    const [unit, setUnit] = useState<AmountUnit>(() => defaultUnit(food?.density));
     const [withOil, setWithOil] = useState(true);
     const [oilGrams, setOilGrams] = useState('10');
     const [cookedGrams, setCookedGrams] = useState('');
@@ -49,10 +52,12 @@ export default function QuickBatch() {
 
     if (!food) return <Screen pushed><Header title={t('quick.title')} /></Screen>;
 
-    const savedPack = food.packGrams ? String(food.packGrams) : null;
-    const rawGrams = typedRaw ?? params.packGrams ?? savedPack ?? '';
+    const inUnit = (grams: string | number | null | undefined) => (grams ? amountText(Number(grams), unit, food.density) : null);
+    const savedPack = inUnit(food.packGrams);
+    const rawGrams = typedRaw ?? inUnit(params.packGrams) ?? savedPack ?? '';
     const batchName = name ?? food.name;
-    const raw = parseDecimal(rawGrams);
+    const rawAmount = parseDecimal(rawGrams);
+    const raw = rawAmount == null ? null : toGrams(rawAmount, unit, food.density);
     const oilG = withOil && oil ? parseDecimal(oilGrams) : null;
     const cooked = parseDecimal(cookedGrams);
     const parts: BatchIngredient[] = [];
@@ -99,7 +104,7 @@ export default function QuickBatch() {
 
             <View style={{ gap: spacing.xs }}>
                 <View style={{ flexDirection: 'row', gap: spacing.m }}>
-                    <Field label={t('quick.raw')} suffix="g" numeric value={rawGrams} onChangeText={setRawGrams} placeholder="600" />
+                    <AmountField label={t('quick.raw')} density={food.density} unit={unit} onUnit={setUnit} value={rawGrams} onChangeText={setRawGrams} placeholder="600" />
                 </View>
                 <AppText variant="caption" secondary>
                     {params.packGrams ? t('quick.rawFromPack') : savedPack ? t('quick.rawSaved') : t('quick.rawHint')}

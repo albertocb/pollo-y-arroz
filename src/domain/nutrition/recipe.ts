@@ -45,8 +45,8 @@ export function changesFromRecipe(recipe: Amount[], batch: Amount[], toleranceGr
     return changes;
 }
 
-/** Every amount times `factor` (a double batch is 2), to the gram. */
-export function scaleAmounts<T extends { rawGrams: number }>(amounts: T[], factor: number): T[] {
+/** Every amount times `factor` (a double batch is 2), to the gram, or to the ml for what is measured by volume. */
+export function scaleAmounts<T extends { rawGrams: number; density?: number | null }>(amounts: T[], factor: number): T[] {
     if (!(factor > 0)) throw new RangeError('factor must be more than 0');
-    return amounts.map((a) => ({ ...a, rawGrams: Math.round(a.rawGrams * factor) }));
+    return amounts.map((a) => ({ ...a, rawGrams: a.density ? Math.round((a.rawGrams * factor) / a.density) * a.density : Math.round(a.rawGrams * factor) }));
 }

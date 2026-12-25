@@ -2,6 +2,16 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## Sin publicar
+
+- Al añadir un producto puedes poner su contenido en gramos o en litros, tal
+  como viene en el envase (por ejemplo, 1,136 L), y copiar los valores por
+  100 g o por 100 ml.
+- Los productos líquidos nuevos se apuntan en ml, también en lotes y recetas. Si
+  prefieres pesarlos, cambia a gramos y la app tiene en cuenta que un litro de
+  aceite pesa menos que uno de leche.
+- Lo que ya tenías guardado no cambia.
+
 ## v0.9.1 — 2026-12-25
 
 ### Cambios de aspecto

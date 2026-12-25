@@ -53,6 +53,11 @@ export const foods = sqliteTable(
         brand: text('brand'),
         /** Net weight of the pack in grams (from Open Food Facts or typed), so a quick batch starts from it. */
         packGrams: real('pack_grams'),
+        /**
+         * Density in g/ml of a food measured by volume (a drink, oil): it is shown per 100 ml and
+         * its amounts in ml. Null: measured by weight. The rest of the row is in grams either way.
+         */
+        density: real('density'),
         createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
     },
     (t) => [index('foods_name_idx').on(t.name)],

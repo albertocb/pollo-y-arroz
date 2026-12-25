@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { router } from 'expo-router';
 import NewFood from '../src/app/alimento-nuevo';
 import Contribute from '../src/app/aportar';
+import { createFood } from '../src/repositories/foods';
 import { sendContribution } from '../src/sources/offContribute';
 import { lookupBarcode } from '../src/sources/openFoodFacts';
 import { useContribution } from '../src/store/contribution';
@@ -13,13 +14,15 @@ jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('../src/db/client', () => ({ db: {} }));
 jest.mock('../src/db/useDbQuery', () => ({ useDbQuery: (read: (db: unknown) => unknown) => read({}) }));
 jest.mock('../src/repositories/allergens', () => ({ getUserAllergies: () => ({ declared: true, allergens: [] }), offFacts: () => [], saveOffAllergens: jest.fn() }));
+jest.mock('../src/repositories/foods', () => ({ createFood: jest.fn(() => 1), getFood: jest.fn() }));
 jest.mock('../src/media/labelPhotos', () => ({ takeLabelPhoto: jest.fn(), photoFile: jest.fn() }));
 jest.mock('../src/sources/openFoodFacts', () => ({ ...jest.requireActual('../src/sources/openFoodFacts'), lookupBarcode: jest.fn() }));
 jest.mock('../src/sources/offContribute', () => ({ ...jest.requireActual('../src/sources/offContribute'), sendContribution: jest.fn() }));
 jest.mock('../src/store/offAccount', () => ({ ...jest.requireActual('../src/store/offAccount'), loadOffAccount: jest.fn(() => null), saveOffAccount: jest.fn(), forgetOffAccount: jest.fn() }));
 
 const values = { kcal: 50, protein: 3.6, carbs: 4.8, fat: 1.8, fiber: null };
-const draft = { barcode: '5060033810033', current: null, name: 'Milk', brand: '', packGrams: null, values };
+const draft = { barcode: '5060033810033', current: null, name: 'Milk', brand: '', pack: null, per: '100g' as const, values };
+const found = { barcode: '5060033810033', name: 'Whole milk', brand: null, kcal: 64, protein: 3.4, carbs: 4.7, fat: 3.6, fiber: 0, countries: [], packGrams: null, packMl: null, per: '100g', allergens: { contains: [], mayContain: [] } };
 const ADD = /^(Añadir a Open Food Facts|Add to Open Food Facts)$/;
 const SEND = /^(Enviar a Open Food Facts|Send to Open Food Facts)$/;
 const type = (label: RegExp, text: string) => fireEvent.changeText(screen.getByLabelText(label), text);
@@ -42,6 +45,37 @@ test('the form hands over only what was typed from the label', async () => {
     await fireEvent.press(screen.getByText(ADD));
     expect(router.push).toHaveBeenCalledWith('/aportar');
     expect(useContribution.getState().draft?.values).toEqual({ kcal: null, protein: 7.5, carbs: null, fat: null, fiber: null });
+});
+
+test('a bottle in litres is saved from its label per 100 ml, and goes to Open Food Facts in ml', async () => {
+    mockParams = { barcode: '5060033810033' };
+    (lookupBarcode as jest.Mock).mockResolvedValue({ kind: 'not_found' });
+    await render(<NewFood />);
+    await waitFor(() => screen.getByText(ADD));
+    await type(/^(Nombre|Name)$/, 'Semi skimmed milk');
+    await type(/^(Contenido del envase|Pack contents)$/, '1,136');
+    await fireEvent.press(screen.getByText('L'));
+    screen.getByText(/^= 1\.136 ml, .*1\.170 g$/);
+    for (const [label, value] of [[/^(Energía|Energy)$/, '50'], [/^(Proteína|Protein)$/, '3,6'], [/^(Carbohidratos|Carbs)$/, '4,8'], [/^(Grasa|Fat)$/, '1,8']] as const) await type(label, value);
+    await fireEvent.press(screen.getByText(ADD));
+    expect(useContribution.getState().draft).toMatchObject({ pack: { amount: 1136, unit: 'ml' }, per: '100ml', values: { kcal: 50, protein: 3.6 } });
+    await fireEvent.press(screen.getByText(/^(Guardar alimento|Save food)$/));
+    const food = (createFood as jest.Mock).mock.calls[0][1];
+    expect(food.density).toBe(1.03);
+    expect(food.packGrams).toBeCloseTo(1170.08);
+    expect(food.kcal * food.density).toBeCloseTo(50);
+});
+
+test('ml typed as litres are pointed out and not saved', async () => {
+    mockParams = { barcode: '5060033810033' };
+    (lookupBarcode as jest.Mock).mockResolvedValue({ kind: 'found', product: { ...found, packMl: 1000, per: '100ml' } });
+    await render(<NewFood />);
+    // Litres and values per 100 ml come chosen from Open Food Facts.
+    await waitFor(() => screen.getByText(/^= 1\.000 ml/));
+    await type(/^(Contenido del envase|Pack contents)$/, '1136');
+    screen.getByText(/1[.,]136 .*0[.,]33/);
+    await fireEvent.press(screen.getByText(/^(Guardar alimento|Save food)$/));
+    expect(createFood).not.toHaveBeenCalled();
 });
 
 test('an impossible value is not handed over', async () => {

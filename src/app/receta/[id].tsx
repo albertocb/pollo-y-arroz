@@ -11,8 +11,8 @@ import { NutrientsCard } from '../../components/NutrientsCard';
 import { Screen } from '../../components/Screen';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
-import { formatNumber } from '../../domain/common/numbers';
 import { portionByFraction } from '../../domain/nutrition/batch';
+import { amountLabel } from '../../domain/nutrition/liquid';
 import { t } from '../../i18n';
 import { deleteRecipePhoto } from '../../media/recipePhotos';
 import { checkFoods } from '../../repositories/allergens';
@@ -77,7 +77,7 @@ export default function RecipeDetail() {
                 {recipe.ingredients.map((i, n) => (
                     <View key={n}>
                         {n > 0 ? <Divider /> : null}
-                        <ListRow title={i.name} right={<AppText variant="label" style={{ fontVariant: ['tabular-nums'] }}>{formatNumber(i.rawGrams)} g</AppText>} />
+                        <ListRow title={i.name} right={<AppText variant="label" style={{ fontVariant: ['tabular-nums'] }}>{amountLabel(i.rawGrams, i.density)}</AppText>} />
                     </View>
                 ))}
             </Card>

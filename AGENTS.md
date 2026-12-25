@@ -22,7 +22,8 @@ volumen, mantenimiento y definición. Sin esteroides ni GLP-1. Detalle en
 3. El gasto energético se estima con los datos del usuario (ingesta +
    **tendencia** de peso). Las fórmulas solo arrancan.
 4. Nutrientes por 100 g y con estado **crudo o cocinado**. Nunca mezclar un
-   peso cocinado con un valor crudo.
+   peso cocinado con un valor crudo. Lo que se mide en volumen (`foods.density`)
+   se guarda igual, en gramos, y se muestra en ml y por 100 ml (`liquid.ts`).
 5. Lotes: suma de ingredientes en crudo + peso total cocinado; las raciones
    se calculan por proporción de peso.
 6. Mostrar rangos y redondeos honestos (kcal a 10), no falsa precisión.
