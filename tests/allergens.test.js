@@ -171,12 +171,12 @@ test('a name gives a hint, in Spanish and English, and is not fooled by lookalik
       for (const a of allergensInName(name)) assert.ok(GENERIC_ALLERGENS[f.key].contains.includes(a), `${name}: ${a}`);
 });
 
-test('a hint makes "unconfirmed" stand out, and never says more or less than that', () => {
+test('a hint warns as likely until the label is read', () => {
   const hinted = { ...food(), hints: ['milk'] };
   const [found] = check([hinted, food([], null, 2)], milk);
   assert.equal(found.status, 'unconfirmed');
   assert.deepEqual(found.likely, [{ id: 1, name: 'food 1' }]);
-  assert.equal(alerts([found]).length, 0);
+  assert.equal(alerts([found]).length, 1);
   const [read] = check([{ ...hinted, facts: [fact('not_declared')] }], milk);
   assert.equal(read.status, 'not_declared');
   assert.equal(read.likely, undefined);

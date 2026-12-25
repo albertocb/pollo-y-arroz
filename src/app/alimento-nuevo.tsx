@@ -113,7 +113,7 @@ export default function NewFood() {
     const mine = useDbQuery(getUserAllergies).allergens;
     const findings = lookup === 'loading' ? [] : check([{ id: 0, name, generic: null, facts: productFacts(current?.allergens ?? null, similar), hints: [...allergensInName(name), ...sharedAllergens(suggestions)] }], mine);
     // A food typed by hand says something only when there is something to say.
-    const showNotice = barcode != null || findings.some((f) => f.status === 'contains' || f.likely);
+    const showNotice = barcode != null || findings.some((f) => f.status !== 'unconfirmed' || f.likely);
     const canAdd = barcode != null && lookup !== 'loading' && lookup != null && lookup.kind !== 'offline' && !offComplete && canContribute(barcode, current);
 
     const addToOff = () => {

@@ -660,7 +660,7 @@ export const es: Messages = {
     'allergens.contains': 'Contiene {allergen}',
     'allergens.may_contain': 'Puede contener {allergen}',
     'allergens.unconfirmed': 'Sin confirmar si lleva {allergen}',
-    'allergens.likely': 'Sin confirmar, pero parece llevar {allergen}',
+    'allergens.likely': 'Probablemente lleva {allergen} (sin confirmar)',
     'allergens.traces_off': 'Puede contener {allergen} (no te avisamos de sus trazas)',
     'allergens.not_declared': 'La etiqueta no declara {allergen} (revisada el {date})',
     'allergens.by_nature': 'No lleva {allergen} por naturaleza',

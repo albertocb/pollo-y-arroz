@@ -69,5 +69,5 @@ export function check(foods: readonly FoodCheck[], user: readonly UserAllergen[]
     });
 }
 
-/** The findings that need a yes before going on. */
-export const alerts = (findings: readonly Finding[]): Finding[] => findings.filter((f) => f.status === 'contains' || f.status === 'may_contain');
+/** The findings that need a yes before going on: also what is only likely, until the label is gone through. */
+export const alerts = (findings: readonly Finding[]): Finding[] => findings.filter((f) => f.status === 'contains' || f.status === 'may_contain' || !!f.likely);

@@ -31,8 +31,11 @@ export function likelyLines(findings: readonly Finding[], dish: boolean): string
     });
 }
 
+/** Every line that warns, worst first. */
+export const alertLines = (findings: readonly Finding[], dish: boolean): string[] => [...lines(findings, 'contains', dish), ...likelyLines(findings, dish), ...lines(findings, 'may_contain', dish)];
+
 /** "Contiene leche · Puede contener soja", or null when there is nothing to warn of. */
 export function alertLabel(findings: readonly Finding[] | undefined, dish = false): string | null {
     const found = alerts(findings ?? []);
-    return found.length ? [...lines(found, 'contains', dish), ...lines(found, 'may_contain', dish)].join(' · ') : null;
+    return found.length ? alertLines(found, dish).join(' · ') : null;
 }

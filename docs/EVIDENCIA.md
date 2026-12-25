@@ -131,7 +131,8 @@ El Reino Unido exige los mismos 14
 - A muchas fichas de Open Food Facts les falta el alérgeno: de 12 leches
   Cowbelle, 7 no lo tenían (servidor de pruebas, 2026-12-25). Por eso la app
   también usa la categoría del producto y el alimento parecido que elige el
-  usuario. El nombre solo es una pista: destaca «sin confirmar», no afirma nada.
+  usuario. El nombre solo es una pista: dice «probablemente lleva» y pide
+  confirmación, sin afirmarlo.
 - Qué lleva cada alimento genérico: `src/domain/allergens/generic.ts`, revisado
   a mano. Es criterio propio, prudente: ante la duda, «sin confirmar».
 - La fenilcetonuria (el aviso «contiene una fuente de fenilalanina») es una
