@@ -166,7 +166,8 @@ __tests__/              Jest (componentes)
 plugins/                Plugins de configuración (firma de release, conexión con EarnBurn)
 scripts/release.sh      Publicar un APK firmado
 scripts/turno.sh        Turno para compilar y abrir emuladores (idéntico en todas las apps)
-docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md, COCINA-Y-RECETAS.md (idea sin programar)
+scripts/privacidad.py   Control de datos privados (idéntico en todos los repositorios)
+docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md, PRIVACIDAD.md, COCINA-Y-RECETAS.md (idea sin programar)
 ```
 
 La lógica de cálculo va en `src/domain/` y nunca en componentes. Las
@@ -215,6 +216,27 @@ npm run typecheck && npm run lint && npm test && npm run test:ui
 Y para cambios visibles: probar en el emulador. Textos de interfaz en
 español, código e identificadores en inglés.
 
+## Privacidad de lo que se publica
+
+Regla fija de Alberto (2026-12-25) para todos sus proyectos. **Nada de lo que
+llega a GitHub puede identificar a una persona ni dar acceso a nada.** Vale para
+archivos, commits (también su firma), ramas, PR, comentarios, versiones, capturas
+y APK, y también si el repositorio es privado: puede dejar de serlo.
+
+- **Nunca:** claves, contraseñas, tokens, `.env`, apellidos, correos personales,
+  teléfonos, direcciones, lugares donde alguien vive o compra, datos de salud
+  reales, rutas con el usuario de un ordenador, ni nada de otras personas.
+- **Sí:** el usuario de GitHub y el nombre de pila de quien decide.
+- Los ejemplos, las pruebas y las capturas llevan datos inventados.
+- Las decisiones se anotan sin contar la vida de nadie: «productos del Reino
+  Unido», no «donde compra Fulano».
+- `scripts/privacidad.py` lo comprueba al confirmar, al subir y en cada PR. No
+  se salta con `--no-verify`. **No lo ve todo:** no entiende lo que cuenta una
+  frase ni lo que se ve en una imagen, así que relee ambas cosas antes de subirlas.
+- Si se cuela algo, avisa a Alberto sin repetir el dato. Una clave se anula primero.
+
+Cómo funciona y cómo copiarlo a otro repositorio: [docs/PRIVACIDAD.md](docs/PRIVACIDAD.md).
+
 ## Git y publicación
 
 - `main` siempre compila y pasa los checks.
@@ -223,7 +245,7 @@ español, código e identificadores en inglés.
 - Commits pequeños y frecuentes, mensaje en imperativo que diga el efecto
   ("Calcula raciones de un lote por peso"). Empujar al terminar cada sesión
   de trabajo, aunque esté a medias en su rama: nada se queda solo en local.
-- Nunca subir claves, keystores, `.env` ni datos personales: el repo es público.
+- Nada privado en GitHub: ver «Privacidad de lo que se publica».
 - **Releases**: SemVer con etiqueta `vX.Y.Z` y APK firmado en GitHub
   Releases (mismo método que EarnBurn, `docs/RELEASING.md`). Se publica
   cuando hay algo que el usuario nota y se ha probado en el emulador y en el

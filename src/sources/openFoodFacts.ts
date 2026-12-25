@@ -29,7 +29,7 @@ export const OFF_SERVER: { url: string; headers: Record<string, string> } = OFF_
 const FIELDS = 'code,product_name,product_name_es,product_name_en,generic_name_es,brands,countries_tags,nutriments,quantity,product_quantity,product_quantity_unit,allergens_tags,traces_tags,categories_tags';
 
 /**
- * Where Alberto shops (2026-12-21): the United Kingdom. Chain-internal codes
+ * Country the scanner assumes for products: the United Kingdom. Chain-internal codes
  * (see isRestrictedCode) found only for other countries get a warning.
  */
 export const SHOPPING_COUNTRY = 'en:united-kingdom';

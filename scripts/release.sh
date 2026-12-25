@@ -78,6 +78,8 @@ done
 
 if [[ "$BUILD_ONLY" == false ]]; then
     [[ "$(git branch --show-current)" == main ]] || die "releases are built from main"
+    # The release commit and tag are public: better to stop now than at the final push.
+    python3 scripts/privacidad.py identidad || die "sign with a private GitHub email first"
     [[ -z "$(git status --porcelain --untracked-files=no)" ]] || die "commit or stash your changes first"
     gh auth status >/dev/null 2>&1 || die "log in to GitHub first: gh auth login"
     git fetch --quiet --tags origin
