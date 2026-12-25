@@ -13,6 +13,7 @@ import { Screen } from '../../components/Screen';
 import { TrainingSettings } from '../../components/TrainingSettings';
 import { UpdateCard } from '../../components/UpdateCard';
 import { VersionStatus } from '../../components/VersionStatus';
+import { WeightSharingSettings } from '../../components/WeightSharingSettings';
 import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
 import { isValidDate, typeDate } from '../../domain/common/dates';
@@ -25,11 +26,12 @@ import { t } from '../../i18n';
 import { getUserAllergies } from '../../repositories/allergens';
 import { getProfile, saveProfile, type Profile } from '../../repositories/profile';
 import { canShare, setSharing, useSharing } from '../../sharing/earnBurn';
+import { logWeighIn } from '../../sharing/weight';
 import { THEME_MODES, useAppearance } from '../../store/appearance';
 import { SCAN_DESTINATIONS, useScanPrefs } from '../../store/scanPrefs';
 import { INSTALLED_VERSION, useAvailableUpdate, useUpdates, useVersionStatus } from '../../store/updates';
 import { targetsWithData } from '../../repositories/targets';
-import { listWeighIns, saveWeighIn } from '../../repositories/weighIns';
+import { listWeighIns } from '../../repositories/weighIns';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../../theme/theme';
 
 type Method = NonNullable<Profile['bodyFatMethod']>;
@@ -94,7 +96,7 @@ export default function ProfileScreen() {
         setShowErrors(true);
         if (!complete) return;
         saveProfile(db, { sex, birthDate, heightCm, activity, phase, ratePctPerWeek: rate, bodyFatPct: fat, bodyFatMethod: fat ? method : null });
-        if (typedWeight != null && kg !== lastKg) saveWeighIn(db, today, kg!);
+        if (typedWeight != null && kg !== lastKg) logWeighIn(db, today, kg!);
         setTypedWeight(null);
         setJustSaved(true);
     };
@@ -250,6 +252,7 @@ export default function ProfileScreen() {
                     {t('profile.scanHint')}
                 </AppText>
             </View>
+            <WeightSharingSettings />
             <Sharing />
             <BackupLink />
             <Updates />
