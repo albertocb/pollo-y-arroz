@@ -4,14 +4,14 @@ import { Pressable, View } from 'react-native';
 import { alerts, type Finding } from '../domain/allergens/allergens';
 import { t } from '../i18n';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
-import { lines } from './allergenLabels';
+import { alertLines, lines } from './allergenLabels';
 import { AppText } from './AppText';
 import { Card } from './Card';
 
 /**
  * What the app knows of the user's allergens in a food (`foodId`) or in a
  * dish. A warning stands out; "unconfirmed" is quiet, with the way to solve
- * it: reading the label. Nothing at all for who has no allergies.
+ * it: reading the label. What is only likely, by the name, warns like the rest. Nothing at all for who has no allergies.
  */
 export function AllergenNotice({ findings, foodId }: { findings: readonly Finding[]; foodId?: number | null }) {
     const { colors } = useTheme();
@@ -20,6 +20,11 @@ export function AllergenNotice({ findings, foodId }: { findings: readonly Findin
     const dish = foodId == null && findings.some((f) => f.foods.some((x) => x.id > 0));
     const warned = alerts(findings).length > 0;
     const unconfirmed = findings.filter((f) => f.status === 'unconfirmed');
+    // What the lines above already say is not repeated.
+    const rest = unconfirmed.flatMap((f) => {
+        const foods = f.foods.filter((x) => !f.likely?.some((l) => l.id === x.id));
+        return foods.length || !f.likely ? [{ ...f, foods }] : [];
+    });
     const quiet = [...lines(findings, 'traces_off', dish), ...lines(findings, 'not_declared', dish), ...lines(findings, 'by_nature', dish)];
     // In a dish, the ingredients whose label is still to be read (id 0: not saved yet).
     const toReview = [...new Map(unconfirmed.flatMap((f) => f.foods).map((f) => [f.id, f.name]))].filter(([id]) => id > 0);
@@ -31,7 +36,7 @@ export function AllergenNotice({ findings, foodId }: { findings: readonly Findin
                 <View style={{ flexDirection: 'row', gap: spacing.s }} accessibilityRole="alert">
                     <Ionicons name="warning" size={22} color={colors.overText} />
                     <View style={{ flex: 1, gap: 2 }}>
-                        {[...lines(findings, 'contains', dish), ...lines(findings, 'may_contain', dish)].map((line) => (
+                        {alertLines(findings, dish).map((line) => (
                             <AppText key={line} variant="heading" style={{ color: colors.overText }}>
                                 {line}
                             </AppText>
@@ -39,7 +44,7 @@ export function AllergenNotice({ findings, foodId }: { findings: readonly Findin
                     </View>
                 </View>
             ) : null}
-            {lines(findings, 'unconfirmed', dish).map((line) => (
+            {lines(rest, 'unconfirmed', dish).map((line) => (
                 <AppText key={line} variant="caption">
                     {line}
                 </AppText>

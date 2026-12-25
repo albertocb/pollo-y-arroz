@@ -13,7 +13,7 @@ jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn(), re
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('../src/db/client', () => ({ db: {} }));
 jest.mock('../src/db/useDbQuery', () => ({ useDbQuery: (read: (db: unknown) => unknown) => read({}) }));
-jest.mock('../src/repositories/allergens', () => ({ getUserAllergies: () => ({ declared: true, allergens: [] }), offFacts: () => [], saveOffAllergens: jest.fn() }));
+jest.mock('../src/repositories/allergens', () => ({ getUserAllergies: () => ({ declared: true, allergens: [] }), productFacts: () => [], saveProductAllergens: jest.fn() }));
 jest.mock('../src/repositories/foods', () => ({ createFood: jest.fn(() => 1), getFood: jest.fn() }));
 jest.mock('../src/media/labelPhotos', () => ({ takeLabelPhoto: jest.fn(), photoFile: jest.fn() }));
 jest.mock('../src/sources/openFoodFacts', () => ({ ...jest.requireActual('../src/sources/openFoodFacts'), lookupBarcode: jest.fn() }));

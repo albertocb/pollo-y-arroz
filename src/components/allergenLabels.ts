@@ -22,8 +22,20 @@ export function lines(findings: readonly Finding[], status: Status, dish: boolea
         });
 }
 
+/** One line per allergen that is unconfirmed but, by the name, seems to be there. */
+export function likelyLines(findings: readonly Finding[], dish: boolean): string[] {
+    return findings.flatMap((f) => {
+        if (!f.likely?.length) return [];
+        const text = t('allergens.likely', { allergen: t(`allergen.${f.allergen}`).toLowerCase() });
+        return [dish ? `${text}: ${names({ ...f, foods: f.likely })}` : text];
+    });
+}
+
+/** Every line that warns, worst first. */
+export const alertLines = (findings: readonly Finding[], dish: boolean): string[] => [...lines(findings, 'contains', dish), ...likelyLines(findings, dish), ...lines(findings, 'may_contain', dish)];
+
 /** "Contiene leche · Puede contener soja", or null when there is nothing to warn of. */
 export function alertLabel(findings: readonly Finding[] | undefined, dish = false): string | null {
     const found = alerts(findings ?? []);
-    return found.length ? [...lines(found, 'contains', dish), ...lines(found, 'may_contain', dish)].join(' · ') : null;
+    return found.length ? alertLines(found, dish).join(' · ') : null;
 }
