@@ -22,7 +22,8 @@ import { listIncompleteDays } from '../../repositories/incompleteDays';
 import { kcalByDay, proteinByDay } from '../../repositories/log';
 import { getProfile } from '../../repositories/profile';
 import { currentTargets } from '../../repositories/targets';
-import { deleteWeighIn, listWeighIns, saveWeighIn } from '../../repositories/weighIns';
+import { listWeighIns } from '../../repositories/weighIns';
+import { logWeighIn, removeWeighIn } from '../../sharing/weight';
 import { showDialog } from '../../store/dialog';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../../theme/theme';
 
@@ -35,13 +36,15 @@ export default function Progress() {
     const weighIns = useDbQuery(listWeighIns);
     const profile = useDbQuery(getProfile);
     const todays = weighIns.find((w) => w.date === today);
-    const [text, setText] = useState(todays ? formatNumber(todays.kg, 1) : '');
+    // Null until the user types: the field follows a weigh-in that arrives from another app.
+    const [typed, setTyped] = useState<string | null>(null);
     // A new day starts with its own weigh-in, not with the number typed the day before.
     const [day, setDay] = useState(today);
     if (day !== today) {
         setDay(today);
-        setText(todays ? formatNumber(todays.kg, 1) : '');
+        setTyped(null);
     }
+    const text = typed ?? (todays ? formatNumber(todays.kg, 1) : '');
     const kg = parseDecimal(text);
     const valid = kg != null && kg >= 30 && kg <= 300;
 
@@ -58,18 +61,24 @@ export default function Progress() {
     const current = useDbQuery((d) => currentTargets(d, today));
     const targetRate = profile?.phase ? (profile.ratePctPerWeek ?? PHASE_RATES[profile.phase].default) : null;
 
+    const save = () => {
+        if (!valid) return;
+        logWeighIn(db, today, kg);
+        setTyped(null);
+    };
+
     const confirmDelete = (date: string) =>
         showDialog(t('progress.deleteTitle', { date: dayLabel(date) }), undefined, [
             { text: t('common.cancel'), style: 'cancel' },
-            { text: t('common.delete'), style: 'destructive', onPress: () => deleteWeighIn(db, date) },
+            { text: t('common.delete'), style: 'destructive', onPress: () => removeWeighIn(db, date) },
         ]);
 
     return (
         <Screen>
             <AppText variant="title">{t('progress.title')}</AppText>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
-                <Field label={t('progress.weightToday')} suffix="kg" numeric value={text} onChangeText={setText} placeholder="75,0" />
-                <Button label={t('progress.save')} disabled={!valid} onPress={() => valid && saveWeighIn(db, today, kg)} />
+                <Field label={t('progress.weightToday')} suffix="kg" numeric value={text} onChangeText={setTyped} placeholder="75,0" />
+                <Button label={t('progress.save')} disabled={!valid || typed == null} onPress={save} />
             </View>
 
             {trend.length > 0 ? (

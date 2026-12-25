@@ -2,6 +2,12 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## Sin publicar
+
+- El peso puede ir y venir con EarnBurn y otras apps mediante Health Connect,
+  para apuntarlo una sola vez. Se activa en Perfil y viene apagado.
+- La app necesita ahora Android 8 o posterior.
+
 ## v0.9.1 — 2026-12-25
 
 ### Cambios de aspecto
