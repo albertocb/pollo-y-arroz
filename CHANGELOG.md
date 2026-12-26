@@ -2,7 +2,7 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## v0.10.0 — 2026-12-25
+## v0.10.0 — 2026-12-26
 
 ### Peso compartido
 
