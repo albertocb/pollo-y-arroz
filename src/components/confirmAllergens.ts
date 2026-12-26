@@ -11,7 +11,8 @@ import { alertLines } from './allergenLabels';
 export function confirmAllergens(findings: readonly Finding[], name: string, go: () => void, onCancel?: () => void): void {
     const found = alerts(findings);
     if (found.length === 0) return go();
-    const dish = new Set(findings.flatMap((f) => f.foods.map((x) => x.id))).size > 1;
+    // A batch or a meal says which ingredient it is; a food alone would only repeat its own name.
+    const dish = found.some((f) => f.foods.some((x) => x.name.trim() !== name.trim()));
     const body = alertLines(found, dish).join('\n');
     showDialog(
         t('allergens.confirmTitle', { name }),

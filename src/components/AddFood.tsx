@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { alertLabel } from './allergenLabels';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Card } from './Card';
@@ -13,6 +14,7 @@ import { Screen } from './Screen';
 import { leftLabel } from './batchLabels';
 import { useDbQuery } from '../db/useDbQuery';
 import { t } from '../i18n';
+import { checkDishes } from '../repositories/allergens';
 import { listActiveBatches } from '../repositories/batches';
 import { recentFoods, searchFoods } from '../repositories/foods';
 
@@ -31,6 +33,7 @@ export function AddFood({ past }: { past?: PastMeal }) {
         router.push({ pathname: '/registrar', params: { ...params, ...past } });
     };
     const batches = useDbQuery((d) => (searching ? [] : listActiveBatches(d).filter((b) => b.leftGrams > 0)));
+    const allergens = useDbQuery((d) => checkDishes(d, 'batch', batches.map((b) => b.id)));
 
     return (
         <Screen pushed={!!past}>
@@ -65,6 +68,7 @@ export function AddFood({ past }: { past?: PastMeal }) {
                                         <ListRow
                                             title={b.name}
                                             detail={leftLabel(b)}
+                                            warning={alertLabel(allergens.get(b.id), true)}
                                             onPress={() => open({ batchId: b.id })}
                                         />
                                     </View>

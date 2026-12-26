@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Image, Pressable, View } from 'react-native';
+import { alertLabel } from '../../components/allergenLabels';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -10,6 +11,7 @@ import { useDbQuery } from '../../db/useDbQuery';
 import { formatNumber } from '../../domain/common/numbers';
 import { per100gCooked, rounded } from '../../domain/nutrition/batch';
 import { t } from '../../i18n';
+import { checkDishes } from '../../repositories/allergens';
 import { listActiveBatches, type BatchWithLeft } from '../../repositories/batches';
 import { listRecipes, type RecipeSummary } from '../../repositories/recipes';
 import { listShopping } from '../../repositories/shopping';
@@ -20,6 +22,8 @@ import { radius, spacing, useTheme } from '../../theme/theme';
 export default function Batches() {
     const batches = useDbQuery(listActiveBatches);
     const recipes = useDbQuery(listRecipes);
+    const inBatches = useDbQuery((d) => checkDishes(d, 'batch', batches.map((b) => b.id)));
+    const inRecipes = useDbQuery((d) => checkDishes(d, 'recipe', recipes.map((r) => r.id)));
     const shopCount = useDbQuery((d) => listShopping(d).length);
     return (
         <Screen>
@@ -29,7 +33,7 @@ export default function Batches() {
                     <AppText secondary>{t('batches.empty')}</AppText>
                 </Card>
             ) : (
-                batches.map((b) => <BatchCard key={b.id} batch={b} />)
+                batches.map((b) => <BatchCard key={b.id} batch={b} warning={alertLabel(inBatches.get(b.id), true)} />)
             )}
             <Button
                 label={t('batches.new')}
@@ -49,7 +53,7 @@ export default function Batches() {
                     <AppText secondary>{t('recipes.empty')}</AppText>
                 </Card>
             ) : (
-                recipes.map((r) => <RecipeCard key={r.id} recipe={r} />)
+                recipes.map((r) => <RecipeCard key={r.id} recipe={r} warning={alertLabel(inRecipes.get(r.id), true)} />)
             )}
             <Button
                 label={t('recipes.new')}
@@ -64,7 +68,7 @@ export default function Batches() {
     );
 }
 
-function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
+function RecipeCard({ recipe, warning }: { recipe: RecipeSummary; warning: string | null }) {
     const { colors } = useTheme();
     const detail = recipe.lastCookedOn ? t('recipes.lastCooked', { date: recipe.lastCookedOn.split('-').reverse().join('/') }) : recipe.ingredientCount === 1 ? t('recipes.ingredientsOne') : t('recipes.ingredients', { n: recipe.ingredientCount });
     return (
@@ -84,6 +88,11 @@ function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
                     <AppText variant="caption" secondary>
                         {detail}
                     </AppText>
+                    {warning ? (
+                        <AppText variant="caption" style={{ color: colors.overText }}>
+                            {warning}
+                        </AppText>
+                    ) : null}
                     <FreezeBadge freezes={recipe.freezes} />
                 </View>
                 <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
@@ -92,7 +101,7 @@ function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
     );
 }
 
-function BatchCard({ batch }: { batch: BatchWithLeft }) {
+function BatchCard({ batch, warning }: { batch: BatchWithLeft; warning: string | null }) {
     const { colors } = useTheme();
     const per100 = rounded(per100gCooked(batch, batch.cookedGrams));
     const left = batch.cookedGrams > 0 ? batch.leftGrams / batch.cookedGrams : 0;
@@ -113,6 +122,11 @@ function BatchCard({ batch }: { batch: BatchWithLeft }) {
                 <AppText variant="caption" secondary>
                     {t('common.kcalPer100', { kcal: formatNumber(per100.kcal), protein: per100.protein })}
                 </AppText>
+                {warning ? (
+                    <AppText variant="caption" style={{ color: colors.overText }}>
+                        {warning}
+                    </AppText>
+                ) : null}
             </Card>
         </Pressable>
     );

@@ -10,6 +10,7 @@ const { GENERIC_ALLERGENS } = require('../.tmp-test/domain/allergens/generic');
 const { allergensInName } = require('../.tmp-test/domain/allergens/names');
 const repo = require('../.tmp-test/repositories/allergens');
 const { createFood, getGenericFood, seedGenericFoods } = require('../.tmp-test/repositories/foods');
+const { createRecipe } = require('../.tmp-test/repositories/recipes');
 const { createBatch } = require('../.tmp-test/repositories/batches');
 const { getProfile, saveProfile } = require('../.tmp-test/repositories/profile');
 const { dumpTables, restoreTables } = require('../.tmp-test/repositories/backup');
@@ -211,4 +212,22 @@ test('the similar food picked for a product brings its allergens, below the labe
   assert.equal(now().status, 'not_declared');
   // A product saved before this, with nothing known, is hinted by its name.
   assert.equal(repo.checkFoods(db, [packed(db, 'Semi Skimmed Milk')])[0].likely.length, 1);
+});
+
+test('lists of batches and recipes know what is in each, one by one', async () => {
+  const db = await freshDb();
+  const rice = getGenericFood(db, 'rice_white_raw').id;
+  const butter = getGenericFood(db, 'butter').id;
+  const batch = (name, ids) => createBatch(db, { name, cookedGrams: 500, cookedOn: DAY, ingredients: ids.map((foodId) => ({ foodId, rawGrams: 100 })) });
+  const plain = batch('Arroz', [rice]);
+  const buttery = batch('Arroz con mantequilla', [rice, butter, butter]);
+  assert.equal(repo.checkDishes(db, 'batch', [plain, buttery]).size, 0);
+  repo.saveUserAllergies(db, milk, DAY);
+  const batches = repo.checkDishes(db, 'batch', [plain, buttery]);
+  assert.equal(alerts(batches.get(plain)).length, 0);
+  assert.deepEqual(alerts(batches.get(buttery))[0].foods.map((f) => f.id), [butter]);
+  const recipe = createRecipe(db, { name: 'Arroz', ingredients: [{ foodId: butter, rawGrams: 10 }] });
+  // Same numbers, other table: a recipe is not taken for the batch with its id.
+  assert.equal(recipe, plain);
+  assert.equal(alerts(repo.checkDishes(db, 'recipe', [recipe]).get(recipe)).length, 1);
 });

@@ -669,6 +669,7 @@ export const en = {
     'allergies.noneDeclared': 'You said you have none.',
     'allergies.declare': 'Say my allergies',
     'allergies.change': 'Change my allergies',
+    'allergens.and': 'and',
     'allergens.contains': 'Contains {allergen}',
     'allergens.may_contain': 'May contain {allergen}',
     'allergens.unconfirmed': 'Not confirmed whether it has {allergen}',
