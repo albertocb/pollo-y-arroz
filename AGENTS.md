@@ -83,8 +83,10 @@ Metro de EarnBurn (8081). Emulador: `Medium_Phone_API_36.1`.
 
 Esta app y las otras apps que se desarrollan en el mismo ordenador se lo reparten.
 Entre todas: **una compilación como máximo, dos emuladores como máximo, y un solo
-emulador mientras se compila**. Si no cabe, se espera. Nunca cierres un emulador,
-una compilación, un Metro u otro proceso que no hayas abierto tú.
+emulador mientras se compila**. Además hace falta memoria disponible: 6 GB para
+compilar y 5 GB para abrir un emulador, sin contar la que aún va a ocupar lo que ya
+tiene turno. Si no cabe, se espera. Nunca cierres un emulador, una compilación, un
+Metro u otro proceso que no hayas abierto tú.
 
 `scripts/turno.sh` espera el turno, ejecuta la orden y lo devuelve al terminar.
 Compila y abre emuladores siempre con él, y siempre con `--app polloyarroz`:
@@ -105,11 +107,32 @@ npx expo start --dev-client --port 8082
   Metro del 8081: ábrela desde el Metro de esta app.
 - Puede esperar hasta una hora (`--espera MIN` lo cambia): lánzalo en segundo
   plano. Sale con el código de la orden, o con 75 si no hubo turno.
+- Un emulador pedido durante una compilación suele esperar a que acabe: si te hace
+  falta, ábrelo antes de compilar.
+- **Si sale con 75 porque estorba el emulador de esta app** (falta memoria, o ya
+  hay dos abiertos), ciérralo si lo abriste tú y nadie más lo usa:
+  `adb -s emulator-5554 emu kill`. No repitas `expo run:android` con él cerrado,
+  porque Expo abriría uno sin turno: compila solo el APK, abre después el emulador
+  con su turno e instálalo. Si no existe `android/`, créala antes con
+  `npx expo prebuild --platform android --no-install`.
+
+  ```bash
+  # Compilar sin emulador
+  (cd android && JAVA_HOME=/usr/lib/jvm/java-17-openjdk ../scripts/turno.sh --app polloyarroz compilar -- ./gradlew assembleDebug --no-daemon --max-workers=2 -PreactNativeArchitectures=x86_64)
+  # Con el emulador ya abierto
+  adb -s emulator-5554 install -r android/app/build/outputs/apk/debug/app-debug.apk
+  ```
 - **Nunca pares `turno.sh` con `kill -9`:** suelta el turno y deja en marcha lo que
   lanzó. Ctrl+C o un `kill` normal paran las dos cosas.
-- `scripts/release.sh` ya pide turno para Gradle, también con `--build-only`.
+- `scripts/release.sh` ya pide turno para Gradle, también con `--build-only`, y no
+  necesita el emulador: ciérralo antes si no lo usas.
 - **Nunca `gradlew --stop`**: para también las compilaciones de otras apps con
   la misma versión de Gradle. Si llamas a `gradlew`, con `--no-daemon`.
+- Límites conocidos de `turno.sh`, todos leves: un daemon de Gradle abierto antes
+  del turno se cuenta dos veces (usa `--no-daemon`); si el reloj se atrasa, un
+  emulador recién abierto puede quedarse sin reserva de memoria; al parar, puede
+  quedar vivo un proceso nacido en ese mismo instante, o los hijos si `ps` falla;
+  y no se ha probado en btrfs.
 - `turno.sh` debe ser idéntico en todas las apps: un fallo se corrige en todas a
   la vez, nunca solo aquí.
 
