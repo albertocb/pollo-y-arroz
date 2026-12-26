@@ -22,17 +22,28 @@ export function lines(findings: readonly Finding[], status: Status, dish: boolea
         });
 }
 
-/** One line per allergen that is unconfirmed but, by the name, seems to be there. */
-export function likelyLines(findings: readonly Finding[], dish: boolean): string[] {
-    return findings.flatMap((f) => {
-        if (!f.likely?.length) return [];
-        const text = t('allergens.likely', { allergen: t(`allergen.${f.allergen}`).toLowerCase() });
-        return [dish ? `${text}: ${names({ ...f, foods: f.likely })}` : text];
-    });
-}
+/** "leche, soja y sésamo". */
+const listed = (words: readonly string[]) => (words.length < 2 ? words.join() : `${words.slice(0, -1).join(', ')} ${t('allergens.and')} ${words.at(-1)}`);
 
-/** Every line that warns, worst first. */
-export const alertLines = (findings: readonly Finding[], dish: boolean): string[] => [...lines(findings, 'contains', dish), ...likelyLines(findings, dish), ...lines(findings, 'may_contain', dish)];
+/** Every line that warns, worst first. In a dish, allergens from the same ingredients share a line, so a long name is said once. */
+export function alertLines(findings: readonly Finding[], dish: boolean): string[] {
+    const group = (key: 'contains' | 'likely' | 'may_contain', found: readonly Finding[]) => {
+        const byFoods = new Map<string, string[]>();
+        for (const f of found) {
+            const foods = dish ? names(f) : '';
+            byFoods.set(foods, [...(byFoods.get(foods) ?? []), t(`allergen.${f.allergen}`).toLowerCase()]);
+        }
+        return [...byFoods].map(([foods, allergens]) => {
+            const text = t(`allergens.${key}`, { allergen: listed(allergens) });
+            return foods ? `${text}: ${foods}` : text;
+        });
+    };
+    return [
+        ...group('contains', findings.filter((f) => f.status === 'contains')),
+        ...group('likely', findings.flatMap((f) => (f.likely?.length ? [{ ...f, foods: f.likely }] : []))),
+        ...group('may_contain', findings.filter((f) => f.status === 'may_contain')),
+    ];
+}
 
 /** "Contiene leche · Puede contener soja", or null when there is nothing to warn of. */
 export function alertLabel(findings: readonly Finding[] | undefined, dish = false): string | null {

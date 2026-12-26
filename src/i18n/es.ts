@@ -671,6 +671,7 @@ export const es: Messages = {
     'allergies.noneDeclared': 'Has dicho que no tienes ninguna.',
     'allergies.declare': 'Decir mis alergias',
     'allergies.change': 'Cambiar mis alergias',
+    'allergens.and': 'y',
     'allergens.contains': 'Contiene {allergen}',
     'allergens.may_contain': 'Puede contener {allergen}',
     'allergens.unconfirmed': 'Sin confirmar si lleva {allergen}',

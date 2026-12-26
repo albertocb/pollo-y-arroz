@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Allergies from '../src/app/alergias';
 import Label from '../src/app/etiqueta';
+import { alertLabel } from '../src/components/allergenLabels';
 import { AllergenNotice } from '../src/components/AllergenNotice';
 import { confirmAllergens } from '../src/components/confirmAllergens';
 import type { Finding } from '../src/domain/allergens/allergens';
@@ -83,6 +84,13 @@ test('asks before adding what has an allergen, and only then', () => {
     expect(go).toHaveBeenCalledTimes(1);
     answer(1);
     expect(go).toHaveBeenCalledTimes(2);
+});
+
+test('in a list, allergens from the same ingredient share a line', () => {
+    const sauce = { id: 1, name: 'Salsa' };
+    const likely = (allergen: Finding['allergen']): Finding => ({ allergen, status: 'unconfirmed', foods: [sauce], checkedOn: null, likely: [sauce] });
+    const label = alertLabel([finding('contains'), likely('peanuts'), likely('soybeans'), likely('sesame')], true);
+    expect(label).toMatch(/^(Contiene leche|Contains milk): Pesto · (Probablemente lleva cacahuete, soja y sésamo \(sin confirmar\)|Probably contains .+, .+ and .+ \(not confirmed\)): Salsa$/);
 });
 
 test('for a batch, the question says which ingredient it is; for a food, it does not repeat its name', () => {
