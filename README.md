@@ -214,7 +214,9 @@ npx expo start --dev-client --port 8082
 El primero abre el emulador (cambia el nombre por el del tuyo) y sigue ocupado
 hasta que lo cierras; el segundo compila e instala la app; el tercero arranca
 Metro, y con la tecla `a` abre la app. `turno.sh` evita compilar o abrir
-emuladores de más cuando se desarrollan varias apps en el mismo ordenador.
+emuladores de más cuando se desarrollan varias apps en el mismo ordenador, y espera
+si falta memoria: pide 6 GB disponibles para compilar y 5 GB para un emulador, sin
+contar la que aún va a ocupar lo que ya tiene turno.
 
 Antes de proponer un cambio:
 
