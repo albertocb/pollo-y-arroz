@@ -19,7 +19,7 @@ import { scaleAmounts } from '../domain/nutrition/recipe';
 import { t } from '../i18n';
 import { createBatch } from '../repositories/batches';
 import { getRecipe, setRecipeAmounts } from '../repositories/recipes';
-import { useBatchDraft } from '../store/batchDraft';
+import { draftGrams, useBatchDraft } from '../store/batchDraft';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 const FACTORS = [0.5, 1, 1.5, 2];
@@ -32,7 +32,7 @@ export default function NewBatch() {
     const [keepInRecipe, setKeepInRecipe] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const ingredients = draft.ingredients.map((i) => ({ ...i, grams: parseDecimal(i.rawGrams) }));
+    const ingredients = draft.ingredients.map((i) => ({ ...i, grams: draftGrams(i) }));
     const valid = ingredients.filter((i) => i.grams && i.grams > 0);
     const total = valid.length ? batchTotal(valid.map((i) => ({ rawGrams: i.grams!, per100g: i }))) : null;
     const cooked = parseDecimal(draft.cookedGrams);

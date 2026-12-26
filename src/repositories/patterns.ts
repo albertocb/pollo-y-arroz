@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, gte, inArray, isNull, lte } from 'drizzle-orm';
 import { batches, foods, intakes, logEntries, patternItems, patternSlots, skippedSlots } from '../db/schema';
 import { addDays, localDate } from '../domain/common/dates';
 import { portionByWeight, scale, type Nutrients } from '../domain/nutrition/batch';
@@ -8,13 +8,20 @@ import { listActiveBatches } from './batches';
 import { logBatchPortion, logFood } from './log';
 import type { Db } from './types';
 
-export type PatternItem = typeof patternItems.$inferSelect;
+/** `density` is the food's, for what is measured by volume. */
+export type PatternItem = typeof patternItems.$inferSelect & { density: number | null };
 export type PatternSlot = Slot & { items: PatternItem[]; since: string | null };
 
 /** The slots of a pattern in the order of the day, each with what it usually holds. */
 export function getPattern(db: Db, kind: DayKind): PatternSlot[] {
     const saved = db.select().from(patternSlots).where(eq(patternSlots.kind, kind)).all();
-    const items = db.select().from(patternItems).where(eq(patternItems.kind, kind)).orderBy(asc(patternItems.id)).all();
+    const items = db
+        .select({ ...getTableColumns(patternItems), density: foods.density })
+        .from(patternItems)
+        .leftJoin(foods, eq(foods.id, patternItems.foodId))
+        .where(eq(patternItems.kind, kind))
+        .orderBy(asc(patternItems.id))
+        .all();
     const byMeal = Object.fromEntries(saved.map((s) => [s.meal, { meal: s.meal, time: s.time, label: s.label, enabled: s.enabled }]));
     return withDefaults(byMeal).map((slot) => {
         const own = items.filter((i) => i.meal === slot.meal);
@@ -80,6 +87,8 @@ export type DraftLine = {
     key: string;
     name: string;
     grams: number;
+    /** The food's, when it is measured by volume. */
+    density: number | null;
     /** Where it is logged from; null when the batch ran out and no newer batch of the recipe has food left. */
     source: { foodId: number } | { batchId: number } | null;
     /** Nutrients of 1 g, to preview any amount typed. */
@@ -111,18 +120,20 @@ export function suggestMeal(db: Db, date: string, meal: Meal): DraftLine[] {
         const source = resolveSource(item, active);
         let perGram: Nutrients | null = null;
         let name = item.name;
+        let density: number | null = null;
         if (source && 'foodId' in source) {
             const food = db.select().from(foods).where(eq(foods.id, source.foodId)).get();
             if (food) {
                 perGram = scale(food, 1);
                 name = food.name;
+                density = food.density;
             }
         } else if (source) {
             const batch = active.find((b) => b.id === source.batchId)!;
             perGram = portionByWeight(batch, batch.cookedGrams, 1);
             name = batch.name;
         }
-        return { key: String(item.id), name, grams: item.grams, source: perGram ? source : null, perGram, alreadyTaken: item.foodId != null && taken.has(item.foodId) };
+        return { key: String(item.id), name, grams: item.grams, density, source: perGram ? source : null, perGram, alreadyTaken: item.foodId != null && taken.has(item.foodId) };
     });
 }
 

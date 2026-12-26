@@ -28,12 +28,14 @@ const NUTRIENTS: Record<keyof LabelValues, { id: string; unit: string }> = {
 export type PackLanguage = 'en' | 'es';
 /** Drinks print their values per 100 ml. */
 export type LabelPer = '100g' | '100ml';
+export type PackContents = { amount: number; unit: 'g' | 'ml' };
 
 export type Contribution = {
     barcode: string;
     name: string;
     brand: string;
-    packGrams: number | null;
+    /** Contents printed on the pack; null when the user did not give them. */
+    pack: PackContents | null;
     language: PackLanguage;
     per: LabelPer;
     values: LabelValues;
@@ -73,7 +75,7 @@ export function productFields(c: Contribution, current: OffProduct | null): Reco
     if (!current) {
         fields.lang = c.language;
         fields.add_countries = SHOPPING_COUNTRY;
-        if (c.packGrams && c.per === '100g') fields.quantity = `${c.packGrams} g`;
+        if (c.pack) fields.quantity = `${c.pack.amount} ${c.pack.unit}`;
     }
     const missing = missingValues(c.values, current);
     if (missing.length) fields.nutrition_data_per = c.per;
