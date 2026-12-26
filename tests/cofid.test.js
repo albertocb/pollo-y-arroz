@@ -24,7 +24,7 @@ test('the whole CoFID table is bundled, each row coherent in EU-label style', ()
   }
 });
 
-test('products Alberto bought at Aldi find their CoFID food', () => {
+test('supermarket products missing from OFF find their CoFID food', () => {
   assert.equal(first('Rosemary'), 'Rosemary, fresh');
   assert.equal(first('Fresh Rosemary 30g'), 'Rosemary, fresh');
   assert.equal(first('romero'), 'Rosemary, fresh');

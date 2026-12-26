@@ -12,7 +12,8 @@
     "test": "rm -rf .tmp-test && tsc -p tsconfig.test.json && node --test \"tests/**/*.test.js\"",
     "test:ui": "jest",
     "db:generate": "drizzle-kit generate",
-    "release": "bash scripts/release.sh"
+    "release": "bash scripts/release.sh",
+    "prepare": "python3 scripts/privacidad.py instalar || true"
   },
   "dependencies": {
     "@expo-google-fonts/nunito": "^0.4.2",
