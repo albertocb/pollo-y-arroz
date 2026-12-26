@@ -2,6 +2,15 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## Sin publicar
+
+### Avisos de alergias
+
+- Si varios ingredientes de un lote, receta o comida dan aviso por el mismo
+  alérgeno, ahora se nombran todos, no solo el que lo lleva con seguridad:
+  «Contiene leche: Mantequilla · Probablemente lleva leche (sin confirmar):
+  Batido».
+
 ## v0.10.1 — 2026-12-26
 
 ### Avisos de alergias en lotes y recetas

@@ -1,4 +1,4 @@
-import { alerts, type Finding } from '../domain/allergens/allergens';
+import { alerts, type Finding, warnedFoods } from '../domain/allergens/allergens';
 import { t } from '../i18n';
 import { showDialog } from '../store/dialog';
 import { alertLines } from './allergenLabels';
@@ -12,7 +12,7 @@ export function confirmAllergens(findings: readonly Finding[], name: string, go:
     const found = alerts(findings);
     if (found.length === 0) return go();
     // A batch or a meal says which ingredient it is; a food alone would only repeat its own name.
-    const dish = found.some((f) => f.foods.some((x) => x.name.trim() !== name.trim()));
+    const dish = found.some((f) => warnedFoods(f).some((x) => x.name.trim() !== name.trim()));
     const body = alertLines(found, dish).join('\n');
     showDialog(
         t('allergens.confirmTitle', { name }),

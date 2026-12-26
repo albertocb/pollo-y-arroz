@@ -41,7 +41,7 @@ export function alertLines(findings: readonly Finding[], dish: boolean): string[
     return [
         ...group('contains', findings.filter((f) => f.status === 'contains')),
         ...group('likely', findings.flatMap((f) => (f.likely?.length ? [{ ...f, foods: f.likely }] : []))),
-        ...group('may_contain', findings.filter((f) => f.status === 'may_contain')),
+        ...group('may_contain', findings.flatMap((f) => (f.status === 'may_contain' ? [f] : f.mayContain?.length ? [{ ...f, foods: f.mayContain }] : []))),
     ];
 }
 
