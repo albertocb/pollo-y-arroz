@@ -2,6 +2,17 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.10.1 — 2026-12-26
+
+### Avisos de alergias en lotes y recetas
+
+- Las listas de lotes y recetas, y «De tus lotes» al añadir comida, avisan sin
+  tener que abrir nada, y dicen qué ingrediente es: «Contiene leche:
+  Mantequilla».
+- Al apuntar una ración, la pregunta también nombra el ingrediente.
+- Si un ingrediente tiene varios alérgenos, salen juntos en una sola línea.
+- Que no haya aviso no significa que no lo lleve: mira siempre la etiqueta.
+
 ## v0.10.0 — 2026-12-26
 
 ### Peso compartido
