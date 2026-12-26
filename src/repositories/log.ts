@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, isNull, lte, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, gte, isNull, lte, sql } from 'drizzle-orm';
 import { batches, foods, intakeItems, intakes, logEntries } from '../db/schema';
 import { localDate, localTime } from '../domain/common/dates';
 import { scaleAmounts } from '../domain/intake/intake';
@@ -6,7 +6,8 @@ import { add, portionByWeight, scale, ZERO, type Nutrients } from '../domain/nut
 import type { Meal } from '../domain/nutrition/meals';
 import type { Db } from './types';
 
-export type LogEntry = typeof logEntries.$inferSelect;
+/** `density` is the food's, to show in ml what is measured by volume. */
+export type LogEntry = typeof logEntries.$inferSelect & { density: number | null };
 
 /**
  * Logs grams of a food; the nutrients are copied so later edits of the food do
@@ -59,7 +60,13 @@ export function deleteEntry(db: Db, id: number): void {
 }
 
 export function entriesForDate(db: Db, date: string): LogEntry[] {
-    return db.select().from(logEntries).where(eq(logEntries.date, date)).orderBy(asc(logEntries.id)).all();
+    return db
+        .select({ ...getTableColumns(logEntries), density: foods.density })
+        .from(logEntries)
+        .leftJoin(foods, eq(foods.id, logEntries.foodId))
+        .where(eq(logEntries.date, date))
+        .orderBy(asc(logEntries.id))
+        .all();
 }
 
 export function totalOf(entries: Pick<LogEntry, keyof Nutrients>[]): Nutrients {

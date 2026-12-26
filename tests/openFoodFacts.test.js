@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { packGrams, parseProduct, isComplete, lookupBarcode, productUrl } = require('../.tmp-test/sources/openFoodFacts');
+const { packGrams, packVolume, parseProduct, isComplete, lookupBarcode, productUrl } = require('../.tmp-test/sources/openFoodFacts');
 const { isValidBarcode, normalizeBarcode, upcEToUpcA } = require('../.tmp-test/domain/nutrition/barcode');
 
 // Trimmed from a real answer of the OFF v2 API (fields as requested by the app).
@@ -17,7 +17,7 @@ const yogurt = {
 
 test('a product gives its Spanish name, first brand and values per 100 g', () => {
   const p = parseProduct('8480000123459', yogurt);
-  assert.deepEqual(p, { barcode: '8480000123459', name: 'Yogur griego natural', brand: 'Hacendado', kcal: 121, protein: 3.5, carbs: 5.2, fat: 9.6, fiber: 0, countries: [], packGrams: null, allergens: { contains: [], mayContain: [] } });
+  assert.deepEqual(p, { barcode: '8480000123459', name: 'Yogur griego natural', brand: 'Hacendado', kcal: 121, protein: 3.5, carbs: 5.2, fat: 9.6, fiber: 0, countries: [], packGrams: null, packMl: null, per: '100g', allergens: { contains: [], mayContain: [] } });
   assert.ok(isComplete(p));
 });
 
@@ -87,4 +87,19 @@ test('the pack weight is read in grams, and a drink in ml is left out', () => {
 test('the pack weight is asked for with quantity, or OFF leaves it out', () => {
   const fields = new URL(productUrl('1')).searchParams.get('fields').split(',');
   for (const f of ['quantity', 'product_quantity', 'product_quantity_unit']) assert.ok(fields.includes(f), f);
+});
+
+test('a drink brings its volume and its values per 100 ml; ice cream keeps them per 100 g', () => {
+  assert.equal(packVolume(1136, 'ml'), 1136);
+  assert.equal(packVolume('1,5', 'l'), 1500);
+  assert.equal(packVolume(33, 'cl'), 330);
+  assert.equal(packVolume(500, 'g'), null);
+  assert.equal(packVolume(500, undefined), null);
+  assert.equal(packVolume(0, 'ml'), null);
+  const read = (product) => { const { packGrams, packMl, per } = parseProduct('1', { status: 1, product }); return { packGrams, packMl, per }; };
+  // OFF says "100g" for drinks too: the pack's unit decides.
+  assert.deepEqual(read({ product_name: 'Milk', nutrition_data_per: '100g', product_quantity: 1136, product_quantity_unit: 'ml' }), { packGrams: null, packMl: 1136, per: '100ml' });
+  assert.deepEqual(read({ product_name: 'Vanilla Ice Cream', product_quantity: 900, product_quantity_unit: 'ml' }), { packGrams: null, packMl: 900, per: '100g' });
+  assert.deepEqual(read({ product_name: 'Milk', nutrition_data_per: '100ml' }), { packGrams: null, packMl: null, per: '100ml' });
+  assert.match(productUrl('1'), /nutrition_data_per/);
 });

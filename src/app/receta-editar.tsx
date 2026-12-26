@@ -12,12 +12,11 @@ import { NutrientsCard } from '../components/NutrientsCard';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { FREEZES } from '../db/schema';
-import { parseDecimal } from '../domain/common/numbers';
 import { batchTotal } from '../domain/nutrition/batch';
 import { t } from '../i18n';
 import { deleteRecipePhoto, pickRecipePhoto } from '../media/recipePhotos';
 import { createRecipe, updateRecipe, type Freezes } from '../repositories/recipes';
-import { useRecipeDraft } from '../store/batchDraft';
+import { draftGrams, useRecipeDraft } from '../store/batchDraft';
 import { showDialog } from '../store/dialog';
 import { radius, spacing, useTheme } from '../theme/theme';
 
@@ -29,7 +28,7 @@ export default function EditRecipe() {
     // Photos taken here and then replaced or abandoned are removed, so none pile up.
     const [originalPhoto] = useState(draft.photoUri);
 
-    const ingredients = draft.ingredients.map((i) => ({ ...i, grams: parseDecimal(i.rawGrams) }));
+    const ingredients = draft.ingredients.map((i) => ({ ...i, grams: draftGrams(i) }));
     const valid = ingredients.filter((i) => i.grams && i.grams > 0);
     const total = valid.length ? batchTotal(valid.map((i) => ({ rawGrams: i.grams!, per100g: i }))) : null;
 

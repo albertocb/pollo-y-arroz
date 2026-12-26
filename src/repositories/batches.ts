@@ -71,7 +71,7 @@ export function listActiveBatches(db: Db): BatchWithLeft[] {
 }
 
 export type BatchDetail = BatchWithLeft & {
-    ingredients: { foodId: number; name: string; state: string; rawGrams: number }[];
+    ingredients: { foodId: number; name: string; state: string; rawGrams: number; density: number | null }[];
     recipe: { id: number; name: string; photoUri: string | null; freezes: string | null } | null;
 };
 
@@ -82,7 +82,7 @@ export function getBatch(db: Db, id: number): BatchDetail | undefined {
         ? (db.select({ id: recipes.id, name: recipes.name, photoUri: recipes.photoUri, freezes: recipes.freezes }).from(recipes).where(eq(recipes.id, batch.recipeId)).get() ?? null)
         : null;
     const ingredients = db
-        .select({ foodId: batchIngredients.foodId, name: foods.name, state: foods.state, rawGrams: batchIngredients.rawGrams })
+        .select({ foodId: batchIngredients.foodId, name: foods.name, state: foods.state, rawGrams: batchIngredients.rawGrams, density: foods.density })
         .from(batchIngredients)
         .innerJoin(foods, eq(foods.id, batchIngredients.foodId))
         .where(eq(batchIngredients.batchId, id))

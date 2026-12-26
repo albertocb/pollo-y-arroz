@@ -17,8 +17,10 @@ export type PickedFood = {
     fat: number;
     fiber: number;
     fiberKnown?: boolean;
+    /** g/ml of a food measured by volume. */
+    density?: number | null;
 };
 
-export function pickFood(food: { id: number; name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; fiber: number; fiberKnown: boolean }): PickedFood {
-    return { foodId: food.id, name: food.name, state: food.state, kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat, fiber: food.fiber, fiberKnown: food.fiberKnown };
+export function pickFood(food: { id: number; name: string; state: FoodState; kcal: number; protein: number; carbs: number; fat: number; fiber: number; fiberKnown: boolean; density?: number | null }): PickedFood {
+    return { foodId: food.id, name: food.name, state: food.state, kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat, fiber: food.fiber, fiberKnown: food.fiberKnown, density: food.density };
 }

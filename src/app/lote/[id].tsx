@@ -13,6 +13,7 @@ import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
 import { formatNumber } from '../../domain/common/numbers';
 import { per100gCooked, portionByFraction } from '../../domain/nutrition/batch';
+import { amountLabel } from '../../domain/nutrition/liquid';
 import { t } from '../../i18n';
 import { changesFromRecipe, scaleAmounts, type Change } from '../../domain/nutrition/recipe';
 import { checkFoods } from '../../repositories/allergens';
@@ -21,10 +22,10 @@ import { getRecipe, recipeFromBatch } from '../../repositories/recipes';
 import { showDialog } from '../../store/dialog';
 import { radius, spacing, useTheme } from '../../theme/theme';
 
-function changeLabel(c: Change): string {
-    if (c.kind === 'added') return t('batch.changeAdded', { grams: formatNumber(c.batchGrams) });
-    if (c.kind === 'left_out') return t('batch.changeLeftOut', { grams: formatNumber(c.recipeGrams) });
-    return t(c.kind === 'more' ? 'batch.changeMore' : 'batch.changeLess', { grams: formatNumber(c.batchGrams), recipe: formatNumber(c.recipeGrams) });
+function changeLabel(c: Change, density?: number | null): string {
+    if (c.kind === 'added') return t('batch.changeAdded', { amount: amountLabel(c.batchGrams, density) });
+    if (c.kind === 'left_out') return t('batch.changeLeftOut', { amount: amountLabel(c.recipeGrams, density) });
+    return t(c.kind === 'more' ? 'batch.changeMore' : 'batch.changeLess', { amount: amountLabel(c.batchGrams, density), recipe: amountLabel(c.recipeGrams, density) });
 }
 
 export default function BatchDetail() {
@@ -48,6 +49,7 @@ export default function BatchDetail() {
             },
         ]);
 
+    const densityOf = (foodId: number) => [...batch.ingredients, ...(recipe?.ingredients ?? [])].find((i) => i.foodId === foodId)?.density;
     // Compared with the recipe at the size this batch was cooked: ×1.5 alone is no change.
     const changes = recipe ? changesFromRecipe(scaleAmounts(recipe.ingredients, batch.recipeScale), batch.ingredients) : [];
 
@@ -68,7 +70,7 @@ export default function BatchDetail() {
                 {batch.ingredients.map((i, n) => (
                     <View key={n}>
                         {n > 0 ? <Divider /> : null}
-                        <ListRow title={i.name} right={<AppText variant="label" style={{ fontVariant: ['tabular-nums'] }}>{formatNumber(i.rawGrams)} g</AppText>} />
+                        <ListRow title={i.name} right={<AppText variant="label" style={{ fontVariant: ['tabular-nums'] }}>{amountLabel(i.rawGrams, i.density)}</AppText>} />
                     </View>
                 ))}
             </Card>
@@ -85,7 +87,7 @@ export default function BatchDetail() {
                         changes.map((c, n) => (
                             <View key={c.foodId}>
                                 {n > 0 ? <Divider /> : null}
-                                <ListRow title={c.name} detail={changeLabel(c)} />
+                                <ListRow title={c.name} detail={changeLabel(c, densityOf(c.foodId))} />
                             </View>
                         ))
                     )}

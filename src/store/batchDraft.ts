@@ -2,9 +2,17 @@ import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Freezes } from '../repositories/recipes';
+import { amountText, defaultUnit, toGrams, type AmountUnit } from '../domain/nutrition/liquid';
+import { parseDecimal } from '../domain/common/numbers';
 import type { PickedFood } from '../domain/nutrition/pickedFood';
 
-export type DraftIngredient = PickedFood & { rawGrams: string };
+/** `rawGrams` is the text typed, in `unit` (grams when it is left out, as in drafts from before it existed). */
+export type DraftIngredient = PickedFood & {
+    rawGrams: string;
+    unit?: AmountUnit;
+    /** The user typed the amount, so changing the unit corrects the unit and keeps the number. */
+    typed?: boolean;
+};
 export type { PickedFood };
 
 /**
@@ -24,8 +32,25 @@ export type IngredientDraft = {
     ingredients: DraftIngredient[];
     addIngredient: (ingredient: PickedFood, rawGrams?: string) => void;
     setRawGrams: (index: number, grams: string) => void;
+    setUnit: (index: number, unit: AmountUnit) => void;
     removeIngredient: (index: number) => void;
 };
+
+/** The grams of an ingredient being written, or null while its amount is not a number. */
+export function draftGrams(i: DraftIngredient): number | null {
+    const amount = parseDecimal(i.rawGrams);
+    return amount == null ? null : toGrams(amount, i.unit ?? 'g', i.density);
+}
+
+function fromSaved(i: PickedFood & { rawGrams: number }): DraftIngredient {
+    const unit = defaultUnit(i.density);
+    return { ...i, rawGrams: amountText(i.rawGrams, unit, i.density), unit };
+}
+
+function withUnit(i: DraftIngredient, unit: AmountUnit): DraftIngredient {
+    const grams = draftGrams(i);
+    return { ...i, unit, rawGrams: i.typed || grams == null ? i.rawGrams : amountText(grams, unit, i.density) };
+}
 
 function ingredientActions(
     set: (
@@ -37,11 +62,15 @@ function ingredientActions(
     return {
         addIngredient: (ingredient, rawGrams = '') =>
             set((s) => ({
-                ingredients: [...s.ingredients, { ...ingredient, rawGrams }],
+                ingredients: [...s.ingredients, { ...ingredient, rawGrams, unit: defaultUnit(ingredient.density) }],
             })),
         setRawGrams: (index, grams) =>
             set((s) => ({
-                ingredients: s.ingredients.map((i, n) => (n === index ? { ...i, rawGrams: grams } : i)),
+                ingredients: s.ingredients.map((i, n) => (n === index ? { ...i, rawGrams: grams, typed: true } : i)),
+            })),
+        setUnit: (index, unit) =>
+            set((s) => ({
+                ingredients: s.ingredients.map((i, n) => (n === index ? withUnit(i, unit) : i)),
             })),
         removeIngredient: (index) =>
             set((s) => ({
@@ -98,10 +127,7 @@ export const useBatchDraft = create<BatchDraft>()(
                     recipeScale: scale,
                     name: recipe.name,
                     portions: recipe.portions ? String(recipe.portions) : '',
-                    ingredients: recipe.ingredients.map((i) => ({
-                        ...i,
-                        rawGrams: String(i.rawGrams),
-                    })),
+                    ingredients: recipe.ingredients.map(fromSaved),
                 }),
             reset: () => set(EMPTY_BATCH),
         }),
@@ -158,10 +184,7 @@ export const useRecipeDraft = create<RecipeDraft>()(
                 set({
                     ...recipe,
                     notes: recipe.notes ?? '',
-                    ingredients: recipe.ingredients.map((i) => ({
-                        ...i,
-                        rawGrams: String(i.rawGrams),
-                    })),
+                    ingredients: recipe.ingredients.map(fromSaved),
                 }),
             reset: () => set(EMPTY_RECIPE),
         }),
