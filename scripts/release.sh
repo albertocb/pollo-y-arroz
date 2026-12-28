@@ -160,6 +160,10 @@ FINGERPRINT="$(sed -n 's/^.*[Ss]igner[^:]*: certificate SHA-256 digest: //p; s/^
 echo "Signed by: $(sed -n 's/^.*[Ss]igner[^:]*: certificate DN: //p; s/^Signer #1 certificate DN: //p' <<<"$CERTS" | head -1)"
 echo "SHA-256:   $FINGERPRINT"
 
+# Anyone can download it and look inside: plugins/withoutLocalPaths.js.
+LOCAL_PATHS="$(unzip -p "$APK" | grep -a -c -F "$HOME/" || true)"
+[[ "$LOCAL_PATHS" == 0 ]] || die "the APK has paths of this computer inside ($HOME)"
+
 mkdir -p dist
 OUTPUT="dist/polloyarroz-$VERSION.apk"
 cp "$APK" "$OUTPUT"

@@ -2,6 +2,13 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.10.3 — 2026-12-28
+
+### Privacidad
+
+- El archivo de la app ya no lleva rutas del ordenador en el que se compila.
+  No cambia nada de cómo funciona.
+
 ## v0.10.2 — 2026-12-28
 
 ### Avisos de alergias
