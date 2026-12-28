@@ -38,8 +38,8 @@ const ORDER: readonly Status[] = ['contains', 'may_contain', 'unconfirmed', 'tra
 
 export type FoodCheck = { id: number; name: string; generic: GenericFacts | null; facts: readonly Fact[]; /** What its name, or the foods like it, point to. */ hints?: readonly Allergen[] };
 
-/** What the app says of one of the user's allergens in a food or dish: the worst status, and the foods that give it. */
-export type Finding = { allergen: Allergen; status: Status; foods: { id: number; name: string }[]; /** Oldest label reading behind a "not declared". */ checkedOn: string | null; /** Of the unconfirmed foods, those that by their name seem to have it. */ likely?: { id: number; name: string }[] };
+/** What the app says of one of the user's allergens in a food or dish: the worst status, the foods that give it, and the others that warn of it too. */
+export type Finding = { allergen: Allergen; status: Status; foods: { id: number; name: string }[]; /** Oldest label reading behind a "not declared". */ checkedOn: string | null; /** Unconfirmed foods that by their name seem to have it, whatever the status: taking out the worst one does not solve these. */ likely?: { id: number; name: string }[]; /** With `contains`, the foods that only may contain it. */ mayContain?: { id: number; name: string }[] };
 
 function statusOf(food: FoodCheck, { allergen, traces }: UserAllergen): { status: Status; checkedOn: string | null } {
     const fact = food.facts.find((f) => f.allergen === allergen);
@@ -64,10 +64,15 @@ export function check(foods: readonly FoodCheck[], user: readonly UserAllergen[]
         const status = ORDER.find((s) => each.some((e) => e.status === s))!;
         const behind = each.filter((e) => e.status === status);
         const dates = behind.map((e) => e.checkedOn).filter((d) => d != null);
-        const likely = status === 'unconfirmed' ? behind.filter((e) => e.hinted).map(({ id, name }) => ({ id, name })) : [];
-        return [{ allergen, status, foods: behind.map(({ id, name }) => ({ id, name })), checkedOn: dates.sort()[0] ?? null, ...(likely.length ? { likely } : null) }];
+        const named = (some: typeof each) => some.map(({ id, name }) => ({ id, name }));
+        const likely = named(each.filter((e) => e.status === 'unconfirmed' && e.hinted));
+        const mayContain = status === 'contains' ? named(each.filter((e) => e.status === 'may_contain')) : [];
+        return [{ allergen, status, foods: named(behind), checkedOn: dates.sort()[0] ?? null, ...(likely.length ? { likely } : null), ...(mayContain.length ? { mayContain } : null) }];
     });
 }
 
 /** The findings that need a yes before going on: also what is only likely, until the label is gone through. */
 export const alerts = (findings: readonly Finding[]): Finding[] => findings.filter((f) => f.status === 'contains' || f.status === 'may_contain' || !!f.likely);
+
+/** Every food behind a warning, not only those of the worst status. */
+export const warnedFoods = (f: Finding) => [...f.foods, ...(f.likely ?? []), ...(f.mayContain ?? [])];

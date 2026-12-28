@@ -183,6 +183,23 @@ test('a hint warns as likely until the label is read', () => {
   assert.equal(read.likely, undefined);
 });
 
+test('a dish also names the ingredients behind a lesser warning', () => {
+  const butter = food([], { contains: ['milk'], rest: 'natural' }, 1);
+  const shake = { ...food([], null, 2), hints: ['milk'] };
+  const biscuit = food([fact('may_contain')], null, 3);
+  const stock = food([], null, 4);
+  const [all] = check([butter, shake, biscuit, stock], milk);
+  assert.equal(all.status, 'contains');
+  assert.deepEqual([all.foods, all.likely, all.mayContain].map((l) => l.map((f) => f.id)), [[1], [2], [3]]);
+  // Without the butter the others still warn, each once.
+  const [rest] = check([shake, biscuit], milk);
+  assert.equal(rest.status, 'may_contain');
+  assert.deepEqual([rest.foods, rest.likely].map((l) => l.map((f) => f.id)), [[3], [2]]);
+  assert.equal(rest.mayContain, undefined);
+  // Who turned traces off is not warned of them here either.
+  assert.equal(check([butter, biscuit], [{ allergen: 'milk', traces: false }])[0].mayContain, undefined);
+});
+
 test('Open Food Facts files a milk without allergens under milks: that counts', () => {
   assert.match(productUrl('1'), /categories_tags/);
   const parse = (categories_tags, rest = {}) => parseProduct('1', { status: 1, product: { categories_tags, ...rest } }).allergens.contains;

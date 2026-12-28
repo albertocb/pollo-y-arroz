@@ -27,7 +27,7 @@ export function AllergenNotice({ findings, foodId }: { findings: readonly Findin
     });
     const quiet = [...lines(findings, 'traces_off', dish), ...lines(findings, 'not_declared', dish), ...lines(findings, 'by_nature', dish)];
     // In a dish, the ingredients whose label is still to be read (id 0: not saved yet).
-    const toReview = [...new Map(unconfirmed.flatMap((f) => f.foods).map((f) => [f.id, f.name]))].filter(([id]) => id > 0);
+    const toReview = [...new Map(findings.flatMap((f) => (f.status === 'unconfirmed' ? f.foods : (f.likely ?? []))).map((f) => [f.id, f.name]))].filter(([id]) => id > 0);
     const review = (id: number) => router.push({ pathname: '/etiqueta', params: { foodId: id } });
 
     return (

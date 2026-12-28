@@ -93,6 +93,16 @@ test('in a list, allergens from the same ingredient share a line', () => {
     expect(label).toMatch(/^(Contiene leche|Contains milk): Pesto · (Probablemente lleva cacahuete, soja y sésamo \(sin confirmar\)|Probably contains .+, .+ and .+ \(not confirmed\)): Salsa$/);
 });
 
+test('a dish names every ingredient that warns, and offers to read the label of the likely one', async () => {
+    const mixed: Finding = { ...finding('contains', [{ id: 1, name: 'Mantequilla' }]), likely: [{ id: 2, name: 'Batido' }], mayContain: [{ id: 3, name: 'Galletas' }] };
+    expect(alertLabel([mixed], true)).toMatch(/^(Contiene|Contains) .+: Mantequilla · (Probablemente|Probably) .+: Batido · (Puede contener|May contain) .+: Galletas$/);
+    // Named like its main ingredient, the batch still says what else is in it.
+    confirmAllergens([mixed], 'Mantequilla', jest.fn());
+    expect(alert.mock.calls.at(-1)![1]).toContain('Batido');
+    await render(<AllergenNotice findings={[mixed]} />);
+    expect(screen.getAllByText(/^(Revisar etiqueta|Go through the label): /)).toHaveLength(1);
+});
+
 test('for a batch, the question says which ingredient it is; for a food, it does not repeat its name', () => {
     const body = () => alert.mock.calls.at(-1)![1];
     confirmAllergens([finding('contains')], 'Macarrones', jest.fn());
