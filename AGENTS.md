@@ -187,7 +187,7 @@ drizzle/                Migraciones SQL (`npm run db:generate` tras cambiar el e
                         pasar por las migraciones: si una transforma datos, hay que hacerlo también al restaurar
 tests/                  node:test (dominio y datos)
 __tests__/              Jest (componentes)
-plugins/                Plugins de configuración (firma de release, conexión con EarnBurn)
+plugins/                Plugins de configuración (firma de release, conexión con EarnBurn, APK sin rutas del ordenador)
 scripts/release.sh      Publicar un APK firmado
 scripts/turno.sh        Turno para compilar y abrir emuladores (idéntico en todas las apps)
 scripts/privacidad.py   Control de datos privados (idéntico en todos los repositorios)
