@@ -2,7 +2,7 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar
+## v0.10.2 — 2026-12-28
 
 ### Avisos de alergias
 
