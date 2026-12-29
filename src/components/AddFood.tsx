@@ -10,6 +10,7 @@ import { dayName } from './dayName';
 import { FoodList } from './FoodList';
 import { Header } from './Header';
 import { Divider, ListRow } from './ListRow';
+import { PurchaseBanner } from './PurchaseBanner';
 import { Screen } from './Screen';
 import { leftLabel } from './batchLabels';
 import { useDbQuery } from '../db/useDbQuery';
@@ -17,6 +18,7 @@ import { t } from '../i18n';
 import { checkDishes } from '../repositories/allergens';
 import { listActiveBatches } from '../repositories/batches';
 import { recentFoods, searchFoods } from '../repositories/foods';
+import { listShopping } from '../repositories/shopping';
 
 /** When what is added belongs to an earlier day, reviewed from its meal. */
 export type PastMeal = { date: string; meal: string };
@@ -33,6 +35,7 @@ export function AddFood({ past }: { past?: PastMeal }) {
         router.push({ pathname: '/registrar', params: { ...params, ...past } });
     };
     const batches = useDbQuery((d) => (searching ? [] : listActiveBatches(d).filter((b) => b.leftGrams > 0)));
+    const toEat = useDbQuery((d) => (searching ? [] : listShopping(d, 'eat')));
     const allergens = useDbQuery((d) => checkDishes(d, 'batch', batches.map((b) => b.id)));
 
     return (
@@ -43,6 +46,7 @@ export function AddFood({ past }: { past?: PastMeal }) {
             </View>
             {searching ? null : (
                 <>
+                    {past ? null : <PurchaseBanner />}
                     <Button
                         label={t('add.scan')}
                         onPress={() => router.push({ pathname: '/escanear', params: past ? { for: 'log', ...past } : { for: 'choose' } })}
@@ -76,13 +80,19 @@ export function AddFood({ past }: { past?: PastMeal }) {
                             </Card>
                         </>
                     ) : null}
+                    {toEat.length > 0 ? (
+                        <>
+                            <AppText variant="heading">{t('add.fromShop')}</AppText>
+                            <FoodList foods={toEat} onPick={(f) => open({ foodId: f.id })} />
+                        </>
+                    ) : null}
                     {recent.length > 0 ? (
                         <>
                             <AppText variant="heading">{t('add.recent')}</AppText>
                             <FoodList foods={recent} onPick={(f) => open({ foodId: f.id })} />
                         </>
                     ) : null}
-                    {batches.length === 0 && recent.length === 0 ? <AppText secondary>{t('add.hint')}</AppText> : null}
+                    {batches.length === 0 && recent.length === 0 && toEat.length === 0 ? <AppText secondary>{t('add.hint')}</AppText> : null}
                 </>
             )}
             <Button label={t('add.newFood')} kind="quiet" onPress={() => router.push({ pathname: '/alimento-nuevo', params: { name: query.trim(), ...past } })} />

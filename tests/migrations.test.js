@@ -120,3 +120,16 @@ test('updating from v0.9 leaves every food by weight, with its values and what w
   await migrate(db);
   assert.deepEqual(read(), [{ ...food, density: null }, entry]);
 });
+
+test('updating keeps the shop list, all of it to cook, and a deleted food takes its product links', async () => {
+  const client = openDatabaseSync();
+  client.execSync('PRAGMA foreign_keys = ON;');
+  const db = drizzle(client);
+  await migrate(db, 13);
+  client.raw.exec(`INSERT INTO foods (id, name, state, kcal, protein, carbs, fat, source) VALUES (1, 'Arroz', 'raw', 355, 8, 78, 1, 'user');
+    INSERT INTO shopping_items (food_id, added_at) VALUES (1, '2026-12-21T10:00:00Z');`);
+  await migrate(db);
+  assert.deepEqual({ ...client.raw.prepare('SELECT * FROM shopping_items').get() }, { food_id: 1, added_at: '2026-12-21T10:00:00Z', use: 'cook', pack_grams: null });
+  client.raw.exec(`INSERT INTO product_links (supermarket_id, receipt_name, food_id, use, linked_on) VALUES ('azul', 'RICE', 1, 'cook', '2026-12-29'); DELETE FROM foods;`);
+  assert.equal(client.raw.prepare('SELECT count(*) AS n FROM product_links').get().n, 0);
+});

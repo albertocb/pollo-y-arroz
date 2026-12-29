@@ -75,6 +75,7 @@
         }
       ],
       "./plugins/withEarnBurnSharing",
+      "./plugins/withShoppingContract",
       [
         "expo-build-properties",
         {

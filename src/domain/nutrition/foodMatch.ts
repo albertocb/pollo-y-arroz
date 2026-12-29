@@ -11,6 +11,8 @@ import { normalizeForSearch } from '../common/text';
 /** Words that say nothing about which food it is. */
 const STOP = new Set([
     'and', 'with', 'in', 'of', 'the', 'a', 'for', 'from', 'by', 'or', 'pack', 'selected', 'specially', 'premium', 'finest', 'value', 'essential', 'organic', 'british', 'uk', 'natural', 'classic', 'original', 'style', 'new',
+    // Sizes as receipts print them ("6PK", "1PT").
+    'pk', 'pt', 'ltr', 'cl', 'gr', 'ud', 'uds', 'twin',
     'y', 'con', 'de', 'del', 'la', 'el', 'los', 'las', 'en', 'para', 'al',
 ]);
 
@@ -168,9 +170,9 @@ const DISH = /\b(homemade|takeaway|with)\b/i;
 /** A food's name read once, so each search only compares words. */
 export type PreparedName = { words: string[]; length: number; dish: boolean };
 
-/** Food names are read as they are: only the query is turned from Spanish. */
-export function prepareName(name: string): PreparedName {
-    return { words: foodWords(name, false), length: name.length, dish: DISH.test(name) };
+/** Names of the tables are read as they are; the user's own may be in Spanish and need turning like the query. */
+export function prepareName(name: string, fromSpanish = false): PreparedName {
+    return { words: foodWords(name, fromSpanish), length: name.length, dish: DISH.test(name) };
 }
 
 /**
@@ -192,25 +194,38 @@ export function matchScore(queryWords: string[], food: PreparedName): number {
     return 2 * found + head + explained / words.length - (food.dish ? 2 : 0) + asSold;
 }
 
+export type Match<T> = { item: T; /** From 0 to 1. */ score: number; /** Every word of the name is explained and the food itself is one of them. */ sure: boolean };
+
 /**
- * The best `limit` items for a name, best first; ties go to the shorter name.
- * An item may have several names (Spanish and English): its best one counts.
+ * The best `limit` items for something known by one or more names, best
+ * first; ties go to the shorter name. An item may have several names too
+ * (Spanish and English): its best pair counts, each measured against the most
+ * that name could score, so a long name has no advantage.
  */
-export function bestMatches<T>(query: string, items: readonly T[], namesOf: (item: T) => readonly PreparedName[], limit = 3): T[] {
-    const q = foodWords(query);
-    if (!q.length) return [];
-    const scored: { item: T; score: number; length: number }[] = [];
+export function matchesForNames<T>(names: readonly string[], items: readonly T[], namesOf: (item: T) => readonly PreparedName[], limit = 3): Match<T>[] {
+    const queries = names.map((n) => foodWords(n)).filter((q) => q.length > 0);
+    if (!queries.length) return [];
+    const scored: { item: T; score: number; length: number; sure: boolean }[] = [];
     for (const item of items) {
         let score = 0;
         let length = Infinity;
+        let sure = false;
         for (const n of namesOf(item)) {
-            const s = matchScore(q, n);
-            if (s > score || (s === score && n.length < length)) [score, length] = [s, n.length];
+            for (const q of queries) {
+                const raw = matchScore(q, n);
+                const s = raw / (2 * q.length + 2);
+                if (s > score || (s === score && n.length < length)) [score, length, sure] = [s, n.length, raw > 2 * q.length + 1];
+            }
         }
-        if (score > 0) scored.push({ item, score, length });
+        if (score > 0) scored.push({ item, score, length, sure });
     }
     return scored
         .sort((a, b) => b.score - a.score || a.length - b.length)
         .slice(0, limit)
-        .map((m) => m.item);
+        .map(({ item, score, sure }) => ({ item, score, sure }));
+}
+
+/** The best `limit` items for one name, best first. */
+export function bestMatches<T>(query: string, items: readonly T[], namesOf: (item: T) => readonly PreparedName[], limit = 3): T[] {
+    return matchesForNames([query], items, namesOf, limit).map((m) => m.item);
 }

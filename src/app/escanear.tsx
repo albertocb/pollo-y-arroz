@@ -8,6 +8,7 @@ import { Card } from '../components/Card';
 import { confirmAllergens } from '../components/confirmAllergens';
 import { Field } from '../components/Field';
 import { Header } from '../components/Header';
+import { linkSameFood } from '../components/linkPurchase';
 import { Screen } from '../components/Screen';
 import { db } from '../db/client';
 import { FOOD_BARCODE_TYPES, isValidBarcode, normalizeBarcode } from '../domain/nutrition/barcode';
@@ -16,6 +17,7 @@ import { t } from '../i18n';
 import { checkFoods } from '../repositories/allergens';
 import { findFoodByBarcode } from '../repositories/foods';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
+import { usePurchaseLink } from '../store/purchaseLink';
 import { radius, spacing, useTheme } from '../theme/theme';
 
 /**
@@ -38,6 +40,12 @@ export default function Scan() {
     const handled = useRef(false);
     const lastRead = useRef<string | null>(null);
 
+    // Not this one: the camera is ready for another pack.
+    const readAgain = () => {
+        handled.current = false;
+        lastRead.current = null;
+    };
+
     const open = (raw: string) => {
         const code = normalizeBarcode(raw);
         if (!isValidBarcode(code)) return setError(t('scan.invalid'));
@@ -47,6 +55,11 @@ export default function Scan() {
         if (target === 'choose') return router.replace({ pathname: '/escaneado', params: { foodId: known.id } });
         if (target === 'quick') return router.replace({ pathname: '/lote-rapido', params: { foodId: known.id } });
         if (target === 'log') return router.replace({ pathname: '/registrar', params: { foodId: known.id, ...when } });
+        if (target === 'link') {
+            const { item, use } = usePurchaseLink.getState();
+            if (!item) return router.back();
+            return linkSameFood(item, known.id, use, () => router.back(), readAgain);
+        }
         confirmAllergens(
             checkFoods(db, [known.id]),
             known.name,
@@ -54,11 +67,7 @@ export default function Scan() {
                 addToDraft(target, pickFood(known));
                 router.back();
             },
-            // Not this one: the camera is ready for another pack.
-            () => {
-                handled.current = false;
-                lastRead.current = null;
-            },
+            readAgain,
         );
     };
 

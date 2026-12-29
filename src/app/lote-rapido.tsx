@@ -23,6 +23,7 @@ import { t } from '../i18n';
 import { checkFoods } from '../repositories/allergens';
 import { getFood, getGenericFood, setFoodPackGrams } from '../repositories/foods';
 import { createQuickBatch } from '../repositories/recipes';
+import { boughtPackGrams } from '../repositories/shopping';
 import { spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 const PORTIONS = [1, 2, 3, 4];
@@ -38,6 +39,8 @@ export default function QuickBatch() {
     const params = useLocalSearchParams<{ foodId: string; packGrams?: string }>();
     const food = useDbQuery((d) => getFood(d, Number(params.foodId)));
     const oil = useDbQuery((d) => getGenericFood(d, 'olive_oil'));
+    // The pack of this shop, when the receipt said how much it has.
+    const bought = useDbQuery((d) => boughtPackGrams(d, Number(params.foodId)));
     const [name, setName] = useState<string | null>(null);
     // Until the user types, the raw weight is the pack's: just scanned, or saved with the food.
     const [typedRaw, setRawGrams] = useState<string | null>(null);
@@ -53,7 +56,7 @@ export default function QuickBatch() {
     if (!food) return <Screen pushed><Header title={t('quick.title')} /></Screen>;
 
     const inUnit = (grams: string | number | null | undefined) => (grams ? amountText(Number(grams), unit, food.density) : null);
-    const savedPack = inUnit(food.packGrams);
+    const savedPack = inUnit(bought ?? food.packGrams);
     const rawGrams = typedRaw ?? inUnit(params.packGrams) ?? savedPack ?? '';
     const batchName = name ?? food.name;
     const rawAmount = parseDecimal(rawGrams);
@@ -107,7 +110,7 @@ export default function QuickBatch() {
                     <AmountField label={t('quick.raw')} density={food.density} unit={unit} onUnit={setUnit} value={rawGrams} onChangeText={setRawGrams} placeholder="600" />
                 </View>
                 <AppText variant="caption" secondary>
-                    {params.packGrams ? t('quick.rawFromPack') : savedPack ? t('quick.rawSaved') : t('quick.rawHint')}
+                    {params.packGrams ? t('quick.rawFromPack') : bought ? t('quick.rawFromReceipt') : savedPack ? t('quick.rawSaved') : t('quick.rawHint')}
                 </AppText>
             </View>
 

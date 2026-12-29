@@ -1,7 +1,8 @@
-import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { foods, logEntries } from '../db/schema';
 import { scale } from '../domain/nutrition/batch';
 import { matchesQuery } from '../domain/common/text';
+import { matchesForNames, prepareName } from '../domain/nutrition/foodMatch';
 import type { Language } from '../i18n';
 import { GENERIC_FOODS, SOURCE_NAMES, type FoodState } from '../sources/genericFoods';
 import type { Db } from './types';
@@ -92,6 +93,18 @@ export function searchFoods(db: Db, query: string, limit = 40): Food[] {
         .filter((f) => matchesQuery(f.brand ? `${f.name} ${f.brand}` : f.name, query))
         .sort((a, b) => Number(!!a.genericKey) - Number(!!b.genericKey) || a.name.localeCompare(b.name, 'es'))
         .slice(0, limit);
+}
+
+/** Below this only a loose word is shared, such as "diced". */
+const LIKE = 0.6;
+
+/** The user's own foods whose name is closest to a product's, best first. */
+export function ownFoodsLike(db: Db, names: readonly string[], limit = 4): Food[] {
+    const own = db.select().from(foods).where(isNull(foods.genericKey)).all();
+    const prepared = new Map(own.map((f) => [f.id, [prepareName(f.name), prepareName(f.name, true)]]));
+    return matchesForNames(names, own, (f) => prepared.get(f.id)!, limit)
+        .filter((m) => m.score >= LIKE)
+        .map((m) => m.item);
 }
 
 /** Foods logged lately, most recent first, each once. */
