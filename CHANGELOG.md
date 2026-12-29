@@ -2,6 +2,19 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## Sin publicar
+
+### Tu compra, desde Buen Rollo
+
+- Si lees tus tickets con Buen Rollo y activas allí compartir la comida, la
+  compra llega sola a Pollo y Arroz, dentro del móvil y sin internet.
+- La primera vez dices qué es cada producto. La siguiente ya lo reconoce, y los
+  conocidos se añaden todos con un toque.
+- Cada producto va a «Para cocinar» o a «Para comer». Lo de comer sale en
+  Añadir, listo para apuntarlo. Nada se apunta como comido por su cuenta.
+- El lote rápido empieza con el peso del paquete que pone en el ticket.
+- El ticket no dice los alérgenos: mira siempre la etiqueta.
+
 ## v0.10.3 — 2026-12-28
 
 ### Privacidad

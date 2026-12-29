@@ -56,6 +56,10 @@ del ticket son de una app de inventario o de finanzas, no de seguimiento
 nutricional. La foto del plato no puede ver gramos ni aceite. La prioridad
 para envasados es el código de barras.
 
+Sigue así: esta app no lee tickets ni lleva la cuenta de lo que queda en casa.
+Lo que sí hace, desde el 2026-12-29, es recibir de Buen Rollo la comida de un
+ticket ya leído allí (ver «Traer la compra de Buen Rollo»).
+
 ## Datos corporales
 
 - Altura, sexo, fecha de nacimiento, peso (idealmente diario, se muestra la
@@ -148,6 +152,22 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
   cámara. Nada se apunta como comido. Al elegir ingredientes, «De tu compra»
   sale arriba antes de escribir. Un producto sale de la lista cuando un lote
   lo usa, o a mano. No se lleva la cuenta de gramos de despensa.
+- **Traer la compra de Buen Rollo** (Alberto, 2026-12-29): lee en el mismo móvil,
+  mediante `shared_compra_contract`, la comida de los tickets de los últimos 14
+  días. Se activa en Buen Rollo.
+  - Un aviso en Añadir, Lotes y «Tu compra» lleva a repasarla. Se dice una vez
+    qué alimento es cada producto y para qué: **cocinar**, **comer** o no
+    interesa. La próxima vez se reconoce por tienda, código y nombre impreso, y
+    todos los conocidos entran con un toque.
+  - Solo se propone un alimento si explica el nombre entero; si no, se pregunta.
+    Los valores de las tablas son aproximados: los exactos, escaneando el envase.
+  - Si coincide el código o el nombre, pero no los dos, se pregunta.
+  - **Alérgenos:** el ticket no los dice. Solo comparten alimento los productos
+    que son lo que son en cualquier marca (pechuga de pollo, plátano). Los
+    demás (pan, atún en lata) tienen su propio alimento, con los avisos del
+    parecido y su etiqueta sin confirmar.
+  - Nada se apunta como comido. Lo de comer sale en Añadir, «Para comer, de tu
+    compra», y se quita solo a las dos semanas.
 
 ### Agua, cafeína y suplementos (decidido con Alberto el 2026-12-21)
 

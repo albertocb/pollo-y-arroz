@@ -18,6 +18,7 @@ import { useRunMigrations } from '../db/migrations';
 import { deviceLanguage } from '../i18n';
 import { syncReminders } from '../notifications/reminders';
 import { seedGenericFoods } from '../repositories/foods';
+import { readPurchases, watchPurchases } from '../sharing/buenRollo';
 import { syncSharing } from '../sharing/earnBurn';
 import { syncWeight } from '../sharing/weight';
 import { useAppearance } from '../store/appearance';
@@ -56,6 +57,7 @@ export default function RootLayout() {
     useMealReminders(ready && success && !error);
     useSharedTotals(ready && success && !error);
     useSharedWeight(ready && success && !error);
+    useBuenRolloPurchases(ready && success && !error);
     useDailyUpdateCheck();
 
     if (!ready) return null;
@@ -133,6 +135,25 @@ function useSharedWeight(dbReady: boolean) {
             if (s === 'active') void syncWeight(db);
         });
         return () => state.remove();
+    }, [dbReady]);
+}
+
+/** Reads the last shops of Buen Rollo on opening the app, on coming back to it and when that app shares a new one. */
+function useBuenRolloPurchases(dbReady: boolean) {
+    useEffect(() => {
+        if (!dbReady) return;
+        void readPurchases();
+        let stop = watchPurchases();
+        const state = AppState.addEventListener('change', (s) => {
+            if (s !== 'active') return;
+            // It may have been installed since.
+            stop ??= watchPurchases();
+            void readPurchases();
+        });
+        return () => {
+            stop?.();
+            state.remove();
+        };
     }, [dbReady]);
 }
 

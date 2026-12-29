@@ -35,7 +35,7 @@ export default function PickIngredient() {
     const results = useDbQuery((d) => (searching ? searchFoods(d, query, 40) : []));
     // Before typing: the foods of the shop not cooked yet, minus those already in this batch or recipe.
     const inDraft = (target === 'recipe' ? useRecipeDraft : useBatchDraft).getState().ingredients.map((i) => i.foodId);
-    const shop = useDbQuery((d) => (searching ? [] : listShopping(d).filter((f) => target === 'quick' || !inDraft.includes(f.id))));
+    const shop = useDbQuery((d) => (searching ? [] : listShopping(d, 'cook').filter((f) => target === 'quick' || !inDraft.includes(f.id))));
     const allergens = useDbQuery((d) => checkEach(d, (searching ? results : shop).map((f) => f.id)));
 
     return (

@@ -6,6 +6,7 @@ import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { FreezeBadge } from '../../components/FreezeBadge';
+import { PurchaseBanner } from '../../components/PurchaseBanner';
 import { Screen } from '../../components/Screen';
 import { useDbQuery } from '../../db/useDbQuery';
 import { formatNumber } from '../../domain/common/numbers';
@@ -28,6 +29,7 @@ export default function Batches() {
     return (
         <Screen>
             <AppText variant="title">{t('batches.title')}</AppText>
+            <PurchaseBanner />
             {batches.length === 0 ? (
                 <Card>
                     <AppText secondary>{t('batches.empty')}</AppText>

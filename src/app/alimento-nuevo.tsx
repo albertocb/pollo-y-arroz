@@ -21,6 +21,7 @@ import { pickFood } from '../domain/nutrition/pickedFood';
 import { deviceLanguage, t } from '../i18n';
 import { getUserAllergies, productFacts, saveProductAllergens } from '../repositories/allergens';
 import { createFood, getFood } from '../repositories/foods';
+import { acceptPurchase } from '../repositories/purchases';
 import { addToShopping } from '../repositories/shopping';
 import { COFID_ATTRIBUTION, sharedAllergens, suggestFoods, type Suggestion } from '../sources/cofid';
 import { SOURCE_NAMES, type FoodState, type GenericSource } from '../sources/genericFoods';
@@ -28,6 +29,7 @@ import { canContribute, type LabelPer, type LabelValues, type PackContents } fro
 import { isComplete, lookupBarcode, OFF_SOURCE, scanNotice, type Lookup } from '../sources/openFoodFacts';
 import { addToDraft, type FoodTarget } from '../store/batchDraft';
 import { useContribution } from '../store/contribution';
+import { usePurchaseLink } from '../store/purchaseLink';
 import { useScanPrefs } from '../store/scanPrefs';
 import { useSupplementFood } from '../store/supplementFood';
 import { spacing, useTheme } from '../theme/theme';
@@ -52,7 +54,7 @@ export default function NewFood() {
     const [name, setName] = useState(params.name ?? '');
     const [brand, setBrand] = useState('');
     // Ingredients come raw as sold; only what is eaten as it is starts as "ready".
-    const eatsIt = target === 'log' || target === 'supplement' || (target === 'choose' && useScanPrefs.getState().destination === 'eat');
+    const eatsIt = target === 'log' || target === 'supplement' || (target === 'link' && usePurchaseLink.getState().use === 'eat') || (target === 'choose' && useScanPrefs.getState().destination === 'eat');
     const [state, setState] = useState<FoodState>(eatsIt ? 'ready' : 'raw');
     const [values, setValues] = useState<Values>(EMPTY);
     const [lookup, setLookup] = useState<Lookup | 'loading' | null>(barcode ? 'loading' : null);
@@ -202,6 +204,11 @@ export default function NewFood() {
                 addToShopping(db, id);
                 return router.back();
             }
+            if (target === 'link') {
+                const { item, use } = usePurchaseLink.getState();
+                if (item) acceptPurchase(db, item, id, use);
+                return router.back();
+            }
             if (target === 'supplement') {
                 useSupplementFood.getState().pick(id);
                 return router.back();
@@ -211,7 +218,7 @@ export default function NewFood() {
             router.back();
         };
         // The other destinations are screens that ask before anything is added.
-        if (target === 'batch' || target === 'recipe' || target === 'shopping') confirmAllergens(findings, name.trim(), store);
+        if (target === 'batch' || target === 'recipe' || target === 'shopping' || target === 'link') confirmAllergens(findings, name.trim(), store);
         else store();
     };
 

@@ -148,6 +148,7 @@ src/app/                Pantallas y rutas (Expo Router)
   escaneado.tsx         Para qué es lo escaneado (para cocinar por defecto)
   lote-rapido.tsx       Lote de un ingrediente y su aceite, guardado como receta
   escanear-compra.tsx   Escanear la compra de seguido; compra.tsx es la lista «Tu compra»
+  revisar-compra.tsx    Repasar la compra que llega de Buen Rollo; elegir-alimento.tsx dice qué alimento es un producto
   aportar.tsx           Enviar a Open Food Facts lo que le falta de un producto
   patrones.tsx          Patrones de comidas (lunes a viernes / fin de semana) y avisos
   confirmar-comida.tsx  Repasar y confirmar una comida del patrón (nunca se apunta sola)
@@ -165,6 +166,7 @@ src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   nutrition/            Lotes, raciones, crudo/cocinado
   intake/               Agua, cafeína y suplementos: referencias y sumas
   patterns/             Patrones de comidas, estado semanal, plan de avisos
+  shopping/             Compras de Buen Rollo: qué queda por repasar y qué producto es cada uno
   allergens/            Los 14 alérgenos UE: reglas y lo que lleva cada genérico
 src/db/                 Esquema Drizzle y cliente
 src/repositories/       Acceso a datos
@@ -176,7 +178,8 @@ src/store/              Stores de Zustand (borradores, apariencia, aviso de actu
 src/media/              Fotos de recetas (solo en la carpeta de la app)
 src/sharing/            Totales del día para EarnBurn (shared-health-contract) y peso con Health Connect, apagados por
                         defecto. Una pesada del usuario se guarda o borra con `logWeighIn` y `removeWeighIn` (weight.ts),
-                        nunca directamente en el repositorio, o no se compartiría
+                        nunca directamente en el repositorio, o no se compartiría. La compra se lee de Buen Rollo
+                        (shared-compra-contract, buenRollo.ts) y solo se guarda lo que el usuario acepta
 src/backup/             Copia de seguridad: archivo, fotos y ajustes (las tablas, en repositories/backup.ts)
 src/notifications/      Avisos locales de comidas (expo-notifications)
 src/theme/palette.ts    ÚNICO archivo con colores en crudo (paleta "Azafrán · rellenos suaves")
