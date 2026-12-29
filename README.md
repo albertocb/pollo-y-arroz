@@ -133,6 +133,10 @@ También puedes activar que el peso se comparta con otras apps mediante Health
 Connect, el almacén de datos de salud de Android: se lee y se escribe en el
 móvil, sin internet, y cada app necesita tu permiso. También viene apagado.
 
+Si usas también Buen Rollo y activas allí compartir la comida, Pollo y Arroz lee
+de esa app los alimentos que has comprado, en el mismo móvil y sin internet. A
+Buen Rollo no le envía nada.
+
 La copia de seguridad solo sale del móvil si la envías tú. No lleva contraseña:
 guárdala donde solo tú puedas verla. La app no entra en la copia automática de
 Google de Android.

@@ -2,7 +2,7 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
-## Sin publicar
+## v0.11.0 — 2026-12-29
 
 ### Tu compra, desde Buen Rollo
 
