@@ -25,6 +25,8 @@ const TABLES: SQLiteTable[] = [
     schema.intakeItems,
     schema.intakes,
     schema.shoppingItems,
+    schema.productLinks,
+    schema.handledPurchases,
     schema.userAllergens,
     schema.foodAllergens,
 ];

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { ALLERGENS, FACT_SOURCES, PRESENCES } from '../domain/allergens/allergens';
+import { LINK_USES, SHOP_USES } from '../domain/shopping/purchases';
 
 /** One row (id 1): body data, phase and rate. Nutrients and targets are derived, never stored here. */
 export const profile = sqliteTable('profile', {
@@ -285,7 +286,36 @@ export const shoppingItems = sqliteTable('shopping_items', {
     foodId: integer('food_id')
         .primaryKey()
         .references(() => foods.id, { onDelete: 'cascade' }),
-    addedAt: text('added_at').notNull(), // ISO date-time of the last scan
+    addedAt: text('added_at').notNull(), // ISO date-time, so the last scanned come first
+    /** To cook in a batch, or eaten as it is. */
+    use: text('use', { enum: SHOP_USES }).notNull().default('cook'),
+    /** Grams of the pack bought this time, when the receipt said; the food keeps the usual one. */
+    packGrams: real('pack_grams'),
+});
+
+/**
+ * Which food a product on a receipt is, as the user said once. Its key is
+ * what the shop prints, not Buen Rollo's id, which changes if it is
+ * reinstalled. The code is '' when the receipt has none.
+ */
+export const productLinks = sqliteTable(
+    'product_links',
+    {
+        supermarketId: text('supermarket_id').notNull(),
+        code: text('code').notNull().default(''),
+        receiptName: text('receipt_name').notNull(),
+        /** Null only with `ignore`. */
+        foodId: integer('food_id').references(() => foods.id, { onDelete: 'cascade' }),
+        use: text('use', { enum: LINK_USES }).notNull(),
+        linkedOn: text('linked_on').notNull(), // YYYY-MM-DD
+    },
+    (t) => [primaryKey({ columns: [t.supermarketId, t.code, t.receiptName] })],
+);
+
+/** Purchases already gone through, so they are not offered again while Buen Rollo still shares them. */
+export const handledPurchases = sqliteTable('handled_purchases', {
+    purchaseId: text('purchase_id').primaryKey(),
+    purchasedOn: text('purchased_on').notNull(), // YYYY-MM-DD
 });
 
 /** What the user is allergic to. No rows means "none" only once `profile.allergiesDeclaredOn` is set. */

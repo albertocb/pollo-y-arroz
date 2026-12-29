@@ -40,6 +40,8 @@ async function usedPhone() {
     INSERT INTO intake_items (id, name, kind, creatine_g) VALUES (3, 'Creatina', 'creatine', 5);
     INSERT INTO intakes (date, item_id, name, creatine_g, log_entry_id) VALUES ('2026-12-21', 3, 'Creatina', 5, 40);
     INSERT INTO shopping_items (food_id, added_at) VALUES (900, '2026-12-21T10:00:00Z');
+    INSERT INTO product_links (supermarket_id, code, receipt_name, food_id, use, linked_on) VALUES ('azul', '100001', 'COFFEE 200G', 900, 'eat', '2026-12-21'), ('azul', '', 'GUM', NULL, 'ignore', '2026-12-21');
+    INSERT INTO handled_purchases (purchase_id, purchased_on) VALUES ('r1-p1', '2026-12-21');
     INSERT INTO user_allergens (allergen, traces) VALUES ('milk', 0);
     INSERT INTO food_allergens (food_id, allergen, presence, source, checked_on) VALUES (900, 'milk', 'may_contain', 'label', '2026-12-24');`);
   return phone;

@@ -35,7 +35,7 @@ export function createBatch(db: Db, batch: NewBatch): number {
             .values(batch.ingredients.map((i) => ({ batchId: id, foodId: i.foodId, rawGrams: i.rawGrams })))
             .run();
         // What the shop bought for this batch is cooked now: it leaves "De tu compra".
-        tx.delete(shoppingItems).where(inArray(shoppingItems.foodId, ids)).run();
+        tx.delete(shoppingItems).where(and(inArray(shoppingItems.foodId, ids), eq(shoppingItems.use, 'cook'))).run();
         return id;
     });
 }
