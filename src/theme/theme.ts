@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 import { useAppearance } from '../store/appearance';
 import { palette as p } from './palette';
@@ -144,13 +145,40 @@ export const typography = {
     caption: { fontFamily: fonts.semibold, fontSize: 12 },
 } as const;
 
+/** The recipe sheet, a kitchen notebook: its colours, fonts and measures, used nowhere else. */
+export const sheet = {
+    background: p.paper,
+    grid: p.paperGrid,
+    margin: p.paperMargin,
+    ink: p.paperInk,
+    title: p.paperRed,
+    photoFrame: p.paperPhoto,
+    /** One marker per stage, the same in its ingredients and in its steps. */
+    markers: [p.markerYellow, p.markerPink, p.markerGreen, p.markerBlue, p.markerLilac, p.markerOrange],
+    gridSize: 20,
+    marginLine: 35,
+    left: 50,
+    right: 20,
+    text: {
+        title: { fontFamily: 'Caveat_700Bold', fontSize: 44, lineHeight: 48, color: p.paperInk },
+        section: { fontFamily: 'Caveat_700Bold', fontSize: 36, lineHeight: 42, color: p.paperRed },
+        stage: { fontFamily: 'Caveat_700Bold', fontSize: 28, lineHeight: 34, color: p.paperInk },
+        body: { fontFamily: 'AtkinsonHyperlegible_400Regular', fontSize: 17, lineHeight: 25, color: p.paperInk },
+        strong: { fontFamily: 'AtkinsonHyperlegible_700Bold', fontSize: 17, lineHeight: 25, color: p.paperInk },
+    },
+} as const;
+
 /** Minimum touch target (Material guidance). */
 export const TOUCH_TARGET = 48;
 
+/** A theme for one part of the app whatever the user chose: the recipe sheet is paper, always light. */
+export const FixedTheme = createContext<Theme | null>(null);
+
 /** The theme the user chose in Profile: light by default, dark, or the phone's. */
 export function useTheme(): Theme {
+    const fixed = useContext(FixedTheme);
     const mode = useAppearance((s) => s.mode);
     const system = useColorScheme();
     const dark = mode === 'system' ? system === 'dark' : mode === 'dark';
-    return dark ? darkTheme : lightTheme;
+    return fixed ?? (dark ? darkTheme : lightTheme);
 }

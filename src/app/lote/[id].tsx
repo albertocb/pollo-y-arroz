@@ -16,7 +16,8 @@ import { per100gCooked, portionByFraction } from '../../domain/nutrition/batch';
 import { amountLabel } from '../../domain/nutrition/liquid';
 import { t } from '../../i18n';
 import { changesFromRecipe, scaleAmounts, type Change } from '../../domain/nutrition/recipe';
-import { checkFoods } from '../../repositories/allergens';
+import { countedLines } from '../../domain/recipes/lines';
+import { batchParts, checkFoods } from '../../repositories/allergens';
 import { finishBatch, getBatch } from '../../repositories/batches';
 import { getRecipe, recipeFromBatch } from '../../repositories/recipes';
 import { showDialog } from '../../store/dialog';
@@ -33,7 +34,7 @@ export default function BatchDetail() {
     const { colors } = useTheme();
     const batch = useDbQuery((d) => getBatch(d, Number(id)));
     const recipe = useDbQuery((d) => (batch?.recipe ? getRecipe(d, batch.recipe.id) : undefined));
-    const findings = useDbQuery((d) => (batch ? checkFoods(d, batch.ingredients.map((i) => i.foodId)) : []));
+    const findings = useDbQuery((d) => (batch ? checkFoods(d, batchParts(d, batch.id)) : []));
     if (!batch) return <Screen pushed><Header title={t('batches.title')} /></Screen>;
 
     const [y, m, d] = batch.cookedOn.split('-');
@@ -51,7 +52,7 @@ export default function BatchDetail() {
 
     const densityOf = (foodId: number) => [...batch.ingredients, ...(recipe?.ingredients ?? [])].find((i) => i.foodId === foodId)?.density;
     // Compared with the recipe at the size this batch was cooked: ×1.5 alone is no change.
-    const changes = recipe ? changesFromRecipe(scaleAmounts(recipe.ingredients, batch.recipeScale), batch.ingredients) : [];
+    const changes = recipe ? changesFromRecipe(scaleAmounts(countedLines(recipe.ingredients), batch.recipeScale), batch.ingredients) : [];
 
     return (
         <Screen pushed footer={batch.leftGrams > 0 ? <Button label={t('batch.eat')} onPress={() => router.push({ pathname: '/registrar', params: { batchId: batch.id } })} /> : undefined}>
@@ -73,6 +74,11 @@ export default function BatchDetail() {
                         <ListRow title={i.name} right={<AppText variant="label" style={{ fontVariant: ['tabular-nums'] }}>{amountLabel(i.rawGrams, i.density)}</AppText>} />
                     </View>
                 ))}
+                {batch.extras.length ? (
+                    <AppText variant="caption" secondary style={{ paddingVertical: spacing.s }}>
+                        {t('batch.unweighed', { names: batch.extras.map((e) => e.name).join(', ') })}
+                    </AppText>
+                ) : null}
             </Card>
             {recipe ? (
                 <Card style={{ paddingVertical: 4 }}>

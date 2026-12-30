@@ -2,17 +2,18 @@ import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Freezes } from '../repositories/recipes';
-import { amountText, defaultUnit, toGrams, type AmountUnit } from '../domain/nutrition/liquid';
-import { parseDecimal } from '../domain/common/numbers';
+import { amountText, defaultUnit, type AmountUnit } from '../domain/nutrition/liquid';
 import type { PickedFood } from '../domain/nutrition/pickedFood';
+import { parseLine } from '../domain/recipes/parseLine';
+import { appendStages, draftGrams, EMPTY_DETAILS, lineFrom, newStage, toDraft, type DraftAmount, type DraftDetails, type DraftLine, type DraftStage } from '../domain/recipes/draft';
+import { startBatch, type Offer, type RecipeLine } from '../domain/recipes/lines';
 
-/** `rawGrams` is the text typed, in `unit` (grams when it is left out, as in drafts from before it existed). */
-export type DraftIngredient = PickedFood & {
-    rawGrams: string;
-    unit?: AmountUnit;
-    /** The user typed the amount, so changing the unit corrects the unit and keeps the number. */
-    typed?: boolean;
-};
+export type DraftIngredient = PickedFood &
+    DraftAmount & {
+        /** Key of the optional line of the recipe it was picked from. */
+        offer?: string;
+    };
+export { draftGrams };
 export type { PickedFood };
 
 /**
@@ -27,7 +28,7 @@ const draftStorage = createJSONStorage(() => ({
     },
 }));
 
-/** The ingredient list shared by the batch and the recipe being written. */
+/** The ingredient list of the batch being written. */
 export type IngredientDraft = {
     ingredients: DraftIngredient[];
     addIngredient: (ingredient: PickedFood, rawGrams?: string) => void;
@@ -36,18 +37,12 @@ export type IngredientDraft = {
     removeIngredient: (index: number) => void;
 };
 
-/** The grams of an ingredient being written, or null while its amount is not a number. */
-export function draftGrams(i: DraftIngredient): number | null {
-    const amount = parseDecimal(i.rawGrams);
-    return amount == null ? null : toGrams(amount, i.unit ?? 'g', i.density);
-}
-
 function fromSaved(i: PickedFood & { rawGrams: number }): DraftIngredient {
     const unit = defaultUnit(i.density);
     return { ...i, rawGrams: amountText(i.rawGrams, unit, i.density), unit };
 }
 
-function withUnit(i: DraftIngredient, unit: AmountUnit): DraftIngredient {
+function withUnit<I extends DraftAmount>(i: I, unit: AmountUnit): I {
     const grams = draftGrams(i);
     return { ...i, unit, rawGrams: i.typed || grams == null ? i.rawGrams : amountText(grams, unit, i.density) };
 }
@@ -79,6 +74,9 @@ function ingredientActions(
     };
 }
 
+/** What the recipe has that a batch does not take by itself. `on` is for what is not weighed; a weighed one is in when an ingredient has its key. */
+export type DraftOffer = Offer & { on: boolean };
+
 type BatchDraft = IngredientDraft & {
     name: string;
     cookedGrams: string;
@@ -89,13 +87,16 @@ type BatchDraft = IngredientDraft & {
     setName: (name: string) => void;
     setCookedGrams: (grams: string) => void;
     setPortions: (portions: string) => void;
+    offers: DraftOffer[];
+    /** Takes an optional or unweighed line of the recipe in or out. */
+    toggleOffer: (key: string) => void;
     /** Starts a batch from a recipe: its name, amounts and usual containers. */
     startFromRecipe: (
         recipe: {
             id: number;
             name: string;
             portions: number | null;
-            ingredients: (PickedFood & { rawGrams: number })[];
+            ingredients: readonly RecipeLine[];
         },
         scale?: number,
     ) => void;
@@ -109,6 +110,7 @@ const EMPTY_BATCH = {
     portions: '',
     recipeId: null,
     recipeScale: 1,
+    offers: [],
 };
 
 /** The batch being written, kept while the user goes to pick, scan or create an ingredient. */
@@ -120,85 +122,129 @@ export const useBatchDraft = create<BatchDraft>()(
             setName: (name) => set({ name }),
             setCookedGrams: (cookedGrams) => set({ cookedGrams }),
             setPortions: (portions) => set({ portions }),
-            startFromRecipe: (recipe, scale = 1) =>
+            toggleOffer: (key) =>
+                set((s) => {
+                    const offer = s.offers.find((o) => o.key === key);
+                    if (!offer) return s;
+                    if (!offer.weighed) return { offers: s.offers.map((o) => (o === offer ? { ...o, on: !o.on } : o)) };
+                    const rest = s.ingredients.filter((i) => i.offer !== key);
+                    return { ingredients: rest.length < s.ingredients.length ? rest : [...rest, { ...fromSaved(offer.weighed), offer: key }] };
+                }),
+            startFromRecipe: (recipe, scale = 1) => {
+                const { ingredients, offers } = startBatch(recipe.ingredients, scale);
                 set({
                     ...EMPTY_BATCH,
                     recipeId: recipe.id,
                     recipeScale: scale,
                     name: recipe.name,
                     portions: recipe.portions ? String(recipe.portions) : '',
-                    ingredients: recipe.ingredients.map(fromSaved),
-                }),
+                    ingredients: ingredients.map(fromSaved),
+                    offers: offers.map((o) => ({ ...o, on: !o.optional && !o.weighed })),
+                });
+            },
             reset: () => set(EMPTY_BATCH),
         }),
         {
             name: 'draft.batch',
             storage: draftStorage,
-            partialize: ({ name, ingredients, cookedGrams, portions, recipeId, recipeScale }) => ({
+            partialize: ({ name, ingredients, cookedGrams, portions, recipeId, recipeScale, offers }) => ({
                 name,
                 ingredients,
                 cookedGrams,
                 portions,
                 recipeId,
                 recipeScale,
+                offers,
             }),
         },
     ),
 );
 
-type RecipeDraft = IngredientDraft & {
+type RecipeDraft = DraftDetails & {
     /** The recipe being edited; null for a new one. */
     id: number | null;
     name: string;
     notes: string;
     freezes: Freezes | null;
     photoUri: string | null;
+    /** The stage a food scanned or created goes to. */
+    activeStage: number | null;
+    /** The ingredient being typed; it waits while its food is scanned or created. */
+    lineText: string;
+    setLineText: (text: string) => void;
     setName: (name: string) => void;
     setNotes: (notes: string) => void;
     setFreezes: (freezes: Freezes | null) => void;
     setPhotoUri: (uri: string | null) => void;
-    load: (recipe: { id: number; name: string; notes: string | null; freezes: Freezes | null; photoUri: string | null; ingredients: (PickedFood & { rawGrams: number })[] }) => void;
+    setDetails: (details: Partial<Omit<DraftDetails, 'stages' | 'ingredients'>>) => void;
+    setActiveStage: (key: number | null) => void;
+    addLine: (line: DraftLine) => void;
+    setLine: (index: number, change: Partial<DraftLine>) => void;
+    setLineUnit: (index: number, unit: AmountUnit) => void;
+    removeLine: (index: number) => void;
+    /** Puts these stages in place of the ones there are, or after them. */
+    copyStages: (stages: readonly { name: string; unattended: boolean }[], replace?: boolean) => void;
+    addStage: () => number;
+    setStage: (key: number, change: Partial<Omit<DraftStage, 'key'>>) => void;
+    moveStage: (key: number, by: -1 | 1) => void;
+    /** Its ingredients stay in the recipe, without a stage. */
+    removeStage: (key: number) => void;
+    load: (recipe: { id: number; name: string; notes: string | null; freezes: Freezes | null; photoUri: string | null } & Parameters<typeof toDraft>[0]) => void;
     reset: () => void;
 };
 
 const EMPTY_RECIPE = {
+    ...EMPTY_DETAILS,
     id: null,
     name: '',
     notes: '',
     freezes: null,
     photoUri: null,
-    ingredients: [],
+    activeStage: null,
+    lineText: '',
 };
 
 /** The recipe being written or edited. */
 export const useRecipeDraft = create<RecipeDraft>()(
     persist(
-        (set) => ({
+        (set, get) => ({
             ...EMPTY_RECIPE,
-            ...ingredientActions(set),
             setName: (name) => set({ name }),
             setNotes: (notes) => set({ notes }),
             setFreezes: (freezes) => set({ freezes }),
             setPhotoUri: (photoUri) => set({ photoUri }),
-            load: (recipe) =>
-                set({
-                    ...recipe,
-                    notes: recipe.notes ?? '',
-                    ingredients: recipe.ingredients.map(fromSaved),
+            setDetails: (details) => set(details),
+            setActiveStage: (activeStage) => set({ activeStage }),
+            setLineText: (lineText) => set({ lineText }),
+            addLine: (line) => set((s) => ({ ingredients: [...s.ingredients, line], lineText: '' })),
+            setLine: (index, change) => set((s) => ({ ingredients: s.ingredients.map((i, n) => (n === index ? { ...i, ...change } : i)) })),
+            setLineUnit: (index, unit) => set((s) => ({ ingredients: s.ingredients.map((i, n) => (n === index ? withUnit(i, unit) : i)) })),
+            removeLine: (index) => set((s) => ({ ingredients: s.ingredients.filter((_, n) => n !== index) })),
+            copyStages: (stages, replace) => set((s) => ({ stages: appendStages(replace ? [] : s.stages, stages) })),
+            addStage: () => {
+                const stage = newStage(get().stages);
+                set((s) => ({ stages: [...s.stages, stage] }));
+                return stage.key;
+            },
+            setStage: (key, change) => set((s) => ({ stages: s.stages.map((x) => (x.key === key ? { ...x, ...change } : x)) })),
+            moveStage: (key, by) =>
+                set((s) => {
+                    const from = s.stages.findIndex((x) => x.key === key);
+                    const to = from + by;
+                    if (from < 0 || to < 0 || to >= s.stages.length) return s;
+                    const stages = [...s.stages];
+                    [stages[from], stages[to]] = [stages[to], stages[from]];
+                    return { stages };
                 }),
+            removeStage: (key) => set((s) => ({ stages: s.stages.filter((x) => x.key !== key), ingredients: s.ingredients.map((i) => (i.stage === key ? { ...i, stage: null } : i)), activeStage: s.activeStage === key ? null : s.activeStage })),
+            load: (recipe) => set({ ...EMPTY_RECIPE, ...toDraft(recipe), id: recipe.id, name: recipe.name, notes: recipe.notes ?? '', freezes: recipe.freezes, photoUri: recipe.photoUri }),
             reset: () => set(EMPTY_RECIPE),
         }),
         {
             name: 'draft.recipe',
             storage: draftStorage,
-            partialize: ({ id, name, notes, freezes, photoUri, ingredients }) => ({
-                id,
-                name,
-                notes,
-                freezes,
-                photoUri,
-                ingredients,
-            }),
+            // The values, without the functions that change them.
+            partialize: (s) => Object.fromEntries(Object.keys(EMPTY_RECIPE).map((key) => [key, s[key as keyof typeof EMPTY_RECIPE]])) as typeof EMPTY_RECIPE,
         },
     ),
 );
@@ -213,5 +259,8 @@ export type FoodTarget = 'log' | 'batch' | 'recipe' | 'quick' | 'choose' | 'supp
 
 export function addToDraft(target: FoodTarget, food: PickedFood): void {
     if (target === 'batch') useBatchDraft.getState().addIngredient(food);
-    else if (target === 'recipe') useRecipeDraft.getState().addIngredient(food);
+    else if (target === 'recipe') {
+        const { addLine, activeStage, lineText } = useRecipeDraft.getState();
+        addLine(lineFrom(parseLine(lineText), food, activeStage));
+    }
 }

@@ -1,10 +1,12 @@
 import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { foods, logEntries } from '../db/schema';
 import { scale } from '../domain/nutrition/batch';
-import { matchesQuery } from '../domain/common/text';
+import { matchesQuery, normalizeForSearch } from '../domain/common/text';
 import { matchesForNames, prepareName } from '../domain/nutrition/foodMatch';
 import type { Language } from '../i18n';
 import { GENERIC_FOODS, SOURCE_NAMES, type FoodState } from '../sources/genericFoods';
+import type { Suggestion } from '../sources/cofid';
+import { saveProductAllergens } from './allergens';
 import type { Db } from './types';
 
 export type Food = typeof foods.$inferSelect;
@@ -44,6 +46,21 @@ export function createFood(db: Db, food: NewFood): number {
         .returning({ id: foods.id })
         .get();
     return row.id;
+}
+
+/**
+ * A food of the tables (CoFID, USDA) picked for something the user calls
+ * `name`: the bundled one if it is there, or a new one with that name. What it
+ * contains is kept, so its allergens still warn.
+ */
+export function foodFromTable(db: Db, name: string, s: Suggestion): number {
+    const bundled = s.genericKey ? getGenericFood(db, s.genericKey) : undefined;
+    if (bundled) return bundled.id;
+    return db.transaction((tx) => {
+        const id = createFood(tx, { name, state: s.state, kcal: s.kcal, protein: s.protein, carbs: s.carbs, fat: s.fat, fiber: s.fiber, source: SOURCE_NAMES[s.source] });
+        saveProductAllergens(tx, id, null, s.allergens);
+        return id;
+    });
 }
 
 /**
@@ -93,6 +110,27 @@ export function searchFoods(db: Db, query: string, limit = 40): Food[] {
         .filter((f) => matchesQuery(f.brand ? `${f.name} ${f.brand}` : f.name, query))
         .sort((a, b) => Number(!!a.genericKey) - Number(!!b.genericKey) || a.name.localeCompare(b.name, 'es'))
         .slice(0, limit);
+}
+
+/**
+ * The saved foods for an ingredient as a recipe names it. When no food has
+ * every word ("garbanzos secos remojados") the last ones are left out, one by
+ * one. The food itself goes before what is made of it: "Huevo" before "Clara de huevo".
+ */
+export function findForRecipe(db: Db, name: string, limit = 12): Food[] {
+    const words = normalizeForSearch(name)
+        .split(/\s+/)
+        .filter((w) => w && !/^(de|del|la|el|los|las|con|sin|of|the)$/.test(w))
+        // "huevos" finds "Huevo".
+        .map((w) => (w.length > 4 ? w.replace(/s$/, '') : w));
+    for (let n = words.length; n > 0; n--) {
+        const query = words.slice(0, n);
+        const found = searchFoods(db, query.join(' '), Infinity);
+        if (!found.length) continue;
+        const starts = (f: Food) => Number(!normalizeForSearch(f.name).startsWith(query[0]));
+        return found.sort((a, b) => starts(a) - starts(b) || Number(a.state === 'cooked') - Number(b.state === 'cooked') || a.name.length - b.name.length).slice(0, limit);
+    }
+    return [];
 }
 
 /** Below this only a loose word is shared, such as "diced". */

@@ -28,9 +28,11 @@ async function usedPhone() {
     INSERT INTO weigh_ins (date, kg) VALUES ('2026-12-20', 81.3), ('2026-12-21', 81.1);
     INSERT INTO foods (id, name, state, kcal, protein, carbs, fat, fiber_known, source, barcode) VALUES (900, 'Café Kenco «suave»', 'ready', 10, 1, 1, 0, 0, 'user', '0123');
     INSERT INTO recipes (id, name, photo_uri) VALUES (7, 'Pollo con arroz', 'recipe-1.jpg');
-    INSERT INTO recipe_ingredients (recipe_id, food_id, raw_grams) VALUES (7, 900, 100);
+    INSERT INTO recipe_stages (id, recipe_id, position, name) VALUES (2, 7, 0, 'Hervir');
+    INSERT INTO recipe_ingredients (recipe_id, stage_id, food_id, raw_grams) VALUES (7, 2, 900, 100);
     INSERT INTO batches (id, name, cooked_grams, kcal, protein, carbs, fat, fiber, cooked_on, recipe_id) VALUES (5, 'Tanda', 800, 1200, 225, 0, 26, 0, '2026-12-20', 7);
     INSERT INTO batch_ingredients (batch_id, food_id, raw_grams) VALUES (5, 900, 1000);
+    INSERT INTO batch_extras (batch_id, name) VALUES (5, 'sal');
     INSERT INTO log_entries (id, date, meal, batch_id, name, grams, kcal, protein, carbs, fat, fiber) VALUES (40, '2026-12-20', 'lunch', 5, 'Tanda', 200, 300, 56, 0, 6, 0);
     INSERT INTO pattern_slots (kind, meal, time) VALUES ('weekday', 'lunch', '14:00');
     INSERT INTO pattern_items (kind, meal, batch_id, recipe_id, name, grams) VALUES ('weekday', 'lunch', 5, 7, 'Tanda', 200);

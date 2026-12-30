@@ -1,11 +1,11 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { batches, batchIngredients, foods, logEntries, recipes, shoppingItems } from '../db/schema';
+import { batches, batchExtras, batchIngredients, foods, logEntries, recipes, shoppingItems } from '../db/schema';
 import { batchTotal, remainingGrams, remainingPortions } from '../domain/nutrition/batch';
 import type { Db } from './types';
 
 export type Batch = typeof batches.$inferSelect;
 export type BatchWithLeft = Batch & { takenGrams: number; leftGrams: number; leftPortions: number | null };
-export type NewBatch = { name: string; cookedGrams: number; portions?: number | null; cookedOn: string; recipeId?: number | null; recipeScale?: number; ingredients: { foodId: number; rawGrams: number }[] };
+export type NewBatch = { name: string; cookedGrams: number; portions?: number | null; cookedOn: string; recipeId?: number | null; recipeScale?: number; ingredients: { foodId: number; rawGrams: number }[]; /** What went in without being weighed: a food or just its name. */ extras?: { foodId: number | null; name: string }[] };
 
 /** Saves a batch with its raw ingredients and the totals they add up to, and takes them off the shop list. */
 export function createBatch(db: Db, batch: NewBatch): number {
@@ -34,6 +34,9 @@ export function createBatch(db: Db, batch: NewBatch): number {
         tx.insert(batchIngredients)
             .values(batch.ingredients.map((i) => ({ batchId: id, foodId: i.foodId, rawGrams: i.rawGrams })))
             .run();
+        const extras = (batch.extras ?? []).map((e) => ({ batchId: id, foodId: e.foodId, name: e.foodId == null ? e.name.trim() : null }));
+        if (extras.some((e) => e.foodId == null && !e.name)) throw new RangeError('an extra needs a food or a name');
+        if (extras.length) tx.insert(batchExtras).values(extras).run();
         // What the shop bought for this batch is cooked now: it leaves "De tu compra".
         tx.delete(shoppingItems).where(and(inArray(shoppingItems.foodId, ids), eq(shoppingItems.use, 'cook'))).run();
         return id;
@@ -72,6 +75,7 @@ export function listActiveBatches(db: Db): BatchWithLeft[] {
 
 export type BatchDetail = BatchWithLeft & {
     ingredients: { foodId: number; name: string; state: string; rawGrams: number; density: number | null }[];
+    extras: { foodId: number | null; name: string }[];
     recipe: { id: number; name: string; photoUri: string | null; freezes: string | null } | null;
 };
 
@@ -88,7 +92,14 @@ export function getBatch(db: Db, id: number): BatchDetail | undefined {
         .where(eq(batchIngredients.batchId, id))
         .orderBy(batchIngredients.id)
         .all();
-    return { ...withLeft(batch, takenByBatch(db).get(id) ?? 0), ingredients, recipe };
+    const extras = db
+        .select({ foodId: batchExtras.foodId, name: sql<string>`coalesce(${foods.name}, ${batchExtras.name})` })
+        .from(batchExtras)
+        .leftJoin(foods, eq(foods.id, batchExtras.foodId))
+        .where(eq(batchExtras.batchId, id))
+        .orderBy(batchExtras.id)
+        .all();
+    return { ...withLeft(batch, takenByBatch(db).get(id) ?? 0), ingredients, extras, recipe };
 }
 
 /** Hides an eaten-up batch from the lists; what was logged from it stays. */
