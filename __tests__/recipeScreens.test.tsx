@@ -140,3 +140,26 @@ test('cooking leaves optional things out until they are ticked, and keeps what i
     await fireEvent.press(screen.getByText(t('batchNew.save')));
     expect(createBatch).toHaveBeenCalledWith({}, expect.objectContaining({ recipeScale: 2, ingredients: [{ foodId: 1, rawGrams: 1000, optional: false }, { foodId: 2, rawGrams: 40, optional: true }], extras: [expect.objectContaining({ name: 'sal', foodId: null })] }));
 });
+
+test('without allergies, neither the sheet, an ingredient nor a batch says a word about them', async () => {
+    // checkFoods finds nothing for who has marked none: see tests/recipeStages.test.js.
+    const recipe = saved({ ingredients: [weighed({}), line({}), line({ name: 'mantequilla para los moldes' })] });
+    (getRecipe as jest.Mock).mockReturnValue(recipe);
+    const silent = () => expect(screen.queryAllByText(/al[eé]rg|allerg|etiqueta|label|confirmar|confirmed/i)).toHaveLength(0);
+    mockParams = { id: '9' };
+    const page = await render(<Sheet />);
+    silent();
+    await page.unmount();
+    await act(() => {
+        useRecipeDraft.getState().addLine({ ...line({}), rawGrams: '', measure: '', format: '' } as never);
+        useBatchDraft.getState().startFromRecipe({ id: 9, name: 'Garbanzos', portions: null, ingredients: recipe.ingredients });
+    });
+    mockParams = { index: '0' };
+    const editor = await render(<Line />);
+    expect(screen.getByText(t('line.textHint'))).toBeTruthy();
+    silent();
+    await editor.unmount();
+    await render(<NewBatch />);
+    expect(screen.getByText(t('batchNew.unweighedHint'))).toBeTruthy();
+    silent();
+});

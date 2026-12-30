@@ -314,3 +314,15 @@ test('a food of the tables is saved under the name the user gave it, with what i
   const onion = suggestFoods('cebolla', 'es', 3).find((s) => s.genericKey === 'onion_raw');
   assert.equal(foodFromTable(k.db, 'cebolla', onion), k.onion);
 });
+
+test('who marks no allergy gets no allergen warning, whether they said so or never did', async () => {
+  const k = await kitchen();
+  const id = createRecipe(k.db, { name: 'Prueba', ingredients: [{ foodId: k.butter, rawGrams: 100 }, { foodId: k.chorizo, rawGrams: 50 }, { foodId: null, name: 'sal' }, { foodId: null, name: 'mantequilla para los moldes' }] });
+  const batchId = createBatch(k.db, { name: 'T', cookedGrams: 500, cookedOn: DAY, recipeId: id, ingredients: [{ foodId: k.butter, rawGrams: 100 }], extras: [{ foodId: null, name: 'sal' }] });
+  const warned = () => [checkFoods(k.db, [k.butter, k.chorizo, 'sal', 'mantequilla para los moldes']).length, checkFoods(k.db, batchParts(k.db, batchId)).length, (checkDishes(k.db, 'recipe', [id]).get(id) ?? []).length];
+  assert.deepEqual(warned(), [0, 0, 0]);
+  saveUserAllergies(k.db, []);
+  assert.deepEqual(warned(), [0, 0, 0]);
+  saveUserAllergies(k.db, [{ allergen: 'milk', traces: true }]);
+  assert.deepEqual(warned(), [1, 1, 1]);
+});
