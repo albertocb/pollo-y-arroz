@@ -55,7 +55,7 @@ export const untouched = ({ stages, ingredients }: Pick<DraftDetails, 'stages' |
 
 /** A written line turned into one of the recipe, with the food picked for it or none. */
 export function lineFrom(parsed: ParsedLine, food: PickedFood | null, stage: number | null): DraftLine {
-    const written = { measure: parsed.measure ?? '', format: parsed.format ?? '', estimated: parsed.estimated, stage };
+    const written = { measure: parsed.measure ?? '', format: parsed.format ?? '', estimated: parsed.estimated, optional: parsed.optional, stage };
     const amount = parsed.amount == null ? '' : String(parsed.amount).replace('.', ',');
     // Without a food grams count for nothing, so they stay as how it is written.
     if (!food) return { ...NO_FOOD, ...written, estimated: false, name: parsed.name, rawGrams: '', measure: [parsed.measure, amount && `${amount} ${parsed.unit}`].filter(Boolean).join(', ') };

@@ -13,7 +13,7 @@ const { dumpTables, makeBackup, parseBackup, restoreTables } = require('../.tmp-
 const { changesFromRecipe, scaleAmounts } = require('../.tmp-test/domain/nutrition/recipe');
 const { batchTotal } = require('../.tmp-test/domain/nutrition/batch');
 const { countedLines, keepAmounts, startBatch } = require('../.tmp-test/domain/recipes/lines');
-const { parseLine } = require('../.tmp-test/domain/recipes/parseLine');
+const { endsInUnit, parseLine } = require('../.tmp-test/domain/recipes/parseLine');
 const { appendStages, badNumbers, EMPTY_DETAILS, fromDraft, lineFrom, lineProblem, toDraft, untouched } = require('../.tmp-test/domain/recipes/draft');
 const { goesAfter, perServing, range, rangeText, totalMinutes } = require('../.tmp-test/domain/recipes/summary');
 const { suggestFoods } = require('../.tmp-test/sources/cofid');
@@ -250,6 +250,12 @@ test('a line is read the way recipes are written', () => {
     ['', '', null, null, null, null],
   ];
   for (const [text, ...expected] of cases) assert.deepEqual(read(text), [expected[0] || null, ...expected.slice(1)], text);
+  for (const text of ['30 g coco rallado, opcional', '30 g coco rallado (opcional)', 'opcional: 30 g coco rallado', 'opcional, 30 g coco rallado']) {
+    const { name, amount, format, optional } = parseLine(text);
+    assert.deepEqual([name, amount, format, optional], ['coco rallado', 30, null, true], text);
+  }
+  assert.equal(parseLine('coco rallado').optional, false);
+  assert.equal(lineFrom(parseLine('coco rallado, opcional'), null, 1).optional, true);
 });
 
 test('a food without grams is not saved in silence', async () => {
@@ -294,6 +300,8 @@ test('the summary gives ranges, not false precision', () => {
   assert.deepEqual(perServing({ kcal: 5000, protein: 333, carbs: 0, fat: 0 }, { min: 8, max: 10 }, 'kcal'), { min: 500, max: 630 });
   assert.equal(goesAfter('al gusto'), true);
   assert.equal(goesAfter('2 hojas'), false);
+  for (const measure of ['2 hojas', '1 cda.', '1 cda. rasa', '3 o 4 dientes', '1 lata']) assert.equal(endsInUnit(measure), true, measure);
+  for (const measure of ['2 medianas', '3 o 4', '1/3', 'al gusto', null]) assert.equal(endsInUnit(measure), false, String(measure));
 });
 
 test('a food of the tables is saved under the name the user gave it, with what it contains', async () => {

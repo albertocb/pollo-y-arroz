@@ -71,7 +71,12 @@ export function foodChecks(db: Db, parts: readonly Part[]): FoodCheck[] {
     const rows = ids.length ? db.select({ id: foods.id, name: foods.name, genericKey: foods.genericKey }).from(foods).where(inArray(foods.id, ids)).all() : [];
     const facts = ids.length ? db.select().from(foodAllergens).where(inArray(foodAllergens.foodId, ids)).all() : [];
     return unique.map((part, n) => {
-        if (typeof part === 'string') return { id: -1 - n, name: part, generic: null, facts: [], hints: allergensInName(part) };
+        if (typeof part === 'string') {
+            const hints = allergensInName(part);
+            // "ajo, en láminas" is said as "ajo", unless how it goes in is what warns.
+            const short = part.split(', ')[0];
+            return { id: -1 - n, name: allergensInName(short).join() === hints.join() ? short : part, generic: null, facts: [], hints };
+        }
         const food = rows.find((r) => r.id === part);
         return {
             id: part,

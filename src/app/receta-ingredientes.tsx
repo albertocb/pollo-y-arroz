@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useDeferredValue, useMemo } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, View } from 'react-native';
+import { useDeferredValue, useMemo, useRef, type ComponentRef } from 'react';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { alertLabel } from '../components/allergenLabels';
 import { AppText } from '../components/AppText';
@@ -10,6 +10,7 @@ import { confirmAllergens } from '../components/confirmAllergens';
 import { Field } from '../components/Field';
 import { foodDetail } from '../components/FoodList';
 import { Header } from '../components/Header';
+import { KeyboardRoom } from '../components/KeyboardRoom';
 import { Divider, ListRow } from '../components/ListRow';
 import { RecipeLines } from '../components/RecipeLines';
 import { quantityText } from '../components/recipeLabels';
@@ -39,6 +40,9 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export default function RecipeIngredients() {
     const { colors } = useTheme();
     const draft = useRecipeDraft();
+    // The last line written stays in sight above the keyboard.
+    const list = useRef<ComponentRef<typeof ScrollView>>(null);
+    const toEnd = () => list.current?.scrollToEnd({ animated: false });
     const at = draft.stages.findIndex((s) => s.key === draft.activeStage);
     const stage = at < 0 ? null : draft.stages[at];
     const next = stage ? draft.stages[at + 1] : undefined;
@@ -62,11 +66,20 @@ export default function RecipeIngredients() {
     };
     const pick = (row: Row) => add(row.kind === 'food' ? row.food : getFood(db, foodFromTable(db, capital(parsed.name), row.food))!);
 
-    const read = [quantityText({ rawGrams: null, measure: parsed.measure, estimated: false, density: null }), parsed.amount == null ? null : `${parsed.estimated ? '~' : ''}${formatNumber(parsed.amount, parsed.amount % 1 ? 1 : 0)} ${parsed.unit}`, parsed.format].filter(Boolean).join(' · ');
+    const read = [quantityText({ rawGrams: null, measure: parsed.measure, estimated: false, density: null }), parsed.amount == null ? null : `${parsed.estimated ? '~' : ''}${formatNumber(parsed.amount, parsed.amount % 1 ? 1 : 0)} ${parsed.unit}`, parsed.format, parsed.optional ? t('line.optional') : null].filter(Boolean).join(' · ');
+
+    // Something weighed counts, so its food goes first and the plain text last.
+    const weighed = parsed.amount != null && rows.length > 0;
+    const onlyText = (
+        <View>
+            <ListRow title={t('line.onlyText', { name: parsed.name })} detail={t('line.onlyTextDetail')} onPress={() => add(null)} right={<Ionicons name="text-outline" size={20} color={colors.textSecondary} />} />
+            {weighed ? null : <Divider />}
+        </View>
+    );
 
     return (
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-            <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+            <KeyboardRoom>
                 <View style={{ paddingHorizontal: spacing.m, paddingTop: spacing.s, gap: spacing.s }}>
                     <Header title={stage ? nameOf(at) : t('recipeEdit.ingredients')} />
                     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s }}>
@@ -94,12 +107,7 @@ export default function RecipeIngredients() {
                         keyboardShouldPersistTaps="always"
                         contentContainerStyle={{ paddingHorizontal: spacing.m, paddingBottom: spacing.m }}
                         ItemSeparatorComponent={Divider}
-                        ListHeaderComponent={
-                            <View>
-                                <ListRow title={t('line.onlyText', { name: parsed.name })} detail={t('line.onlyTextDetail')} onPress={() => add(null)} right={<Ionicons name="text-outline" size={20} color={colors.textSecondary} />} />
-                                <Divider />
-                            </View>
-                        }
+                        ListHeaderComponent={weighed ? undefined : onlyText}
                         renderItem={({ item: r }) =>
                             r.kind === 'food' ? (
                                 <ListRow title={r.food.name} detail={foodDetail(r.food)} warning={alertLabel(allergens.get(r.food.id))} onPress={() => pick(r)} />
@@ -107,29 +115,36 @@ export default function RecipeIngredients() {
                                 <ListRow title={r.food.name} detail={`${t('line.fromTables')} · ${formatNumber(r.food.kcal)} kcal${r.food.genericKey ? '' : ` · ${t('line.savedAs', { name: capital(parsed.name) })}`}`} onPress={() => pick(r)} />
                             )
                         }
-                        ListFooterComponent={<Button label={t('add.newFood')} kind="quiet" style={{ marginTop: spacing.s }} onPress={() => router.push({ pathname: '/alimento-nuevo', params: { name: capital(parsed.name), for: 'recipe' } })} />}
-                    />
-                ) : (
-                    <FlatList
-                        data={[added]}
-                        keyExtractor={() => 'added'}
-                        keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={{ paddingHorizontal: spacing.m, paddingBottom: spacing.m }}
-                        renderItem={({ item }) => <RecipeLines lines={item} />}
-                        ListHeaderComponent={
-                            added.length < 2 ? (
-                                <AppText variant="caption" secondary style={{ paddingVertical: spacing.s }}>
-                                    {t('line.hint')}
-                                </AppText>
-                            ) : undefined
+                        ListFooterComponent={
+                            <View>
+                                {weighed ? <Divider /> : null}
+                                {weighed ? onlyText : null}
+                                <Button label={t('add.newFood')} kind="quiet" style={{ marginTop: spacing.s }} onPress={() => router.push({ pathname: '/alimento-nuevo', params: { name: capital(parsed.name), for: 'recipe' } })} />
+                            </View>
                         }
                     />
+                ) : (
+                    <ScrollView
+                        ref={list}
+                        onLayout={toEnd}
+                        onContentSizeChange={toEnd}
+                        keyboardShouldPersistTaps="handled"
+                        style={{ flex: 1 }}
+                        contentContainerStyle={{ paddingHorizontal: spacing.m, paddingBottom: spacing.m }}
+                    >
+                        {added.length < 2 ? (
+                            <AppText variant="caption" secondary style={{ paddingVertical: spacing.s }}>
+                                {t('line.hint')}
+                            </AppText>
+                        ) : null}
+                        <RecipeLines lines={added} />
+                    </ScrollView>
                 )}
                 <View style={{ flexDirection: 'row', gap: spacing.s, paddingHorizontal: spacing.m, paddingBottom: spacing.m, paddingTop: spacing.s }}>
                     <Button label={t('line.done')} kind={next ? 'quiet' : 'main'} style={next ? undefined : { flex: 1 }} onPress={() => router.back()} />
                     {next ? <Button label={t('line.next', { name: nameOf(at + 1) })} style={{ flex: 1 }} onPress={() => draft.setActiveStage(next.key)} /> : null}
                 </View>
-            </KeyboardAvoidingView>
+            </KeyboardRoom>
         </SafeAreaView>
     );
 }

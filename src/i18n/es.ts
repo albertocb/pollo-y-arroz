@@ -478,6 +478,8 @@ export const es: Messages = {
     'sheet.servingsOne': '1 ración',
     'sheet.minutes': '{n} min',
     'sheet.to': 'a',
+    // «2 hojas de laurel»
+    'sheet.of': 'de {name}',
     'sheet.kcalPerServing': '{n} kcal por ración',
     'sheet.kcalTotal': '{n} kcal en total',
     'sheet.macros': '{protein} g de proteína · {carbs} g de hidratos · {fat} g de grasa',

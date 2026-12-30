@@ -476,6 +476,8 @@ export const en = {
     'sheet.servingsOne': '1 serving',
     'sheet.minutes': '{n} min',
     'sheet.to': 'to',
+    // «2 hojas de laurel»
+    'sheet.of': '{name}',
     'sheet.kcalPerServing': '{n} kcal per serving',
     'sheet.kcalTotal': '{n} kcal in total',
     'sheet.macros': '{protein} g protein · {carbs} g carbs · {fat} g fat',

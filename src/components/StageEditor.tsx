@@ -28,7 +28,7 @@ export function StageEditor({ stage, number, count, open, onOpen }: { stage: Dra
     const lines: IndexedLine[] = draft.ingredients.map((line, index) => ({ line, index })).filter(({ line }) => line.stage === stage.key);
     const name = stage.name.trim() || t('recipeEdit.stageUnnamed', { n: number });
     const minutes = [stage.minutesMin.trim(), stage.minutesMax.trim()].filter(Boolean).join('–');
-    const summary = [minutes ? t('sheet.minutes', { n: minutes }) : null, stage.unattended ? t('sheet.unattended') : null, lines.map(({ line }) => [draftQuantity(line), line.name].filter(Boolean).join(' ')).join(', ')].filter(Boolean).join(' · ');
+    const summary = [minutes ? t('sheet.minutes', { n: minutes }) : null, stage.unattended ? t('sheet.unattended') : null, lines.map(({ line }) => [draftQuantity(line), line.name].filter(Boolean).join(' ')).join(', ') || stage.instructions.trim()].filter(Boolean).join(' · ');
     const missing = lines.some(({ line }) => lineProblem(line));
 
     const remove = () => {
@@ -67,7 +67,7 @@ export function StageEditor({ stage, number, count, open, onOpen }: { stage: Dra
                     ) : null}
                     <Button label={t('recipeEdit.addIngredients')} kind="quiet" onPress={() => addIngredientsTo(stage.key)} />
                     <View style={{ flexDirection: 'row' }}>
-                        <Field label={t('recipeEdit.instructions')} placeholder={t('recipeEdit.instructionsPlaceholder')} value={stage.instructions} onChangeText={(instructions) => draft.setStage(stage.key, { instructions })} multiline style={{ minHeight: 80, textAlignVertical: 'top' }} />
+                        <Field label={t('recipeEdit.instructions')} placeholder={t('recipeEdit.instructionsPlaceholder')} value={stage.instructions} onChangeText={(instructions) => draft.setStage(stage.key, { instructions })} multiline style={{ minHeight: 80, paddingVertical: spacing.s, textAlignVertical: 'top' }} />
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: spacing.m }}>
                         <Field label={t('recipeEdit.minutes')} keyboardType="number-pad" value={stage.minutesMin} onChangeText={(minutesMin) => draft.setStage(stage.key, { minutesMin })} placeholder="10" />

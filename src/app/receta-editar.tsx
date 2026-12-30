@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Image, Pressable, View, type ScrollView } from 'react-native';
 import { AllergenNotice } from '../components/AllergenNotice';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
@@ -41,7 +41,21 @@ export default function EditRecipe() {
     // Photos taken here and then replaced or abandoned are removed, so none pile up.
     const [originalPhoto] = useState(draft.photoUri);
 
-    const [openStage, setOpenStage] = useState<number | null>(null);
+    // The stage last written into is the one open, also on coming back from its
+    // ingredients. Closing the one above moves everything, so it is brought into sight.
+    const openStage = draft.activeStage;
+    const setOpenStage = draft.setActiveStage;
+    const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+    const stagesBox = useRef<ComponentRef<typeof View>>(null);
+    const openCard = useRef<ComponentRef<typeof View>>(null);
+    const stagesTop = useRef(0);
+    useEffect(() => {
+        if (openStage == null) return;
+        const frame = requestAnimationFrame(() => {
+            if (stagesBox.current) openCard.current?.measureLayout(stagesBox.current, (_x, y) => scroll.current?.scrollTo({ y: stagesTop.current + y - spacing.s, animated: false }));
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [openStage]);
     const findings = useDbQuery((d) => (draft.ingredients.length ? checkFoods(d, draft.ingredients.map(draftPart)) : []));
 
     // Like the recipe once saved: optional lines are left out.
@@ -78,7 +92,7 @@ export default function EditRecipe() {
     const freezeOptions: { value: Freezes | 'none'; label: string }[] = [...FREEZES.map((f) => ({ value: f, label: t(`freezes.${f}`) })), { value: 'none', label: t('freezes.none') }];
 
     return (
-        <Screen pushed footer={<Button label={t('recipeEdit.save')} onPress={save} />}>
+        <Screen pushed scroll={scroll} footer={<Button label={t('recipeEdit.save')} onPress={save} />}>
             <Header title={draft.id ? t('recipeEdit.editTitle') : t('recipeEdit.newTitle')} />
             <View style={{ flexDirection: 'row' }}>
                 <Field label={t('batchNew.name')} placeholder={t('recipeEdit.namePlaceholder')} value={draft.name} onChangeText={draft.setName} />
@@ -104,7 +118,7 @@ export default function EditRecipe() {
                 </Card>
             ) : null}
 
-            <View style={{ gap: spacing.s }}>
+            <View ref={stagesBox} onLayout={(e) => (stagesTop.current = e.nativeEvent.layout.y)} style={{ gap: spacing.s }}>
                 <AppText variant="heading">{t('recipeEdit.stages')}</AppText>
                 {draft.stages.length === 0 ? (
                     <AppText variant="caption" secondary>
@@ -112,7 +126,9 @@ export default function EditRecipe() {
                     </AppText>
                 ) : null}
                 {draft.stages.map((s, n) => (
-                    <StageEditor key={s.key} stage={s} number={n + 1} count={draft.stages.length} open={openStage === s.key} onOpen={() => setOpenStage(openStage === s.key ? null : s.key)} />
+                    <View key={s.key} ref={openStage === s.key ? openCard : undefined} collapsable={false}>
+                        <StageEditor stage={s} number={n + 1} count={draft.stages.length} open={openStage === s.key} onOpen={() => setOpenStage(openStage === s.key ? null : s.key)} />
+                    </View>
                 ))}
                 <AppText variant="label" secondary>
                     {t('recipeEdit.addStage')}
@@ -172,7 +188,7 @@ export default function EditRecipe() {
                 </View>
 
                 <View style={{ flexDirection: 'row' }}>
-                    <Field label={t('recipeEdit.notes')} placeholder={t('recipeEdit.notesPlaceholder')} value={draft.notes} onChangeText={draft.setNotes} multiline style={{ minHeight: 80, textAlignVertical: 'top' }} />
+                    <Field label={t('recipeEdit.notes')} placeholder={t('recipeEdit.notesPlaceholder')} value={draft.notes} onChangeText={draft.setNotes} multiline style={{ minHeight: 80, paddingVertical: spacing.s, textAlignVertical: 'top' }} />
                 </View>
             </Fold>
 

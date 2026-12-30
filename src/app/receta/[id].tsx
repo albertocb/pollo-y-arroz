@@ -16,6 +16,7 @@ import { db } from '../../db/client';
 import { useDbQuery } from '../../db/useDbQuery';
 import { formatNumber } from '../../domain/common/numbers';
 import { countedLines, partOf, type RecipeLine } from '../../domain/recipes/lines';
+import { endsInUnit } from '../../domain/recipes/parseLine';
 import { goesAfter, perServing, range, rangeText, totalMinutes } from '../../domain/recipes/summary';
 import { t } from '../../i18n';
 import { deleteRecipePhoto } from '../../media/recipePhotos';
@@ -185,7 +186,8 @@ function Ingredient({ line }: { line: RecipeLine }) {
     const quantity = quantityText(line);
     const after = line.rawGrams == null && goesAfter(quantity);
     const name = quantity && !after ? line.name.charAt(0).toLowerCase() + line.name.slice(1) : line.name;
-    const rest = [name, line.format, after ? quantity : null].filter(Boolean).join(', ');
+    const said = quantity && !after && endsInUnit(line.measure) ? t('sheet.of', { name }) : name;
+    const rest = [said, line.format, after ? quantity : null].filter(Boolean).join(', ');
     return (
         <SheetText>
             {quantity && !after ? <SheetText variant="strong">{`${quantity} `}</SheetText> : null}
