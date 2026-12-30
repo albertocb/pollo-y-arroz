@@ -140,10 +140,13 @@ export default function RecipeIngredients() {
                         <RecipeLines lines={added} />
                     </ScrollView>
                 )}
-                <View style={{ flexDirection: 'row', gap: spacing.s, paddingHorizontal: spacing.m, paddingBottom: spacing.m, paddingTop: spacing.s }}>
-                    <Button label={t('line.done')} kind={next ? 'quiet' : 'main'} style={next ? undefined : { flex: 1 }} onPress={() => router.back()} />
-                    {next ? <Button label={t('line.next', { name: nameOf(at + 1) })} style={{ flex: 1 }} onPress={() => draft.setActiveStage(next.key)} /> : null}
-                </View>
+                {/* While a line is being written its foods need the room, more so with large text. */}
+                {parsed.name ? null : (
+                    <View style={{ flexDirection: 'row', gap: spacing.s, paddingHorizontal: spacing.m, paddingBottom: spacing.m, paddingTop: spacing.s }}>
+                        <Button label={t('line.done')} kind={next ? 'quiet' : 'main'} style={next ? undefined : { flex: 1 }} onPress={() => router.back()} />
+                        {next ? <Button label={t('line.next', { name: nameOf(at + 1) })} style={{ flex: 1 }} onPress={() => draft.setActiveStage(next.key)} /> : null}
+                    </View>
+                )}
             </KeyboardRoom>
         </SafeAreaView>
     );
