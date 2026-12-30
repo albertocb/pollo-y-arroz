@@ -129,7 +129,7 @@ test('a batch and a meal are checked through their ingredients', async () => {
   const butter = getGenericFood(db, 'butter').id;
   const batchId = createBatch(db, { name: 'Arroz', cookedGrams: 500, cookedOn: DAY, ingredients: [{ foodId: rice, rawGrams: 200 }, { foodId: butter, rawGrams: 10 }] });
   assert.equal(repo.checkFoods(db, [rice])[0].status, 'by_nature');
-  assert.equal(repo.checkFoods(db, repo.foodIdsOf(db, [{ foodId: rice }, { batchId }]))[0].status, 'contains');
+  assert.equal(repo.checkFoods(db, repo.partsOf(db, [{ foodId: rice }, { batchId }]))[0].status, 'contains');
   assert.equal(repo.checkEach(db, [rice, butter]).get(butter)[0].status, 'contains');
   assert.equal(repo.checkFoods(db, [99999])[0].status, 'unconfirmed');
 });

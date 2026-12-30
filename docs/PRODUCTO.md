@@ -115,17 +115,22 @@ oscuro, español primero con i18n, Material Design 3, contraste AA.
 
 ### Tareas pendientes, sin fecha
 
-- [ ] **Modo cocina y recetas con pasos, técnicas y medidas**: resumen y lo que
-  falta por aportar, en [COCINA-Y-RECETAS.md](COCINA-Y-RECETAS.md). No programar
-  todavía (Alberto, 2026-12-25).
+- [ ] **Recetas con etapas y modo cocina**, por fases, en
+  [COCINA-Y-RECETAS.md](COCINA-Y-RECETAS.md).
+  - [x] Fase 1, la hoja: etapas, medidas, líneas sin pesar, opcionales, horno y
+    tipos de receta (Alberto, 2026-12-30). Programada, sin publicar.
+  - [ ] Versiones de una receta, conversiones de medidas y modo cocina.
+  - [ ] Fichas de técnica de cocina: punto aparte, no borrar.
 
 ### Recetas: qué entra y qué no (decidido con Alberto el 2026-12-15)
 
 - **Sí**: recetas propias reutilizables con variaciones por tanda, foto local
   y marca de congelación. Es el núcleo del caso de uso (cocina por lotes).
+- **La receta se lee como una hoja de cuaderno**, con etapas opcionales. Escribir
+  poco tiene que dar una hoja buena (Alberto, 2026-12-30).
 - **Sal/sodio: no se mide.** Para la población general importan kcal y
   proteína; la sal de una olla compartida no se puede repartir con precisión.
-  Como mucho, ingrediente opcional sin seguimiento.
+  Como mucho, una línea sin pesar en la receta.
 - **Compartir recetas con otros usuarios: más adelante.** Exige cuentas,
   servidor, moderación y privacidad, y la app funciona sin conexión. Antes,
   exportar una receta como archivo.

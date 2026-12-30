@@ -1,9 +1,10 @@
-import { asc, eq, inArray } from 'drizzle-orm';
-import { batchIngredients, foodAllergens, foods, profile, recipeIngredients, userAllergens } from '../db/schema';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
+import { batchExtras, batchIngredients, foodAllergens, foods, profile, recipeIngredients, userAllergens } from '../db/schema';
 import { localDate } from '../domain/common/dates';
 import { ALLERGENS, check, type Allergen, type Fact, type FactSource, type Finding, type FoodCheck, type Presence, type UserAllergen } from '../domain/allergens/allergens';
 import { GENERIC_ALLERGENS } from '../domain/allergens/generic';
 import { allergensInName } from '../domain/allergens/names';
+import { partOf, type Part } from '../domain/recipes/lines';
 import type { Db } from './types';
 
 /** `declared` false: the user has never said, which is not the same as having none. */
@@ -59,28 +60,38 @@ export function saveLabel(db: Db, foodId: number, marked: Partial<Record<Allerge
     });
 }
 
-/** What is known of each food, in the order asked; a food that no longer exists counts as unknown. */
-export function foodChecks(db: Db, foodIds: readonly number[]): FoodCheck[] {
-    const ids = [...new Set(foodIds)];
-    if (ids.length === 0) return [];
-    const rows = db.select({ id: foods.id, name: foods.name, genericKey: foods.genericKey }).from(foods).where(inArray(foods.id, ids)).all();
-    const facts = db.select().from(foodAllergens).where(inArray(foodAllergens.foodId, ids)).all();
-    return ids.map((id) => {
-        const food = rows.find((r) => r.id === id);
+/**
+ * What is known of each part, in the order asked: a food by its id, or an
+ * ingredient written only in words, of which the name is all there is. Those
+ * get ids below 0. A food that no longer exists counts as unknown.
+ */
+export function foodChecks(db: Db, parts: readonly Part[]): FoodCheck[] {
+    const unique = [...new Set(parts)];
+    const ids = unique.filter((p) => typeof p === 'number');
+    const rows = ids.length ? db.select({ id: foods.id, name: foods.name, genericKey: foods.genericKey }).from(foods).where(inArray(foods.id, ids)).all() : [];
+    const facts = ids.length ? db.select().from(foodAllergens).where(inArray(foodAllergens.foodId, ids)).all() : [];
+    return unique.map((part, n) => {
+        if (typeof part === 'string') {
+            const hints = allergensInName(part);
+            // "ajo, en láminas" is said as "ajo", unless how it goes in is what warns.
+            const short = part.split(', ')[0];
+            return { id: -1 - n, name: allergensInName(short).join() === hints.join() ? short : part, generic: null, facts: [], hints };
+        }
+        const food = rows.find((r) => r.id === part);
         return {
-            id,
+            id: part,
             name: food?.name ?? '?',
             generic: (food?.genericKey && GENERIC_ALLERGENS[food.genericKey]) || null,
-            facts: facts.filter((f) => f.foodId === id),
+            facts: facts.filter((f) => f.foodId === part),
             hints: food ? allergensInName(food.name) : [],
         };
     });
 }
 
-/** The user's allergens in these foods taken together: one food, or the ingredients of a dish. */
-export function checkFoods(db: Db, foodIds: readonly number[]): Finding[] {
+/** The user's allergens in these foods taken together: one food, or the ingredients of a dish, weighed or only written. */
+export function checkFoods(db: Db, parts: readonly Part[]): Finding[] {
     const { allergens } = getUserAllergies(db);
-    return allergens.length ? check(foodChecks(db, foodIds), allergens) : [];
+    return allergens.length ? check(foodChecks(db, parts), allergens) : [];
 }
 
 /** The user's allergens in each food on its own, for lists. */
@@ -92,28 +103,32 @@ export function checkEach(db: Db, foodIds: readonly number[]): Map<number, Findi
     return new Map(ids.map((id, i) => [id, check([checks[i]], allergens)]));
 }
 
+/** Everything in each batch or recipe, weighed or not, in order. */
+function dishParts(db: Db, kind: 'batch' | 'recipe', ids: readonly number[]): Map<number, Part[]> {
+    const rows =
+        kind === 'batch'
+            ? [
+                  ...db.select({ dish: batchIngredients.batchId, foodId: batchIngredients.foodId, name: sql<null>`null`, format: sql<null>`null` }).from(batchIngredients).where(inArray(batchIngredients.batchId, [...ids])).orderBy(asc(batchIngredients.id)).all(),
+                  ...db.select({ dish: batchExtras.batchId, foodId: batchExtras.foodId, name: batchExtras.name, format: sql<null>`null` }).from(batchExtras).where(inArray(batchExtras.batchId, [...ids])).orderBy(asc(batchExtras.id)).all(),
+              ]
+            : db.select({ dish: recipeIngredients.recipeId, foodId: recipeIngredients.foodId, name: recipeIngredients.name, format: recipeIngredients.format }).from(recipeIngredients).where(inArray(recipeIngredients.recipeId, [...ids])).orderBy(asc(recipeIngredients.id)).all();
+    return new Map(ids.map((id) => [id, rows.filter((r) => r.dish === id).map((r) => partOf({ ...r, name: r.name ?? '' }))]));
+}
+
 /** The user's allergens in each batch or recipe, through its ingredients, for lists. */
 export function checkDishes(db: Db, kind: 'batch' | 'recipe', ids: readonly number[]): Map<number, Finding[]> {
     const { allergens } = getUserAllergies(db);
     if (!allergens.length || !ids.length) return new Map();
-    const rows =
-        kind === 'batch'
-            ? db.select({ dish: batchIngredients.batchId, foodId: batchIngredients.foodId }).from(batchIngredients).where(inArray(batchIngredients.batchId, [...ids])).orderBy(asc(batchIngredients.id)).all()
-            : db.select({ dish: recipeIngredients.recipeId, foodId: recipeIngredients.foodId }).from(recipeIngredients).where(inArray(recipeIngredients.recipeId, [...ids])).orderBy(asc(recipeIngredients.id)).all();
-    const checks = new Map(foodChecks(db, rows.map((r) => r.foodId)).map((c) => [c.id, c]));
-    return new Map(
-        ids.map((id) => {
-            const foodIds = new Set(rows.filter((r) => r.dish === id).map((r) => r.foodId));
-            return [id, check([...foodIds].map((f) => checks.get(f)!), allergens)];
-        }),
-    );
+    const parts = dishParts(db, kind, ids);
+    const all = [...new Set([...parts.values()].flat())];
+    const checks = new Map(foodChecks(db, all).map((c, n) => [all[n], c]));
+    return new Map(ids.map((id) => [id, check([...new Set(parts.get(id))].map((p) => checks.get(p)!), allergens)]));
 }
 
-export function batchFoodIds(db: Db, batchId: number): number[] {
-    return db.select({ id: batchIngredients.foodId }).from(batchIngredients).where(eq(batchIngredients.batchId, batchId)).orderBy(asc(batchIngredients.id)).all().map((r) => r.id);
-}
+/** What a batch is made of, also what was not weighed. */
+export const batchParts = (db: Db, batchId: number): Part[] => dishParts(db, 'batch', [batchId]).get(batchId)!;
 
-/** The foods behind things that may be a food or a batch, for a whole meal. */
-export function foodIdsOf(db: Db, sources: readonly ({ foodId: number } | { batchId: number })[]): number[] {
-    return sources.flatMap((s) => ('foodId' in s ? [s.foodId] : batchFoodIds(db, s.batchId)));
+/** What is behind things that may be a food or a batch, for a whole meal. */
+export function partsOf(db: Db, sources: readonly ({ foodId: number } | { batchId: number })[]): Part[] {
+    return sources.flatMap((s) => ('foodId' in s ? [s.foodId] : batchParts(db, s.batchId)));
 }

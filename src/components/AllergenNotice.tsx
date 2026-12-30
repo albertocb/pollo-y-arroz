@@ -16,8 +16,8 @@ import { Card } from './Card';
 export function AllergenNotice({ findings, foodId }: { findings: readonly Finding[]; foodId?: number | null }) {
     const { colors } = useTheme();
     if (findings.length === 0) return null;
-    // One food not saved yet (id 0) or a supplement with none behind it needs no ": ingredient".
-    const dish = foodId == null && findings.some((f) => f.foods.some((x) => x.id > 0));
+    // One food not saved yet (id 0) or a supplement with none behind it needs no ": ingredient". Below 0, one only in words.
+    const dish = foodId == null && findings.some((f) => f.foods.some((x) => x.id !== 0));
     const warned = alerts(findings).length > 0;
     const unconfirmed = findings.filter((f) => f.status === 'unconfirmed');
     // What the lines above already say is not repeated.
@@ -26,7 +26,7 @@ export function AllergenNotice({ findings, foodId }: { findings: readonly Findin
         return foods.length || !f.likely ? [{ ...f, foods }] : [];
     });
     const quiet = [...lines(findings, 'traces_off', dish), ...lines(findings, 'not_declared', dish), ...lines(findings, 'by_nature', dish)];
-    // In a dish, the ingredients whose label is still to be read (id 0: not saved yet).
+    // In a dish, the ingredients whose label is still to be read (id 0: not saved yet; below 0: only words, with no label).
     const toReview = [...new Map(findings.flatMap((f) => (f.status === 'unconfirmed' ? f.foods : (f.likely ?? []))).map((f) => [f.id, f.name]))].filter(([id]) => id > 0);
     const review = (id: number) => router.push({ pathname: '/etiqueta', params: { foodId: id } });
 

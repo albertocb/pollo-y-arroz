@@ -2,6 +2,22 @@
 
 Formato: una sección por versión publicada, la más reciente arriba.
 
+## v0.12.0 — 2026-12-30
+
+### Tus recetas, como una hoja de cuaderno
+
+- Al abrir una receta ves una sola página con los ingredientes y los pasos,
+  pensada para leerla mientras cocinas. Se queda clara también en modo oscuro.
+- Puedes dividirla en etapas, con minutos, si va sola y cómo se sabe que está.
+  Hay etapas ya preparadas para plato de cuchara, bizcocho, plancha y horno.
+- Escribe los ingredientes como en cualquier receta, «1 cda. aceite de oliva,
+  14 g», y toca el alimento. La sal, el laurel o las especias pueden ir sin peso.
+- También caben raciones aproximadas (8 a 10), horno, moldes e ingredientes
+  opcionales. Lo opcional suma kcal solo si lo marcas al cocinar.
+- Todo es opcional salvo el nombre y un ingrediente. Las recetas que ya tenías
+  siguen igual y se ven con el nuevo aspecto.
+- Si has marcado alergias, los avisos cuentan también lo que escribes sin peso.
+
 ## v0.11.0 — 2026-12-29
 
 ### Tu compra, desde Buen Rollo

@@ -1,3 +1,7 @@
+// La hoja de receta (theme.ts, `sheet`): Caveat y Atkinson Hyperlegible, ambas OFL.
+import { AtkinsonHyperlegible_400Regular } from '@expo-google-fonts/atkinson-hyperlegible/400Regular';
+import { AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible/700Bold';
+import { Caveat_700Bold } from '@expo-google-fonts/caveat/700Bold';
 // Cada peso se importa por su ruta: el índice del paquete arrastra al APK los 16 pesos.
 import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
 import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
@@ -43,7 +47,7 @@ export default function RootLayout() {
     useEffect(() => {
         Appearance.setColorScheme(themeMode === 'system' ? 'unspecified' : themeMode);
     }, [themeMode]);
-    const [fontsLoaded] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
+    const [fontsLoaded] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black, Caveat_700Bold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
     const { success, error: migrationError } = useRunMigrations();
     // The bundled foods go in once the tables exist; it is fast and safe to repeat.
     const seedError = useMemo(() => (success ? seed() : null), [success]);

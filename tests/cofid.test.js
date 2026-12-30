@@ -29,6 +29,10 @@ test('supermarket products missing from OFF find their CoFID food', () => {
   assert.equal(first('Fresh Rosemary 30g'), 'Rosemary, fresh');
   assert.equal(first('romero'), 'Rosemary, fresh');
   assert.equal(suggestFoods('romero fresco', 'es')[0].source, 'cofid');
+  assert.match(suggestFoods('harina común', 'es')[0].name, /wheat, white, plain/);
+  assert.match(suggestFoods('harina de fuerza', 'es')[0].name, /wheat, bread\/strong/);
+  assert.match(suggestFoods('azúcar glas', 'es')[0].name, /icing/i);
+  assert.match(suggestFoods('coco rallado', 'es')[0].name, /desiccated/);
   assert.equal(first('Mixed Nuts 250g'), 'Nuts, mixed');
   assert.ok(suggestCofid('Specially Selected Roasted & Salted Mixed Nuts').some((f) => f.name === 'Nuts, mixed'));
   assert.equal(first('frutos secos mixtos'), 'Nuts, mixed');

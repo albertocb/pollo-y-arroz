@@ -45,6 +45,20 @@ export const palette = {
     fishFill: '#A8C8D8',
     nutFill: '#B57A4E',
 
+    // The recipe sheet only: a kitchen notebook, the same in dark mode because it is paper
+    paper: '#FCFDFF',
+    paperGrid: '#E3EAF5',
+    paperMargin: '#E58A8A',
+    paperInk: '#1D2F6F',
+    paperRed: '#B3261E',
+    paperPhoto: '#FFFFFF',
+    markerYellow: '#FFE98A',
+    markerPink: '#FFC9D6',
+    markerGreen: '#C9EFB8',
+    markerBlue: '#BFE3FF',
+    markerLilac: '#DDD0FF',
+    markerOrange: '#FFD6A8',
+
     // Dark mode (derived: warm brown, not black)
     darkBackground: '#1E1813',
     darkSurface: '#2A221B',

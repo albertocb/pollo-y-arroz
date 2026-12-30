@@ -21,7 +21,7 @@ import { portionByWeight, scale, type Nutrients } from '../domain/nutrition/batc
 import { defaultUnit, per100gFromMl, toGrams, type AmountUnit } from '../domain/nutrition/liquid';
 import { mealForHour, MEALS, type Meal } from '../domain/nutrition/meals';
 import { t } from '../i18n';
-import { batchFoodIds, checkFoods } from '../repositories/allergens';
+import { batchParts, checkFoods } from '../repositories/allergens';
 import { getBatch } from '../repositories/batches';
 import { getFood, setFoodFiber } from '../repositories/foods';
 import { logBatchPortion, logFood } from '../repositories/log';
@@ -34,7 +34,7 @@ export default function LogScreen() {
     const past = params.date && isValidDate(params.date) && params.date < localDate() ? params.date : null;
     const food = useDbQuery((d) => (params.foodId ? getFood(d, Number(params.foodId)) : undefined));
     const batch = useDbQuery((d) => (params.batchId ? getBatch(d, Number(params.batchId)) : undefined));
-    const findings = useDbQuery((d) => (food ? checkFoods(d, [food.id]) : batch ? checkFoods(d, batchFoodIds(d, batch.id)) : []));
+    const findings = useDbQuery((d) => (food ? checkFoods(d, [food.id]) : batch ? checkFoods(d, batchParts(d, batch.id)) : []));
     const [meal, setMeal] = useState<Meal>(() => (MEALS.includes(params.meal as Meal) ? (params.meal as Meal) : mealForHour(new Date().getHours())));
     const [mode, setMode] = useState<'weight' | 'portions'>(batch?.portions ? 'portions' : 'weight');
     const [grams, setGrams] = useState('');

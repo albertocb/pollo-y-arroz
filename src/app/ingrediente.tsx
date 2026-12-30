@@ -17,24 +17,24 @@ import { t } from '../i18n';
 import { checkEach } from '../repositories/allergens';
 import { searchFoods } from '../repositories/foods';
 import { listShopping } from '../repositories/shopping';
-import { addToDraft, useBatchDraft, useRecipeDraft, type FoodTarget } from '../store/batchDraft';
+import { addToDraft, useBatchDraft, type FoodTarget } from '../store/batchDraft';
 import { radius, spacing, TOUCH_TARGET, useTheme } from '../theme/theme';
 
 /**
- * Picks one ingredient for the batch or recipe being written, or the food
- * of a quick batch. The search box
+ * Picks one ingredient for the batch being written, or the food of a quick
+ * batch (a recipe has its own screen, receta-ingredientes). The search box
  * stays at the top and the results scroll under it, so the keyboard never
  * hides them.
  */
 export default function PickIngredient() {
     const params = useLocalSearchParams<{ for?: FoodTarget }>();
-    const target: 'batch' | 'recipe' | 'quick' = params.for === 'recipe' || params.for === 'quick' ? params.for : 'batch';
+    const target: 'batch' | 'quick' = params.for === 'quick' ? 'quick' : 'batch';
     const { colors } = useTheme();
     const [query, setQuery] = useState('');
     const searching = query.trim().length > 0;
     const results = useDbQuery((d) => (searching ? searchFoods(d, query, 40) : []));
-    // Before typing: the foods of the shop not cooked yet, minus those already in this batch or recipe.
-    const inDraft = (target === 'recipe' ? useRecipeDraft : useBatchDraft).getState().ingredients.map((i) => i.foodId);
+    // Before typing: the foods of the shop not cooked yet, minus those already in this batch.
+    const inDraft = useBatchDraft.getState().ingredients.map((i) => i.foodId);
     const shop = useDbQuery((d) => (searching ? [] : listShopping(d, 'cook').filter((f) => target === 'quick' || !inDraft.includes(f.id))));
     const allergens = useDbQuery((d) => checkEach(d, (searching ? results : shop).map((f) => f.id)));
 

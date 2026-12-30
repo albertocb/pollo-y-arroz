@@ -1,8 +1,9 @@
 # Modo cocina y recetas: resumen ejecutivo
 
-**Estado: idea documentada, sin programar.** Recoge lo hablado con Alberto el
-2026-12-25. No se empieza hasta que él aporte lo que falta (ver el final) y dé el
-visto bueno. No tiene prioridad sobre lo que ya está en marcha.
+**Estado: fase 1 («La hoja») programada, sin publicar.** Alberto dio el visto bueno
+el 2026-12-30. El modo cocina, las versiones de una receta, las conversiones de
+medidas y las fichas de técnica siguen siendo ideas; lo hablado el 2026-12-25 está
+más abajo. Las fichas de técnica quedan como punto aparte: no se borran.
 
 ## En pocas palabras
 
@@ -17,9 +18,39 @@ En un guiso lo difícil es el **orden y los tiempos**; en repostería, las
 **cantidades y las condiciones** (horno, molde, batido). La idea común: la app
 recuerda, calcula y compara, pero **decide quien cocina**.
 
-Primero van las recetas, porque el modo cocina depende de ellas. Hoy una receta
-solo guarda nombre, ingredientes en gramos en crudo, foto, notas y si congela
-bien: no tiene pasos, tiempos, técnicas ni herramientas.
+Primero van las recetas, porque el modo cocina depende de ellas.
+
+## Fase 1: la hoja (programada)
+
+Al abrir una receta se ve **una hoja de cuaderno**, una sola página para leer
+mientras se cocina, sin pantallas intermedias.
+
+- **Todo es opcional** salvo el nombre y un ingrediente. Lo que no se rellena no
+  aparece en la hoja, y las recetas anteriores se ven bien sin tocarlas.
+- **Etapas** en orden, con cómo se hace, minutos (o de cuántos a cuántos), si va
+  sola y cómo se sabe que está. Se quitan, se mueven, se repiten y se renombran.
+- **Tipos** (plato de cuchara, bizcocho, plancha, al horno): copian sus etapas
+  habituales en la receta y ahí se cambian libremente. Un tipo propio es escribir su
+  nombre: la próxima vez propone las etapas de la última receta de ese tipo.
+- **Ingredientes escritos como en cualquier receta** («1 cda. aceite de oliva
+  14 g», «~400 g cebolla en dados (2 medianas)»). La app separa con reglas fijas,
+  sin IA, la cantidad, la medida y cómo va; luego se toca el alimento. El mismo
+  alimento puede ir en varias etapas.
+- **Sin pesar**: sal, laurel o especias pueden ir solo como texto. No suman kcal,
+  y la hoja lo dice. Cuentan para los alérgenos por su nombre («sin confirmar» o
+  «probablemente lleva»), también en el lote. Un alimento sin gramos no se guarda
+  hasta ponérselos o marcarlo «Sin peso»: sus kcal no se pierden en silencio.
+- **Opcional**: fuera de las kcal de la receta. Al cocinar se marca lo que se le pone,
+  y entonces suma.
+- **Kcal y macros por ración como rango** cuando las raciones lo son (8 a 10). El
+  tiempo es la suma de las etapas, sin descontar lo que se solape.
+- **Horno** con dos temperaturas, sin y con ventilador, y moldes con su diámetro.
+- **Lotes como antes**: los gramos de un alimento repetido se suman en una línea, y
+  lo que no se pesa se guarda con el lote.
+- La hoja es papel: **se queda clara también en modo oscuro**.
+
+La fase 2 (versiones de una receta y sus cambios) no está hecha: la hoja no enseña
+nada de versiones, y los datos no la impiden.
 
 ## 1. Lo que Alberto ha pedido o aprobado
 
@@ -97,7 +128,7 @@ aprobado uno por uno.
 
 ### Orden propuesto
 
-1. Estructura de receta con pasos opcionales.
+1. Estructura de receta con pasos opcionales. **Hecho (fase 1).**
 2. Conversión de medidas.
 3. Modo cocina con guisos.
 4. Fichas de técnica.
@@ -106,15 +137,15 @@ aprobado uno por uno.
 Riesgo que vigilar: que la app acabe siendo de repostería, cuando su uso central
 es la cocina por lotes.
 
-## 3. Lo que falta antes de programar
+## 3. Lo que falta antes de programar el resto
 
 - [ ] Alberto: receta de **caraotas negras** con carne y vegetales (ingredientes,
       pasos en orden y tiempos aproximados).
 - [ ] Alberto: una receta modelo de **repostería**, por ejemplo un Victoria sponge.
 - [ ] Analizar los **subtítulos** del vídeo «Cómo escribir una receta», de Sumito
       Estévez (https://www.youtube.com/watch?v=DIzme2irJFQ). Ya están descargados.
-- [ ] Comprobar que las dos recetas caben en la estructura; si caben, sirve para
-      casi todo.
+- [x] Comprobar que un guiso y un Victoria sponge caben en la estructura: metidos a
+      mano en el emulador, caben los dos (2026-12-30).
 - [ ] Confirmar con Alberto las propuestas del apartado 2.
 - [ ] Contrastar con fuentes fiables y llevar a [EVIDENCIA.md](EVIDENCIA.md) las
       densidades, los pesos por taza y cuchara y las **temperaturas seguras** con

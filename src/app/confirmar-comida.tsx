@@ -22,7 +22,7 @@ import { amountLabel, amountText, defaultUnit, toGrams, type AmountUnit } from '
 import { MEALS, type Meal } from '../domain/nutrition/meals';
 import { dayKind } from '../domain/patterns/patterns';
 import { t } from '../i18n';
-import { checkFoods, foodIdsOf } from '../repositories/allergens';
+import { checkFoods, partsOf } from '../repositories/allergens';
 import { entriesForDate } from '../repositories/log';
 import { confirmMeal, getPattern, setSkipped, suggestMeal, type DraftLine } from '../repositories/patterns';
 import { currentTargets } from '../repositories/targets';
@@ -58,7 +58,7 @@ export default function ConfirmMeal() {
     });
     const valid = chosen.length > 0 && amounts.every((g) => g != null && g > 0);
     const total = chosen.reduce((sum, l, i) => (amounts[i] && amounts[i]! > 0 ? add(sum, times(l.perGram!, amounts[i]!)) : sum), ZERO);
-    const findings = useDbQuery((d) => (chosen.length ? checkFoods(d, foodIdsOf(d, chosen.map((l) => l.source!))) : []));
+    const findings = useDbQuery((d) => (chosen.length ? checkFoods(d, partsOf(d, chosen.map((l) => l.source!))) : []));
 
     // What this meal already has that day, so something just added is seen here.
     const logged = useDbQuery((d) => entriesForDate(d, date)).filter((e) => e.meal === meal);

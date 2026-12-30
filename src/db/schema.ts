@@ -78,18 +78,63 @@ export const recipes = sqliteTable('recipes', {
     /** A photo kept in the app's own folder, never uploaded. */
     photoUri: text('photo_uri'),
     freezes: text('freezes', { enum: FREEZES }),
+    /** Key of a kind the app knows (domain/recipes/kinds.ts) or the user's own words. */
+    kind: text('kind'),
+    /** How many servings it gives; both the same when it is not a range. */
+    servingsMin: integer('servings_min'),
+    servingsMax: integer('servings_max'),
+    tins: integer('tins'),
+    tinCm: real('tin_cm'),
+    /** Oven temperature without and with a fan: a recipe may give either or both. */
+    ovenC: integer('oven_c'),
+    ovenFanC: integer('oven_fan_c'),
     createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
 });
 
+/** The steps of a recipe, in order. A kind's usual ones are copied here, so changing a kind never changes a recipe. */
+export const recipeStages = sqliteTable(
+    'recipe_stages',
+    {
+        id: integer('id').primaryKey({ autoIncrement: true }),
+        recipeId: integer('recipe_id')
+            .notNull()
+            .references(() => recipes.id, { onDelete: 'cascade' }),
+        position: integer('position').notNull(), // from 0
+        name: text('name').notNull(),
+        instructions: text('instructions'),
+        minutesMin: integer('minutes_min'),
+        minutesMax: integer('minutes_max'),
+        /** Goes on by itself, as a pressure cooker does. */
+        unattended: integer('unattended', { mode: 'boolean' }).notNull().default(false),
+        /** How to tell it is done: "a skewer comes out clean". */
+        doneWhen: text('done_when'),
+    },
+    (t) => [index('recipe_stages_recipe_idx').on(t.recipeId)],
+);
+
+/**
+ * The lines of a recipe's ingredients. The same food may be in several. A
+ * line has a food, or only a `name` ("laurel"), which has no nutrients and
+ * whose allergens are never confirmed. Without grams it adds no calories.
+ */
 export const recipeIngredients = sqliteTable('recipe_ingredients', {
     id: integer('id').primaryKey({ autoIncrement: true }),
     recipeId: integer('recipe_id')
         .notNull()
         .references(() => recipes.id, { onDelete: 'cascade' }),
-    foodId: integer('food_id')
-        .notNull()
-        .references(() => foods.id),
-    rawGrams: real('raw_grams').notNull(),
+    stageId: integer('stage_id').references(() => recipeStages.id, { onDelete: 'set null' }),
+    foodId: integer('food_id').references(() => foods.id),
+    /** Only for a line without a food. */
+    name: text('name'),
+    rawGrams: real('raw_grams'),
+    /** How the amount is written: "1 cda. rasa", "2 medianas". The grams are what counts. */
+    measure: text('measure'),
+    /** How it goes in: "en dados de 2 cm". */
+    format: text('format'),
+    /** The grams are a guess, such as those of two medium onions. */
+    estimated: integer('estimated', { mode: 'boolean' }).notNull().default(false),
+    /** Left out of the nutrients unless it is picked when cooking. */
+    optional: integer('optional', { mode: 'boolean' }).notNull().default(false),
 });
 
 /** A batch cooked at once: raw ingredients added up, the whole thing weighed after cooking. */
@@ -123,6 +168,21 @@ export const batchIngredients = sqliteTable('batch_ingredients', {
         .notNull()
         .references(() => foods.id),
     rawGrams: real('raw_grams').notNull(),
+});
+
+/**
+ * What went into a batch without being weighed (salt, bay leaves, butter for
+ * the tin): no nutrients, but it counts for allergens, even if the recipe
+ * changes or is deleted later.
+ */
+export const batchExtras = sqliteTable('batch_extras', {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    batchId: integer('batch_id')
+        .notNull()
+        .references(() => batches.id, { onDelete: 'cascade' }),
+    foodId: integer('food_id').references(() => foods.id),
+    /** What the recipe called it when there is no food. */
+    name: text('name'),
 });
 
 /** What was eaten. Nutrients are absolute and copied at logging time, so history never changes. */

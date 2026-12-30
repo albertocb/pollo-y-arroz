@@ -157,7 +157,8 @@ src/app/                Pantallas y rutas (Expo Router)
   alergias.tsx          Qué alergias tiene el usuario (primer paso al estrenar la app, y desde Perfil)
   etiqueta.tsx          Revisar los 14 alérgenos en la etiqueta de un alimento
   copia.tsx             Copia de seguridad: enviar, guardar, restaurar y deshacer la restauración
-  receta/[id].tsx       Receta; receta-editar.tsx la crea o edita
+  receta/[id].tsx       La hoja de la receta, siempre clara (tokens `sheet` de theme.ts); receta-editar.tsx la crea o edita
+  receta-ingredientes.tsx  Escribir ingredientes uno tras otro en una etapa; receta-linea.tsx es el detalle de uno
   (tabs)/progreso.tsx   Peso en tendencia, gasto, ritmo real vs objetivo
   (tabs)/perfil.tsx     Fase, datos corporales, alérgenos, exportar, actualizaciones
 src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
@@ -165,13 +166,14 @@ src/domain/             Lógica PURA, sin React ni BD (siempre con tests)
   targets/              Fases, ritmos, proteína, suelos de seguridad, reparto entreno/descanso
   nutrition/            Lotes, raciones, crudo/cocinado
   intake/               Agua, cafeína y suplementos: referencias y sumas
+  recipes/              Etapas y tipos, líneas sin pesar u opcionales, leer una línea escrita, de receta a lote
   patterns/             Patrones de comidas, estado semanal, plan de avisos
   shopping/             Compras de Buen Rollo: qué queda por repasar y qué producto es cada uno
   allergens/            Los 14 alérgenos UE: reglas y lo que lleva cada genérico
 src/db/                 Esquema Drizzle y cliente
 src/repositories/       Acceso a datos
 src/sources/            Open Food Facts, alimentos genéricos (CoFID, USDA), versiones nuevas (GitHub Releases)
-src/components/         Componentes reutilizables
+src/components/         Componentes reutilizables (sheet/, los de la hoja de receta)
 src/hooks/              Hooks comunes. `useToday` da la fecha de hoy a las pantallas: `localDate()` al dibujar se
                         queda en el día en que se abrió la app
 src/store/              Stores de Zustand (borradores, apariencia, aviso de actualizaciones)
@@ -194,7 +196,7 @@ plugins/                Plugins de configuración (firma de release, conexión c
 scripts/release.sh      Publicar un APK firmado
 scripts/turno.sh        Turno para compilar y abrir emuladores (idéntico en todas las apps)
 scripts/privacidad.py   Control de datos privados (idéntico en todos los repositorios)
-docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md, PRIVACIDAD.md, COCINA-Y-RECETAS.md (idea sin programar)
+docs/                   PRODUCTO.md, EVIDENCIA.md, RELEASING.md, PRIVACIDAD.md, COCINA-Y-RECETAS.md (fase 1 hecha; el resto, idea)
 ```
 
 La lógica de cálculo va en `src/domain/` y nunca en componentes. Las
@@ -215,6 +217,8 @@ Cálida y de cocina, distinta de EarnBurn (negro y neón).
   Sus botones son claros también en modo oscuro, por claridad.
 - **Regla:** los tonos oscuros nunca como relleno grande; solo texto, cifras, iconos y trazos finos.
 - Nunito 600–900, sin mayúsculas, números de ancho fijo; esquinas 16–24 px; una cifra protagonista por pantalla.
+- **La hoja de receta** tiene su propio estilo, papel cuadriculado con tinta azul: Atkinson
+  Hyperlegible para leer y Caveat para títulos. Es papel: no cambia en modo oscuro.
 - Modo oscuro derivado (marrón cálido, no negro). Toque mínimo 48 dp, contraste AA.
 
 ## Elección de modelo
